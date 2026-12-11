@@ -297,7 +297,7 @@ BEGIN
   END LOOP;
   RETURN v_orders;
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.cancelar_pedido_comprador(p_pedido_id uuid)
  RETURNS void
@@ -329,7 +329,7 @@ BEGIN
   UPDATE public.pedidos SET estado='cancelado',actualizado_en=now()
   WHERE id=v_order.id;
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.actualizar_estado_pedido(p_pedido_id uuid, p_nuevo_estado text)
  RETURNS void
@@ -380,6 +380,6 @@ begin
       and p.negocio_id=v_order.negocio_id;
   end if;
 end
-$function$
+$function$;
 
 COMMIT;
