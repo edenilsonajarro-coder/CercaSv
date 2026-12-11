@@ -1303,3 +1303,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
 .catalog-pagination p{margin:0;max-width:560px;color:var(--muted);font-size:12px;line-height:1.5}
 .catalog-pagination .btn{min-width:190px;min-height:42px}
 .catalog-pagination .btn:disabled{opacity:.65;cursor:wait}
+
+
+/* Galería de imágenes del catálogo */
+.product-gallery-thumb{position:relative;display:grid;gap:5px;min-width:0}
+.product-gallery-thumb>img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.product-gallery-actions{display:flex;align-items:center;justify-content:center;gap:4px}
+.product-gallery-actions button{width:29px;height:29px;padding:0;border:1px solid #dce5f0;border-radius:8px;background:#fff;color:#17345e;font-size:15px;font-weight:800}
+.product-gallery-actions button:disabled{opacity:.35;cursor:not-allowed}
+.product-gallery-actions button[data-remove-url],.product-gallery-actions button[data-remove-file]{color:#a52d2d}
+.product-gallery-thumb>small{text-align:center;color:#0d47a1;font-size:10px;font-weight:800}
