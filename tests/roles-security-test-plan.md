@@ -3,10 +3,14 @@
 ## Alcance
 Pruebas sobre la rama `foundation/multi-business-security` y el proyecto Supabase `kxbcndsjfbngawzvhdpj`. No ejecutar en producción ni sobre datos reales.
 
-## Limitación de aprovisionamiento
-El conector disponible permite ejecutar SQL y migraciones, pero no ofrece una operación Auth Admin para invitar/crear usuarios y emitir credenciales. No se insertarán usuarios directamente en `auth.users` ni se inventarán contraseñas. Crear cuentas Auth por SQL evita el flujo oficial de Supabase y puede dejar identidades no utilizables.
+## Aprovisionamiento QA
+Se añadió `supabase/functions/cercasv-qa-provision/index.ts` y el control «Entorno QA» al panel de superadministración. La función valida el JWT del usuario, exige que su ID exista en `platform_admins`, usa Auth Admin desde el servidor y limita la creación a la lista fija de ocho identidades. Las contraseñas se generan aleatoriamente y solo se devuelven una vez al superadministrador. No se insertan filas directamente en `auth.users`.
 
-Crear las siguientes cuentas temporales mediante el flujo normal de registro de la aplicación, con correos de prueba controlados por el propietario del proyecto:
+**Estado:** el código está guardado en esta rama, pero el despliegue de la Edge Function fue bloqueado por los controles de la herramienta. Por tanto, el control todavía no puede ejecutarse y no se han creado cuentas. Para activar el flujo, desplegar la función desde Supabase con sus variables de entorno estándar (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) y mantener la verificación JWT activada. Después, abrir el panel Admin > Entorno QA y pulsar «Crear cuentas QA».
+
+Los correos `example.com` son dominios de ejemplo y no reciben mensajes. La función los crea con correo confirmado, por lo que las cuentas sirven para iniciar sesión con las contraseñas devueltas, pero no para recuperar acceso por email.
+
+Crear las siguientes cuentas temporales mediante el aprovisionamiento QA, con los identificadores reservados del plan:
 
 - qa.owner@example.com
 - qa.admin@example.com
