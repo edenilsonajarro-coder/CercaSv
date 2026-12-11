@@ -1,6 +1,8 @@
 -- CercaSV: unidades de venta y cantidades fraccionarias para el piloto.
 -- Las cantidades se guardan en la unidad de venta del producto:
 -- unidad = piezas enteras; libra = libras en incrementos de 0.5.
+-- Esta vista depende de detalle_pedido.cantidad y debe recrearse al cambiar el tipo.
+DROP VIEW public.courier_delivery_orders;
 ALTER TABLE public.productos
   ADD COLUMN IF NOT EXISTS unidad_medida text NOT NULL DEFAULT 'unidad';
 
@@ -227,3 +229,40 @@ BEGIN
   WHERE id=v_order.id;
 END;
 $function$;
+
+CREATE VIEW public.courier_delivery_orders
+WITH (security_invoker = true)
+AS
+SELECT
+  da.id AS assignment_id,
+  da.business_id,
+  da.order_id,
+  da.status AS assignment_status,
+  da.assigned_at,
+  da.updated_at AS assignment_updated_at,
+  da.notes AS assignment_notes,
+  p.estado AS order_status,
+  p.metodo_entrega,
+  p.nombre_receptor,
+  p.telefono_receptor,
+  p.departamento,
+  p.municipio,
+  p.colonia,
+  p.direccion_texto,
+  p.referencias,
+  p.notas_comprador,
+  COALESCE(
+    jsonb_agg(jsonb_build_object(
+      'nombre_producto', d.nombre_producto,
+      'cantidad', d.cantidad,
+      'unidad_medida', d.unidad_medida
+    )) FILTER (WHERE d.id IS NOT NULL),
+    '[]'::jsonb
+  ) AS items
+FROM delivery_assignments da
+JOIN pedidos p ON p.id = da.order_id
+LEFT JOIN detalle_pedido d ON d.pedido_id = p.id
+WHERE da.courier_id = (SELECT auth.uid())
+GROUP BY da.id, p.id;
+
+GRANT SELECT ON public.courier_delivery_orders TO authenticated;
