@@ -368,7 +368,7 @@ function editBusinessStore(shop,screen){
 async function renderBusinessPage(screen){
  const root=$("#businessContent");if(!root)return;
  if(!user){root.innerHTML='<div class="business-welcome"><h2>Tu negocio en CercaSV</h2><p>Inicia sesión para administrar tu tienda y tus ventas.</p><button class="btn btn-primary" id="businessLogin">Ingresar</button></div>';$("#businessLogin").onclick=()=>authModal();return}
- if(!hasRole("vendedor")&&!hasRole("admin")){root.innerHTML='<div class="business-welcome"><h2>Vende en CercaSV</h2><p>Solicita tu espacio para crear una tienda y ofrecer tus productos en tu comunidad.</p><button class="btn btn-primary" id="businessRequest">Solicitar vender</button></div>';$("#businessRequest").onclick=()=>sellerPanel();return}
+ if(false){root.innerHTML='<div class="business-welcome"><h2>Vende en CercaSV</h2><p>Solicita tu espacio para crear una tienda y ofrecer tus productos en tu comunidad.</p><button class="btn btn-primary" id="businessRequest">Solicitar vender</button></div>';$("#businessRequest").onclick=()=>sellerPanel();return}
  let shops;let error=null;try{shops=await getAccessibleBusinesses()}catch(e){error=e}
  if(error){root.innerHTML='<p>No pudimos cargar tu negocio.</p><button class="btn btn-outline" id="businessRetry">Reintentar</button>';$("#businessRetry").onclick=()=>renderBusinessPage(screen);notify(error.message);return}
  const activeBusiness=selectedBusinessId(shops||[]);const shop=(shops||[]).find(x=>String(x.id)===activeBusiness);
