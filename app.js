@@ -194,10 +194,11 @@ async function adminPanel(){
   button.disabled=true;button.textContent="Creando cuentas…";output.textContent="";
   const {data,error}=await db.functions.invoke("cercasv-qa-provision",{body:{action:"provision_qa_users"}});
   if(error||!data){output.textContent="No se pudieron crear las cuentas: "+(error?.message||"Error desconocido");button.disabled=false;button.textContent="Reintentar";return}
-  const rows=(data.accounts||[]).map(x=>({email:x.email,rol:x.purpose,estado:x.status,contraseña:x.password||"Ya existía"}));
+  const rows=(data.accounts||[]).map(x=>({email:x.email,rol:x.purpose,estado:x.status,...(x.password?{contraseña:x.password}:{}),...(x.message?{detalle:x.message}:{})}));
   const pre=document.createElement("pre");pre.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;background:#f3f4f6;border-radius:10px;font-size:13px";pre.textContent=JSON.stringify(rows,null,2);
   output.replaceChildren(pre);const note=document.createElement("p");note.textContent=data.warning||"";output.append(note);
-  button.textContent="Proceso completado";notify(data.success?"Proceso QA completado. Guarda las contraseñas.":"Proceso parcial: revisa los errores.");
+  const clear=document.createElement("button");clear.type="button";clear.className="btn btn-outline";clear.textContent="Ocultar y limpiar contraseñas";clear.onclick=()=>{pre.textContent="Credenciales ocultadas. No se pueden recuperar desde este panel.";clear.remove()};output.append(clear);
+  button.textContent="Proceso completado";notify(data.success?"Proceso QA completado. Guarda las contraseñas antes de ocultarlas.":"Proceso parcial: revisa los errores.");
 });
  root.querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>adminSetShop(b.dataset.approve,"aprobado"));
  root.querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>adminSetShop(b.dataset.reject,"rechazado"));
