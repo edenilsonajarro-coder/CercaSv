@@ -1295,3 +1295,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
 .business-members-manager>p:first-child{color:var(--muted);font-size:13px;line-height:1.5}
 .business-members-manager .business-section-heading{margin-top:24px}
 @media(max-width:640px){.business-member-row{align-items:flex-start;flex-direction:column}.business-member-controls{width:100%;justify-content:space-between}.business-member-role{flex:1}.business-member-role select{max-width:none;width:100%}}
+
+/* Paginación progresiva del catálogo público */
+.catalog-pagination{display:flex;flex-direction:column;align-items:center;gap:9px;padding:18px 12px 28px;text-align:center}
+.catalog-pagination p{margin:0;max-width:560px;color:var(--muted);font-size:12px;line-height:1.5}
+.catalog-pagination .btn{min-width:190px;min-height:42px}
+.catalog-pagination .btn:disabled{opacity:.65;cursor:wait}
