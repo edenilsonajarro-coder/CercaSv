@@ -306,3 +306,167 @@ header .wrap{width:min(1180px,calc(100% - 40px))}
   .profile-shortcuts b{font-size:10px}
   .favorite-actions{grid-template-columns:1fr}
 }
+
+
+/* CercaSV · panel Mi negocio v1: identidad, métricas y acciones */
+.business-store-hero{
+  border-color:var(--cs-line);
+  border-radius:20px;
+  background:#fff;
+  box-shadow:0 7px 22px rgba(20,45,59,.055);
+}
+.business-store-cover{
+  min-height:126px;
+  background:linear-gradient(118deg,#142D3B 0%,#1D4050 68%,#356477 100%);
+}
+.business-cover-edit{
+  border-color:rgba(255,255,255,.35);
+  background:rgba(255,249,241,.96);
+  color:var(--cs-ink);
+  border-radius:10px;
+}
+.business-store-identity{gap:14px}
+.business-store-avatar{
+  border-color:#fff;
+  background:#FCECE5;
+  color:#A84429;
+  box-shadow:0 5px 16px rgba(20,45,59,.12);
+}
+.business-store-name h2{
+  color:var(--cs-ink);
+  font-size:21px;
+  letter-spacing:-.45px;
+}
+.business-store-name p{color:var(--cs-muted)}
+.business-approved{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:4px 8px;
+  border-radius:999px;
+  background:#EAF3EC;
+  color:#32664B;
+}
+.business-store-description{
+  color:#52636B;
+  line-height:1.6;
+}
+.business-store-actions{gap:8px}
+.business-store-actions .btn{
+  min-height:41px;
+  border-radius:11px;
+  font-weight:750;
+}
+.business-store-actions .btn-primary{
+  background:var(--cs-ink);
+  border-color:var(--cs-ink);
+}
+.business-store-actions .btn-orange{
+  background:var(--cs-orange);
+  border-color:var(--cs-orange);
+  color:#fff;
+}
+.business-section-heading{
+  margin:19px 0 10px;
+  align-items:flex-end;
+}
+.business-section-heading h2{
+  color:var(--cs-ink);
+  font-size:19px;
+  letter-spacing:-.4px;
+}
+.business-section-heading p{color:var(--cs-muted)}
+.business-metrics-enhanced{gap:9px}
+.business-metrics-enhanced>div{
+  min-width:0;
+  border-color:var(--cs-line);
+  border-radius:15px;
+  padding:13px;
+  background:linear-gradient(145deg,#fff 0%,#FFFDFA 100%);
+  box-shadow:0 3px 12px rgba(20,45,59,.035);
+}
+.business-metrics-enhanced strong{
+  color:var(--cs-ink);
+  font-size:23px;
+  letter-spacing:-.5px;
+  font-variant-numeric:tabular-nums;
+}
+.business-metrics-enhanced small{
+  color:var(--cs-muted);
+  line-height:1.35;
+}
+.business-shortcuts-enhanced{gap:10px}
+.business-shortcuts-enhanced .business-shortcut{
+  min-height:104px;
+  padding:14px;
+  border-color:var(--cs-line);
+  border-radius:16px;
+  background:#fff;
+  box-shadow:0 4px 14px rgba(20,45,59,.035);
+  transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease;
+}
+.business-shortcuts-enhanced .business-shortcut:hover{
+  border-color:#EBC2B2;
+  box-shadow:0 9px 20px rgba(20,45,59,.07);
+  transform:translateY(-1px);
+}
+.business-shortcuts-enhanced .business-shortcut>span{
+  background:#FCECE5;
+  color:#A84429;
+}
+.business-shortcuts-enhanced .business-shortcut b{color:var(--cs-ink)}
+.business-shortcuts-enhanced .business-shortcut small{
+  color:var(--cs-muted);
+  line-height:1.4;
+}
+.business-products-heading{margin-top:22px}
+.business-products-heading .btn{
+  border-radius:10px;
+  background:var(--cs-ink);
+  color:#fff;
+}
+.business-product-row{
+  border-color:var(--cs-line);
+  border-radius:15px;
+  padding:12px;
+  box-shadow:0 3px 12px rgba(20,45,59,.03);
+}
+.business-product-main>img,.business-product-placeholder{
+  border-radius:12px;
+  background:#F2F0EB;
+}
+.business-product-row b{color:var(--cs-ink)}
+.business-product-row small{color:var(--cs-muted)}
+.business-product-actions .btn{
+  min-height:35px;
+  border-radius:9px;
+}
+.business-brand-upload{
+  border-color:var(--cs-line);
+  border-radius:15px;
+  background:#FFFDFA;
+}
+.business-logo-preview{
+  border-color:#E8D4C8;
+  background:#FCECE5;
+  color:#A84429;
+}
+@media(max-width:520px){
+  .business-store-cover{min-height:112px}
+  .business-store-identity{gap:10px}
+  .business-store-name h2{font-size:17px}
+  .business-store-description{margin:10px 12px 0;font-size:11px}
+  .business-store-actions{gap:7px}
+  .business-store-actions .btn{flex:1 1 auto;min-width:0}
+  .business-section-heading{margin-top:16px}
+  .business-metrics-enhanced{gap:8px}
+  .business-metrics-enhanced>div{padding:11px}
+  .business-metrics-enhanced strong{font-size:21px}
+  .business-shortcuts-enhanced{gap:8px}
+  .business-shortcuts-enhanced .business-shortcut{min-height:100px;padding:11px}
+  .business-products-heading{align-items:center}
+}
+@media(prefers-reduced-motion:reduce){
+  .business-shortcuts-enhanced .business-shortcut{transition:none}
+  .business-shortcuts-enhanced .business-shortcut:hover{transform:none}
+}
