@@ -283,7 +283,7 @@ async function courierPanel(filterMode="available"){
  }
  await render();
  courierDispatchChannel=db.channel("cercasv-delivery-dispatch-"+user.id)
-  .on("postgres_changes",{event:"*",schema:"public",table:"delivery_offers"},()=>{if(activeTab==="available")render()})
+  .on("postgres_changes",{event:"*",schema:"public",table:"delivery_offers"},()=>render())
   .on("postgres_changes",{event:"*",schema:"public",table:"delivery_assignments",filter:"courier_id=eq."+user.id},()=>{if(activeTab!=="available")render()})
   .subscribe(status=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Delivery realtime status:",status)});
 }
