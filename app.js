@@ -228,7 +228,7 @@ function workspaceSelector(){
   {role:"comprador",title:"Comprar",description:"Explora negocios, gestiona tus pedidos y favoritos.",icon:"🛍️",action:()=>{activeWorkspace="comprador";activeWorkspaceTab="inicio";showPage("home");renderWorkspaceNav()}},
   ...(hasRole("vendedor")?[{role:"vendedor",title:"Mi negocio",description:"Productos, inventario, pedidos y ventas.",icon:"🏪",action:()=>{activeWorkspace="vendedor";activeWorkspaceTab="resumen";showPage("business");renderWorkspaceNav()}}]:[]),
   ...(hasRole("repartidor")?[{role:"repartidor",title:"Mis repartos",description:"Acepta entregas, confirma recogidas y reporta incidencias.",icon:"🚚",action:()=>{activeWorkspace="repartidor";activeWorkspaceTab="activas";courierPanel();renderWorkspaceNav()}}]:[]),
-  ...(hasRole("admin")?[{role:"admin",title:"Administración",description:"Usuarios, negocios, catálogo y operaciones de CercaSV.",icon:"⚙️",action:()=>{activeWorkspace="admin";activeWorkspaceTab="panel";adminPanel();renderWorkspaceNav()}}]:[])
+  ...(hasRole("admin")?[{role:"admin",title:"Administración",description:"Usuarios, negocios, catálogo y operaciones de CercaSV.",icon:"⚙️",action:()=>{activeWorkspace="admin";activeWorkspaceTab="negocios";adminPanel("shops");renderWorkspaceNav()}}]:[])
  ];
  const html='<div class="workspace-selector"><p class="workspace-intro">Elige el espacio al que quieres entrar. Solo aparecen los accesos autorizados para tu cuenta.</p><div class="workspace-grid">'+spaces.map(x=>'<button type="button" class="workspace-card" data-workspace="'+x.role+'"><span class="workspace-icon">'+x.icon+'</span><span class="workspace-copy"><b>'+x.title+'</b><small>'+x.description+'</small></span><span class="workspace-arrow">›</span></button>').join("")+'</div><p class="workspace-footnote">Una sola cuenta, varios espacios. Tus permisos no cambian al seleccionar una opción.</p></div>';
  modal("Tus espacios CercaSV",html,{fullScreen:true});
@@ -260,7 +260,7 @@ function renderWorkspaceNav(){
    ["espacios","Espacios","⋯",()=>workspaceSelector()]
   ],
   admin:[
-   ["panel","Panel","▦",()=>adminPanel("shops")],
+   ["productos","Productos","▤",()=>adminPanel("products")],
    ["negocios","Negocios","⌂",()=>adminPanel("shops")],
    ["pedidos","Pedidos","▣",()=>adminPanel("orders")],
    ["usuarios","Usuarios","♙",()=>adminPanel("users")],
