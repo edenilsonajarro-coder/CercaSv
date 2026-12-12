@@ -173,3 +173,18 @@ footer{background:var(--cs-paper);border-color:var(--cs-line)}
   .catalog-sort-label{font-size:10px}
   .catalog-sort-label select{max-width:145px}
 }
+
+/* Favoritos: acciones de producto con jerarquía y espacio táctil suficiente. */
+.favorites-actions{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:3px}
+.favorites-actions .btn{min-height:36px;justify-self:stretch}
+.favorites-actions [data-add-favorite]{background:var(--cs-orange);border-color:var(--cs-orange);color:#fff}
+.favorites-unavailable{border-style:dashed;background:var(--cs-paper)}
+.favorites-unavailable-note{margin:10px 2px 0;color:var(--cs-muted);font-size:11px;line-height:1.5}
+@media(max-width:520px){
+ .favorites-modal-item{align-items:flex-start;gap:9px;padding:9px}
+ .favorites-modal-image{flex-basis:64px;width:64px;height:64px}
+ .favorites-modal-info{flex:1}
+ .favorites-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .favorites-actions .btn{width:100%;padding:8px 7px}
+ .favorites-actions [data-removefav]{grid-column:1/-1}
+}
