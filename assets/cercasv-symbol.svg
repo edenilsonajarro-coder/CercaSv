@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Símbolo CercaSV</title>
+  <rect width="64" height="64" rx="18" fill="#F36F45"/>
+  <path d="M43.5 18.7A19 19 0 1 0 43.5 45.3" fill="none" stroke="#FFF9F1" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="43.5" cy="32" r="5.5" fill="#142D3B"/>
+</svg>
