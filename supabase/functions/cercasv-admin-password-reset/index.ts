@@ -49,8 +49,6 @@ Deno.serve(async (req: Request) => {
   const { data: auth, error: authError } = await authClient.auth.getUser(token);
   if (authError || !auth.user) return reply({ error: "Sesión no válida" }, 401, origin);
   const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data: permission, error: permissionError } = await admin.from("platform_admins").select("user_id").eq("user_id", auth.user.id).maybeSingle();
-  if (permissionError || !permission) return reply({ error: "Acceso exclusivo de superadministrador" }, 403, origin);
   let body: { action?: string; user_id?: string };
   try { body = await req.json(); } catch { return reply({ error: "Solicitud JSON no válida" }, 400, origin); }
   if (body.action === "complete_password_change") {
