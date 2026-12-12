@@ -3174,3 +3174,202 @@ h1 em,
   .favorite-image{height:100px}
   .favorite-content{padding:9px}
 }
+
+
+/* CercaSV · botones de firma e identidad de marca */
+:root{
+  --cs-action-shadow:0 7px 16px rgba(20,45,59,.13);
+  --cs-coral-shadow:0 7px 16px rgba(243,111,69,.22);
+}
+.mark{
+  position:relative;
+  border-radius:18px 18px 18px 7px;
+  background:linear-gradient(145deg,#F77B53 0%,#E95F39 100%);
+  box-shadow:0 7px 16px rgba(243,111,69,.24),inset 0 1px 0 rgba(255,255,255,.24);
+  transform:rotate(-2deg);
+}
+.mark:after{
+  content:"";
+  position:absolute;
+  inset:4px;
+  border:1px solid rgba(255,249,241,.24);
+  border-radius:14px 14px 14px 5px;
+  pointer-events:none;
+}
+.brand-symbol{position:relative;z-index:1;transform:rotate(2deg);padding:2px}
+.brand-name{letter-spacing:-1.25px}
+.brand-lockup small{letter-spacing:.025em}
+
+/* Acciones principales: forma y profundidad propias de CercaSV */
+.btn{
+  position:relative;
+  min-height:42px;
+  padding:10px 16px;
+  border-radius:13px 13px 13px 5px;
+  font-weight:780;
+  letter-spacing:-.01em;
+  transition:transform .16s ease,box-shadow .16s ease,background .16s ease,border-color .16s ease;
+}
+.btn-primary,.btn-admin{
+  background:linear-gradient(145deg,#1B3A49 0%,#102A37 100%);
+  border:1px solid #102A37;
+  color:#FFF9F1;
+  box-shadow:var(--cs-action-shadow),inset 0 1px 0 rgba(255,255,255,.10);
+}
+.btn-orange{
+  background:linear-gradient(145deg,#F77B53 0%,#EA633D 100%);
+  border:1px solid #E95F39;
+  color:#142D3B;
+  box-shadow:var(--cs-coral-shadow),inset 0 1px 0 rgba(255,255,255,.28);
+}
+.btn-outline{
+  background:#FFFDFA;
+  border:1px solid #DCDDD8;
+  color:#142D3B;
+  box-shadow:0 2px 7px rgba(20,45,59,.035);
+}
+.btn:not(:disabled):hover{
+  transform:translateY(-2px);
+  box-shadow:0 10px 20px rgba(20,45,59,.15);
+}
+.btn-orange:not(:disabled):hover{
+  background:linear-gradient(145deg,#FF8A62 0%,#F36F45 100%);
+  box-shadow:0 10px 20px rgba(243,111,69,.27);
+}
+.btn:active:not(:disabled){transform:translateY(0) scale(.98);box-shadow:none}
+.btn:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
+
+/* Acciones de cabecera: cada icono comunica una tarea distinta */
+.nav-actions .location-action{
+  border-radius:999px;
+  background:#F4F1EA;
+  border-color:#E8E2D8;
+  color:#425965;
+}
+.nav-actions .location-action .cs-icon{color:#F36F45}
+.nav-actions .notification-action{
+  position:relative;
+  width:43px;
+  min-width:43px;
+  padding:0;
+  border-radius:14px 14px 14px 5px;
+  background:#F4F1EA;
+  border-color:#E8E2D8;
+  color:#142D3B;
+}
+.nav-actions .notification-action .cs-icon{width:19px;height:19px}
+.nav-actions .cart-action{
+  position:relative;
+  min-width:56px;
+  min-height:46px;
+  padding:7px 12px;
+  gap:8px;
+  overflow:visible;
+  border:1px solid #102A37;
+  border-radius:15px 15px 15px 5px;
+  background:linear-gradient(145deg,#1B3A49,#102A37);
+  color:#FFF9F1;
+  box-shadow:0 7px 16px rgba(20,45,59,.17),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.nav-actions .cart-action .cs-icon{width:21px;height:21px;color:#FFF9F1;stroke-width:2}
+#cartCount{
+  display:grid;
+  place-items:center;
+  min-width:21px;
+  height:21px;
+  padding:0 5px;
+  border-radius:999px;
+  background:#F36F45;
+  color:#142D3B;
+  font-size:11px;
+  line-height:1;
+  font-weight:900;
+  box-shadow:0 0 0 2px #142D3B;
+}
+.nav-actions #sellerBtn{
+  background:linear-gradient(145deg,#F77B53,#EA633D);
+  border-color:#E95F39;
+  color:#142D3B;
+  box-shadow:0 6px 14px rgba(243,111,69,.20);
+}
+#courierBtn{
+  border-radius:13px 13px 13px 5px;
+  background:#EAF2ED;
+  border-color:#D4E3D9;
+  color:#32664B;
+}
+
+/* Añadir al carrito y guardar: acciones pequeñas, pero con identidad */
+.catalog-card>.add-cart{
+  min-height:42px;
+  border:0;
+  border-radius:12px 12px 12px 5px;
+  background:linear-gradient(145deg,#F77B53,#EA633D);
+  color:#142D3B;
+  font-weight:850;
+  box-shadow:0 4px 10px rgba(243,111,69,.16);
+}
+.catalog-card>.add-cart:hover{background:#FF8A62;transform:translateY(-1px)}
+.catalog-card>.favorite-toggle{
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(20,45,59,.10);
+  border-radius:50%;
+  background:#FFFDF9;
+  color:#536873;
+  box-shadow:0 4px 12px rgba(20,45,59,.10);
+}
+.catalog-card>.favorite-toggle.is-saved{
+  background:#FCECE5;
+  border-color:#F2C6B5;
+  color:#B34B30;
+}
+
+/* Navegación inferior: pestaña activa con fondo y señal visual */
+.mobile-bottom-nav{
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  gap:5px;
+}
+.bottom-tab{
+  position:relative;
+  min-height:54px;
+  border-radius:14px 14px 14px 5px;
+  color:#75838A;
+  font-weight:700;
+  transition:background .16s ease,color .16s ease,transform .16s ease;
+}
+.bottom-tab .cs-icon,.bottom-tab>span:first-child{
+  transition:transform .16s ease;
+}
+.bottom-tab.active{
+  background:#FCECE5;
+  color:#A84429;
+}
+.bottom-tab.active:before{
+  content:"";
+  position:absolute;
+  top:5px;
+  left:50%;
+  width:17px;
+  height:3px;
+  border-radius:99px;
+  background:#F36F45;
+  transform:translateX(-50%);
+}
+.bottom-tab.active .cs-icon,.bottom-tab.active>span:first-child{transform:translateY(-1px)}
+.bottom-tab:active{transform:scale(.97)}
+
+@media(max-width:760px){
+  .mark{border-radius:16px 16px 16px 6px}
+  .nav-actions .cart-action{min-height:40px;min-width:0;padding:5px 7px;gap:5px}
+  .nav-actions .cart-action .cs-icon{width:18px;height:18px}
+  #cartCount{min-width:18px;height:18px;font-size:10px;padding:0 4px}
+  .nav-actions .notification-action{min-height:40px;width:100%;min-width:0;border-radius:11px 11px 11px 4px}
+  .nav-actions .location-action{border-radius:11px 11px 11px 4px}
+  .nav-actions #sellerBtn{border-radius:11px 11px 11px 4px}
+  .catalog-card>.add-cart{min-height:39px}
+  .bottom-tab{min-height:52px}
+}
+@media(prefers-reduced-motion:reduce){
+  .btn,.bottom-tab,.bottom-tab .cs-icon,.bottom-tab>span:first-child{transition:none}
+}
