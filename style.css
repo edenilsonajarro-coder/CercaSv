@@ -1425,3 +1425,5 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
 .cs-bottom-nav .bottom-tab>span:last-child{font-size:10px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .cs-bottom-nav .bottom-tab.active{font-weight:800}
 @media(min-width:761px){.cs-bottom-nav{display:none!important}}
+
+@media(max-width:760px){.mobile-bottom-nav{z-index:120}}
