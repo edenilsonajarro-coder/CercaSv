@@ -627,3 +627,115 @@ header .wrap{width:min(1180px,calc(100% - 40px))}
 @media(prefers-reduced-motion:reduce){
   .admin-tabs{scroll-behavior:auto}
 }
+
+
+/* CercaSV · ajuste fino del encabezado y primer pantallazo móvil */
+@media(max-width:760px){
+  header .wrap{width:calc(100% - 28px)!important}
+  .nav{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:8px!important;
+    padding:8px 0 7px!important;
+  }
+  .nav>.brand{
+    display:flex!important;
+    align-self:flex-start!important;
+    min-height:44px!important;
+    margin:0!important;
+    visibility:visible!important;
+    opacity:1!important;
+  }
+  .nav-actions{
+    display:flex!important;
+    flex-direction:row!important;
+    flex-wrap:wrap!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    gap:7px!important;
+    width:100%!important;
+    margin:0!important;
+  }
+  .nav-actions .btn{
+    box-sizing:border-box!important;
+    min-width:0!important;
+    min-height:42px!important;
+    max-width:none!important;
+    padding:8px 10px!important;
+    border-radius:12px!important;
+    font-size:12px!important;
+    line-height:1.15!important;
+    white-space:nowrap!important;
+    overflow:visible!important;
+  }
+  .nav-actions .location-action,
+  .nav-actions .notification-action,
+  .nav-actions .cart-action{
+    flex:0 0 42px!important;
+    width:42px!important;
+    height:42px!important;
+    padding:8px!important;
+    justify-content:center!important;
+    background:#fff!important;
+    border:1px solid #DCE3E4!important;
+    color:#142D3B!important;
+  }
+  .nav-actions .location-action #locationLabel{display:none!important}
+  .nav-actions .notification-action svg,
+  .nav-actions .notification-action .cs-icon{
+    display:block!important;
+    width:20px!important;
+    height:20px!important;
+    color:#142D3B!important;
+    stroke:#142D3B!important;
+    opacity:1!important;
+  }
+  .nav-actions #sellerBtn,
+  .nav-actions #courierBtn{
+    display:flex!important;
+    flex:1 1 calc(50% - 4px)!important;
+    width:auto!important;
+    min-width:0!important;
+    min-height:42px!important;
+    justify-content:center!important;
+    padding-inline:9px!important;
+    font-size:12px!important;
+    white-space:normal!important;
+    text-align:center!important;
+  }
+  .nav-actions #sellerBtn{background:#142D3B!important;border-color:#142D3B!important;color:#fff!important}
+  .nav-actions #courierBtn{background:#fff!important;border-color:#DCE3E4!important;color:#142D3B!important}
+  .search{
+    order:initial!important;
+    width:100%!important;
+    min-height:46px!important;
+    margin:0 0 2px!important;
+    border-radius:14px!important;
+  }
+  .search input{font-size:14px!important;padding:10px 7px!important}
+  .hero{
+    margin-top:10px!important;
+    border-radius:18px!important;
+  }
+  .hero-copy{padding:19px 18px 18px!important}
+  .hero .eyebrow{font-size:9px!important;padding:6px 9px!important}
+  .hero h1{font-size:clamp(28px,7.4vw,34px)!important;line-height:1.04!important;margin:11px 0 8px!important;letter-spacing:-1.2px!important}
+  .hero p{font-size:13px!important;line-height:1.45!important;margin:0 0 13px!important}
+  .hero-buttons .btn{min-height:42px!important;padding:10px 14px!important;font-size:12px!important;background:#F36F45!important;color:#fff!important;box-shadow:0 4px 12px rgba(243,111,69,.18)!important}
+  .mobile-bottom-nav{
+    min-height:62px!important;
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    padding:5px 7px calc(5px + env(safe-area-inset-bottom))!important;
+  }
+  .bottom-tab{min-width:0!important;min-height:48px!important;padding:4px 1px!important;gap:3px!important;font-size:10px!important}
+  .bottom-tab .cs-icon,.bottom-tab>span:first-child{width:21px;height:21px;font-size:20px!important;line-height:1!important}
+  body{padding-bottom:calc(66px + env(safe-area-inset-bottom))!important}
+}
+@media(max-width:370px){
+  .nav-actions{gap:5px!important}
+  .nav-actions .btn{font-size:11px!important}
+  .nav-actions #sellerBtn,.nav-actions #courierBtn{flex-basis:calc(50% - 3px)!important}
+  .hero-copy{padding:17px 15px!important}
+  .hero h1{font-size:29px!important}
+}
