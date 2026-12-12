@@ -1417,3 +1417,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
 .courier-data-warning{margin:0 0 14px;padding:12px 14px;border:1px solid #f0d39a;border-radius:13px;background:#fff8e8;color:#76551a;font-size:12px;line-height:1.5}
 .courier-data-warning b{display:block;margin-bottom:3px;font-size:13px}
 .courier-data-warning p{margin:0}
+
+/* Role-aware mobile bottom navigation */
+.cs-bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch}
+.cs-bottom-nav .bottom-tab{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 2px 6px;white-space:nowrap}
+.cs-bottom-nav .bottom-tab-icon{display:grid;place-items:center;min-height:21px;font-size:19px;line-height:1}
+.cs-bottom-nav .bottom-tab>span:last-child{font-size:10px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cs-bottom-nav .bottom-tab.active{font-weight:800}
+@media(min-width:761px){.cs-bottom-nav{display:none!important}}
