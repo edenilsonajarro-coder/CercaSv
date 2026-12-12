@@ -14,6 +14,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let notificationChannel=null,notificationUserId=null,notificationUnread=0;
 const $=s=>document.querySelector(s); const toast=$("#toast"); let timer,products=[],storeCache=new Map(),cart=readStoredArray("cercasv_cart"),user=null,profile=null,activeCategory="Todo";
 let catalogOffset=0,catalogPageSize=24,catalogHasMore=false,catalogLoading=false,catalogRequestId=0,catalogSearchTimer=null;
+let activeWorkspace="comprador",activeWorkspaceTab="inicio";
 function notify(m){toast.textContent=m;toast.style.display="block";clearTimeout(timer);timer=setTimeout(()=>toast.style.display="none",3500)}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function money(v){return new Intl.NumberFormat("es-SV",{style:"currency",currency:"USD"}).format(Number(v)||0)}
@@ -224,28 +225,68 @@ async function courierPanel(){
 function workspaceSelector(){
  if(!user){authModal();return}
  const spaces=[
-  {role:"comprador",title:"Comprar",description:"Explora negocios, gestiona tus pedidos y favoritos.",icon:"🛍️",action:()=>showPage("home")},
-  ...(hasRole("vendedor")?[{role:"vendedor",title:"Mi negocio",description:"Productos, inventario, pedidos y ventas.",icon:"🏪",action:()=>sellerPanel()}]:[]),
-  ...(hasRole("repartidor")?[{role:"repartidor",title:"Mis repartos",description:"Acepta entregas, confirma recogidas y reporta incidencias.",icon:"🚚",action:()=>courierPanel()}]:[]),
-  ...(hasRole("admin")?[{role:"admin",title:"Administración",description:"Usuarios, negocios, catálogo y operaciones de CercaSV.",icon:"⚙️",action:()=>adminPanel()}]:[])
+  {role:"comprador",title:"Comprar",description:"Explora negocios, gestiona tus pedidos y favoritos.",icon:"🛍️",action:()=>{activeWorkspace="comprador";activeWorkspaceTab="inicio";showPage("home");renderWorkspaceNav()}},
+  ...(hasRole("vendedor")?[{role:"vendedor",title:"Mi negocio",description:"Productos, inventario, pedidos y ventas.",icon:"🏪",action:()=>{activeWorkspace="vendedor";activeWorkspaceTab="resumen";showPage("business");renderWorkspaceNav()}}]:[]),
+  ...(hasRole("repartidor")?[{role:"repartidor",title:"Mis repartos",description:"Acepta entregas, confirma recogidas y reporta incidencias.",icon:"🚚",action:()=>{activeWorkspace="repartidor";activeWorkspaceTab="activas";courierPanel();renderWorkspaceNav()}}]:[]),
+  ...(hasRole("admin")?[{role:"admin",title:"Administración",description:"Usuarios, negocios, catálogo y operaciones de CercaSV.",icon:"⚙️",action:()=>{activeWorkspace="admin";activeWorkspaceTab="panel";adminPanel();renderWorkspaceNav()}}]:[])
  ];
  const html='<div class="workspace-selector"><p class="workspace-intro">Elige el espacio al que quieres entrar. Solo aparecen los accesos autorizados para tu cuenta.</p><div class="workspace-grid">'+spaces.map(x=>'<button type="button" class="workspace-card" data-workspace="'+x.role+'"><span class="workspace-icon">'+x.icon+'</span><span class="workspace-copy"><b>'+x.title+'</b><small>'+x.description+'</small></span><span class="workspace-arrow">›</span></button>').join("")+'</div><p class="workspace-footnote">Una sola cuenta, varios espacios. Tus permisos no cambian al seleccionar una opción.</p></div>';
  modal("Tus espacios CercaSV",html,{fullScreen:true});
  const root=$("#modal .modal-content");
  root?.querySelectorAll("[data-workspace]").forEach(button=>button.addEventListener("click",()=>{const target=spaces.find(x=>x.role===button.dataset.workspace);if(!target)return;$("#modal")?.remove();document.body.classList.remove("modal-open");target.action()}));
 }
+function renderWorkspaceNav(){
+ const nav=$("#bottomNav");if(!nav)return;
+ const configs={
+  comprador:[
+   ["inicio","Inicio","⌂",()=>showPage("home")],
+   ["pedidos","Pedidos","▣",()=>ordersModal()],
+   ["favoritos","Favoritos","♡",()=>favoritesModal()],
+   ["cuenta","Cuenta","♙",()=>showPage("account")],
+   ["espacios","Espacios","⋯",()=>workspaceSelector()]
+  ],
+  vendedor:[
+   ["resumen","Resumen","▦",()=>showPage("business")],
+   ["pedidos","Pedidos","▣",async()=>{try{const shops=await getAccessibleBusinesses(),shop=shops.find(x=>String(x.id)===selectedBusinessId(shops));if(shop)sellerOrders(shop);else sellerPanel()}catch(e){notify("No se pudieron cargar los pedidos: "+e.message)}}],
+   ["productos","Productos","＋",()=>{showPage("business");document.querySelector(".business-products-heading")?.scrollIntoView({behavior:"smooth",block:"start"})}],
+   ["inventario","Inventario","↕",async()=>{try{const shops=await getAccessibleBusinesses(),shop=shops.find(x=>String(x.id)===selectedBusinessId(shops));if(shop)inventoryHistoryModal(shop);else sellerPanel()}catch(e){notify("No se pudo abrir el inventario: "+e.message)}}],
+   ["espacios","Espacios","⋯",()=>workspaceSelector()]
+  ],
+  repartidor:[
+   ["resumen","Resumen","▦",()=>courierPanel("all")],
+   ["activas","Activas","🚚",()=>courierPanel("active")],
+   ["historial","Historial","◷",()=>courierPanel("history")],
+   ["cuenta","Cuenta","♙",()=>showPage("account")],
+   ["espacios","Espacios","⋯",()=>workspaceSelector()]
+  ],
+  admin:[
+   ["panel","Panel","▦",()=>adminPanel()],
+   ["negocios","Negocios","⌂",()=>adminPanel()],
+   ["pedidos","Pedidos","▣",()=>adminPanel()],
+   ["usuarios","Usuarios","♙",()=>adminPanel()],
+   ["espacios","Espacios","⋯",()=>workspaceSelector()]
+  ]
+ };
+ const config=configs[activeWorkspace]||configs.comprador;
+ nav.innerHTML=config.map(([key,label,icon])=>'<button type="button" class="bottom-tab '+(key===activeWorkspaceTab?"active":"")+'" data-workspace-tab="'+key+'" aria-label="'+label+'" aria-current="'+(key===activeWorkspaceTab?"page":"false")+'"><span class="bottom-tab-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span></button>').join("");
+ nav.querySelectorAll("[data-workspace-tab]").forEach(button=>{
+  const item=config.find(x=>x[0]===button.dataset.workspaceTab);if(!item)return;
+  button.addEventListener("click",async()=>{activeWorkspaceTab=item[0];renderWorkspaceNav();try{await item[3]()}catch(error){console.error("Workspace navigation:",error);notify("No se pudo abrir esta sección. Inténtalo de nuevo.")}});
+ });
+ nav.dataset.workspace=activeWorkspace;
+}
+
 function updateNav(){
  const login=$("#loginBtn");
  if(login){login.textContent=user?"Mis espacios":"Ingresar";login.title=user?"Cambiar de espacio":"Ingresar";login.onclick=()=>user?workspaceSelector():authModal();}
- const admin=$("#adminNavBtn");if(admin)admin.remove();
  const seller=$("#sellerBtn");
  if(seller){seller.hidden=!!user;seller.textContent="Vender";seller.onclick=()=>user?workspaceSelector():authModal();}
- const courier=$("#courierBtn");if(courier)courier.remove();
  const cartButton=$("#cartBtn");if(cartButton)cartButton.onclick=cartModal;
- const businessTab=$("#bottomBusiness");
- if(businessTab){businessTab.hidden=!user||!hasRole("vendedor");businessTab.style.display=!user||!hasRole("vendedor")?"none":"flex";}
- const adminTab=$("#bottomAdmin"),bottomNav=$("#bottomNav");
- if(adminTab){const showAdmin=!!user&&hasRole("admin");adminTab.hidden=!showAdmin;adminTab.style.display=showAdmin?"flex":"none";bottomNav?.classList.toggle("admin-mode",showAdmin);}
+ if(!user){activeWorkspace="comprador";activeWorkspaceTab="inicio"}
+ else if(activeWorkspace==="vendedor"&&!hasRole("vendedor"))activeWorkspace="comprador";
+ else if(activeWorkspace==="repartidor"&&!hasRole("repartidor"))activeWorkspace="comprador";
+ else if(activeWorkspace==="admin"&&!hasRole("admin"))activeWorkspace="comprador";
+ renderWorkspaceNav();
  updateNotificationBadge();saveCart();
 }
 function authModal(mode="login"){
@@ -612,7 +653,7 @@ async function sellerOrders(shop,options={}){
  $("#modal").querySelectorAll("[data-status]").forEach(select=>select.onchange=async()=>{const currentOrder=orders.find(o=>o.id===select.dataset.status),oldStatus=currentOrder?.estado;select.disabled=true;const {error}=await db.rpc("actualizar_estado_pedido",{p_pedido_id:select.dataset.status,p_nuevo_estado:select.value});if(error){notify(error.message||"No se pudo actualizar el pedido.");select.disabled=false;select.value=oldStatus||select.value}else{notify("Estado del pedido actualizado.");sellerOrders(shop)}});
 }
 const searchInput=$("#searchInput");if(searchInput)searchInput.addEventListener("input",scheduleCatalogFilter);const catalogSortSelect=$("#catalogSort");if(catalogSortSelect)catalogSortSelect.addEventListener("change",()=>{catalogSort=catalogSortSelect.value;filter()});$("#catalogFilterBtn")?.addEventListener("click",openCatalogFilters);$("#catalogClearBtn")?.addEventListener("click",clearCatalogFilters);document.querySelectorAll(".chip").forEach(chip=>chip.onclick=e=>{e.preventDefault();document.querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));chip.classList.add("active");activeCategory=chip.textContent.trim();filter()});
-$("#cartBtn")?.addEventListener("click",cartModal);$("#sellerBtn")?.addEventListener("click",()=>user?sellerPanel():authModal("registro"));$("#loginBtn")?.addEventListener("click",()=>user?accountMenu():authModal());$("#sellerHeroBtn")?.addEventListener("click",()=>user?sellerPanel():authModal());$("#sellerInfoBtn")?.addEventListener("click",()=>user?sellerPanel():authModal());$("#quickSell")?.addEventListener("click",()=>user?sellerPanel():authModal("registro"));$("#bottomHome")?.addEventListener("click",()=>showPage("home"));$("#bottomAccount")?.addEventListener("click",()=>user?showPage("account"):authModal());$("#bottomFavorites")?.addEventListener("click",favoritesModal);$("#bottomBusiness")?.addEventListener("click",()=>user&&hasRole("vendedor")?showPage("business"):notify("El apartado Negocio requiere el rol vendedor."));$("#bottomAdmin")?.addEventListener("click",()=>user&&hasRole("admin")?adminPanel():notify("Acceso exclusivo de administrador."));$("#locationBtn")?.addEventListener("click",locationModal);$("#notificationBtn")?.addEventListener("click",notificationModal);saveCart();handlePasswordRecovery().catch(error=>{console.error("Password recovery initialization:",error);notify("No se pudo verificar el enlace de recuperación.")});db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;profile=null;watchNotifications();updateNav();if(user){db.from("perfiles").select("*").eq("id",user.id).maybeSingle().then(async({data,error})=>{if(error)console.error("Profile refresh:",error);profile=data||null;const active=await registerAccountActivity();if(active)watchNotifications();updateNav();await enforcePasswordChange()}).catch(error=>console.error("Profile refresh:",error))}});Promise.all([refreshAuth(),load()]).catch(error=>{console.error("App initialization:",error);notify("No se pudo iniciar CercaSV. Recarga e intenta nuevamente.")});
+$("#cartBtn")?.addEventListener("click",cartModal);$("#sellerBtn")?.addEventListener("click",()=>user?sellerPanel():authModal("registro"));$("#loginBtn")?.addEventListener("click",()=>user?accountMenu():authModal());$("#sellerHeroBtn")?.addEventListener("click",()=>user?sellerPanel():authModal());$("#sellerInfoBtn")?.addEventListener("click",()=>user?sellerPanel():authModal());$("#quickSell")?.addEventListener("click",()=>user?sellerPanel():authModal("registro"));$("#locationBtn")?.addEventListener("click",locationModal);$("#notificationBtn")?.addEventListener("click",notificationModal);saveCart();handlePasswordRecovery().catch(error=>{console.error("Password recovery initialization:",error);notify("No se pudo verificar el enlace de recuperación.")});db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;profile=null;watchNotifications();updateNav();if(user){db.from("perfiles").select("*").eq("id",user.id).maybeSingle().then(async({data,error})=>{if(error)console.error("Profile refresh:",error);profile=data||null;const active=await registerAccountActivity();if(active)watchNotifications();updateNav();await enforcePasswordChange()}).catch(error=>console.error("Profile refresh:",error))}});Promise.all([refreshAuth(),load()]).catch(error=>{console.error("App initialization:",error);notify("No se pudo iniciar CercaSV. Recarga e intenta nuevamente.")});
 
 function favoritesModal(){
  const ids=readStoredArray("cercasv_favorites").map(String),list=products.filter(p=>ids.includes(String(p.id)));
