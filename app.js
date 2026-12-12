@@ -235,8 +235,8 @@ function authModal(mode="login",audience="cliente"){
    let result;if(mode==="registro")result=await db.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname,data:{nombre_completo:String(fd.get("nombre")||"").trim(),rol:"comprador"}}});else result=await db.auth.signInWithPassword({email,password});
    if(result.error){const code=result.error.code||"",message=result.error.message||"";if(code==="over_email_send_rate_limit"||message.toLowerCase().includes("email rate limit"))notify("Se alcanzó el límite de correos de confirmación. Espera antes de volver a intentarlo o configura SMTP.");else if(code==="invalid_credentials"||message.toLowerCase().includes("invalid login credentials"))notify("Correo o contraseña incorrectos. Revisa los datos o contacta con administración para recuperar el acceso.");else notify(message);return}
    if(mode==="registro"&&result.data.user&&Array.isArray(result.data.user.identities)&&result.data.user.identities.length===0){notify("Ese correo ya está registrado. Inicia sesión.");return}
-   if(mode==="registro"&&!result.data.session){$("#modal").remove();confirmationModal(email);return}
-   if(mode==="login"&&result.data.user&&!result.data.user.email_confirmed_at){await db.auth.signOut();user=null;profile=null;updateNav();$("#modal").remove();confirmationModal(email);notify("Confirma tu correo antes de iniciar sesión.");return}
+   if(mode==="registro"&&!result.data.session){$("#modal").remove();confirmationModal(email,audience);return}
+   if(mode==="login"&&result.data.user&&!result.data.user.email_confirmed_at){await db.auth.signOut();user=null;profile=null;updateNav();$("#modal").remove();confirmationModal(email,audience);notify("Confirma tu correo antes de iniciar sesión.");return}
    $("#modal").remove();await refreshAuth();notify(mode==="registro"?"Cuenta creada.":"Sesión iniciada.");
    if(audience==="vendedor")await sellerPanel();else if(audience==="repartidor")await courierPanel();else if(mode==="registro")showPage("account");
    if(mode==="registro"&&audience==="repartidor")notify("Cuenta creada. Comparte este correo con el negocio para que pueda asignarte entregas.");
@@ -244,10 +244,10 @@ function authModal(mode="login",audience="cliente"){
   finally{if(button.isConnected){button.disabled=false;button.textContent=mode==="registro"?"Crear cuenta":"Ingresar";}}
  };
 }
-function confirmationModal(email){
+function confirmationModal(email,audience="cliente"){
 modal("Confirma tu correo",'<p>Te enviamos un enlace de confirmación a <b>'+esc(email)+'</b>. Abre ese enlace para activar tu cuenta.</p><button class="btn btn-primary" id="resendConfirmation">Reenviar correo</button><button class="btn btn-outline" id="backToLogin">Volver a ingresar</button>');
 if($("#resendConfirmation"))$("#resendConfirmation").onclick=async()=>{const {error}=await db.auth.resend({type:"signup",email,options:{emailRedirectTo:window.location.origin+window.location.pathname}});if(error)notify(error.message);else notify("Si el correo puede reenviarse, recibirás un nuevo enlace.");};
-if($("#backToLogin"))$("#backToLogin").onclick=()=>authModal("login");
+if($("#backToLogin"))$("#backToLogin").onclick=()=>authModal("login",audience);
 }
 async function handlePasswordRecovery(){
  const params=new URLSearchParams(window.location.search);
