@@ -470,3 +470,160 @@ header .wrap{width:min(1180px,calc(100% - 40px))}
   .business-shortcuts-enhanced .business-shortcut{transition:none}
   .business-shortcuts-enhanced .business-shortcut:hover{transform:none}
 }
+
+
+/* CercaSV · unificación móvil v2: cabecera, cuenta, negocio y administración */
+@media(max-width:760px){
+  header .nav-actions{
+    display:flex!important;
+    flex-wrap:wrap!important;
+    align-items:stretch!important;
+    justify-content:stretch!important;
+    gap:8px!important;
+    width:100%!important;
+    min-width:0!important;
+  }
+  header .nav-actions .btn{
+    box-sizing:border-box;
+    min-width:0!important;
+    max-width:100%!important;
+    min-height:44px!important;
+    white-space:normal!important;
+    overflow-wrap:anywhere;
+    font-size:12px!important;
+    line-height:1.2!important;
+    padding:8px 10px!important;
+  }
+  header .nav-actions #courierBtn,
+  header .nav-actions #sellerBtn{
+    display:flex!important;
+    flex:1 1 calc(50% - 4px)!important;
+    width:auto!important;
+    justify-content:center!important;
+    text-align:center!important;
+  }
+  header .nav-actions .location-action{
+    flex:0 0 42px!important;
+    width:42px!important;
+    max-width:42px!important;
+    min-height:42px!important;
+    padding:8px!important;
+    justify-content:center!important;
+  }
+  header .nav-actions .location-action #locationLabel{display:none!important}
+  header .nav-actions .notification-action{
+    flex:0 0 42px!important;
+    width:42px!important;
+    min-height:42px!important;
+  }
+  header .nav-actions .cart-action{flex:0 0 42px!important;width:42px!important}
+  .nav{row-gap:9px!important}
+  .search{order:3!important;width:100%!important;min-width:0!important}
+  .hero-copy{padding-bottom:21px}
+}
+
+/* La cabecera de cuenta usa la misma paleta que el resto del marketplace */
+.profile-hero{
+  background:linear-gradient(125deg,#142D3B 0%,#1D4050 72%,#285263 100%)!important;
+  border-color:#294957!important;
+}
+.profile-hero-title small{color:#D6E0E2!important}
+.profile-section h2>span{color:var(--cs-orange)!important}
+.profile-completion{
+  border-color:#E7E6E1!important;
+  background:#FFF9F1!important;
+}
+.profile-completion-head b{color:var(--cs-ink)!important}
+.profile-completion-head>strong{color:var(--cs-orange)!important}
+.profile-completion-track{background:#E9E5DC!important}
+.profile-completion-track>span{background:linear-gradient(90deg,#F36F45,#D95B35)!important}
+.profile-completion-items button.is-complete{border-color:#D8E8DC!important;background:#F5FAF6!important;color:#3F755B!important}
+.profile-completion-items button.is-complete>span{background:#E5F1E8!important;color:#3F755B!important}
+.profile-seller-banner{background:linear-gradient(120deg,#142D3B,#244958)!important;border-color:#294957!important}
+
+/* Registro y panel vendedor: eliminar el azul eléctrico heredado */
+.business-welcome{
+  background:linear-gradient(120deg,#142D3B 0%,#1D4050 72%,#285263 100%)!important;
+  border:1px solid #294957!important;
+  border-radius:20px!important;
+  box-shadow:0 12px 28px rgba(20,45,59,.10)!important;
+}
+.business-welcome p{color:#D6E0E2!important}
+.business-shortcut{border-color:var(--cs-line)!important;border-radius:16px!important;color:var(--cs-ink)!important}
+.business-shortcut span{color:var(--cs-orange)!important}
+.business-metrics>div{border-color:var(--cs-line)!important;border-radius:14px!important;background:#fff!important}
+.business-metrics strong{color:var(--cs-ink)!important}
+
+/* Administración: estadísticas compactas y pestañas utilizables en móvil */
+.admin-dashboard{display:grid;gap:17px;min-width:0}
+.admin-metrics{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:9px!important;
+  margin:0 0 2px!important;
+}
+.admin-metrics>div{
+  min-width:0;
+  padding:13px!important;
+  border:1px solid var(--cs-line)!important;
+  border-radius:15px!important;
+  background:#FFF9F1!important;
+}
+.admin-metrics strong{color:var(--cs-ink)!important;font-size:23px!important;line-height:1.1}
+.admin-metrics small{display:block;margin-top:5px;color:var(--cs-muted)!important;font-size:11px!important;line-height:1.3}
+.admin-tabs{
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  gap:8px!important;
+  max-width:100%!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  padding:2px 2px 10px!important;
+  margin:0!important;
+  scrollbar-width:thin;
+  -webkit-overflow-scrolling:touch;
+}
+.admin-tabs button{
+  flex:0 0 auto!important;
+  min-height:42px!important;
+  padding:9px 14px!important;
+  border:1px solid var(--cs-line)!important;
+  border-radius:999px!important;
+  background:#fff!important;
+  color:var(--cs-muted)!important;
+  font-size:12px!important;
+  font-weight:800!important;
+  white-space:nowrap!important;
+}
+.admin-tabs button.active{
+  border-color:var(--cs-ink)!important;
+  background:var(--cs-ink)!important;
+  color:#fff!important;
+}
+#adminTabContent{min-width:0}
+#adminTabContent>section{min-width:0}
+#adminTabContent>section h3{
+  margin:2px 0 12px!important;
+  color:var(--cs-ink)!important;
+  font-size:19px!important;
+  letter-spacing:-.35px;
+}
+#adminTabContent>section>p{color:var(--cs-muted);line-height:1.5}
+.admin-row,.admin-shop-card,.admin-product-card{
+  border-color:var(--cs-line)!important;
+  border-radius:14px!important;
+  background:#fff!important;
+}
+.admin-status.approved{background:#EAF3EC!important;color:#32664B!important}
+.admin-status.pending{background:#FFF1E8!important;color:#A84429!important}
+@media(max-width:520px){
+  .admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  .admin-metrics>div{padding:11px!important}
+  .admin-metrics strong{font-size:21px!important}
+  .admin-metrics small{font-size:10px!important}
+  .admin-dashboard{gap:13px}
+  .admin-tabs button{min-height:40px!important;padding:8px 12px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .admin-tabs{scroll-behavior:auto}
+}
