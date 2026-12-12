@@ -837,3 +837,103 @@ header .wrap{width:min(1180px,calc(100% - 40px))}
 @media(prefers-reduced-motion:reduce){
   .catalog-card,.favorite-toggle,.form-grid input,.form-grid textarea,.form-grid select{transition:none}
 }
+
+
+/* CercaSV · acabado de favoritos, cuenta, pedidos y tienda */
+.profile-card,.profile-completion,.profile-section,
+.favorites-empty,.favorite-card,.order-card,
+.business-store-identity,.business-product-row{
+  box-shadow:0 5px 18px rgba(20,45,59,.045);
+}
+.profile-section{
+  border-color:var(--cs-line);
+  border-radius:18px;
+  background:#fff;
+}
+.profile-shortcuts,.account-shortcuts{gap:10px}
+.profile-shortcuts button,.account-tile{
+  border:1px solid var(--cs-line);
+  border-radius:14px;
+  background:#fff;
+  transition:background .16s ease,border-color .16s ease,transform .16s ease;
+}
+.profile-shortcuts button:hover,.account-tile:hover{
+  border-color:#E6CFC3;
+  background:#FFFCF8;
+}
+.favorites-empty{
+  border:1px dashed #DCCFC5;
+  border-radius:18px;
+  background:linear-gradient(145deg,#FFFDFA,#F7F5F0);
+}
+.favorite-card{
+  overflow:hidden;
+  border:1px solid var(--cs-line);
+  border-radius:16px;
+  background:#fff;
+}
+.favorite-card .favorite-content{padding:12px}
+.favorite-card .favorite-actions{gap:7px}
+.favorite-card .favorite-actions .btn{min-height:38px;border-radius:10px}
+.order-card{
+  padding:14px;
+  border:1px solid var(--cs-line);
+  border-radius:16px;
+  background:#fff;
+}
+.order-card .status,.order-card .admin-status{
+  border-radius:999px;
+  font-weight:800;
+}
+.order-card select{
+  min-height:40px;
+  border:1px solid var(--cs-line);
+  border-radius:10px;
+  background:#fff;
+  color:var(--cs-ink);
+}
+.business-store-identity{
+  border-color:var(--cs-line);
+  border-radius:17px;
+  background:#fff;
+}
+.business-store-cover{
+  border-radius:16px 16px 0 0;
+}
+.business-store-actions .btn{
+  min-height:40px;
+  border-radius:11px;
+}
+.business-metrics-enhanced>div{
+  border:1px solid var(--cs-line);
+  border-radius:14px;
+  background:#fff;
+  box-shadow:0 4px 14px rgba(20,45,59,.035);
+}
+.business-shortcuts-enhanced .business-shortcut{
+  border:1px solid var(--cs-line);
+  border-radius:15px;
+  background:#fff;
+  box-shadow:0 4px 14px rgba(20,45,59,.035);
+}
+.business-product-row{
+  border:1px solid var(--cs-line);
+  border-radius:14px;
+  background:#fff;
+}
+@media(max-width:760px){
+  .profile-card{padding:13px}
+  .profile-section{padding:14px}
+  .favorites-empty{padding:22px 15px}
+  .favorite-card{border-radius:14px}
+  .order-card{padding:12px}
+  .business-store-actions{display:flex;flex-wrap:wrap}
+  .business-store-actions .btn{flex:1 1 calc(50% - 6px)}
+  .business-shortcuts-enhanced{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .business-shortcuts-enhanced .business-shortcut{min-width:0}
+}
+@media(max-width:370px){
+  .business-shortcuts-enhanced{gap:7px}
+  .business-shortcuts-enhanced .business-shortcut{padding:9px}
+  .order-card{padding:10px}
+}
