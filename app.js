@@ -189,7 +189,7 @@ async function courierPanel(filterMode="available"){
   }
   isAvailable=!!presenceResult.data?.is_available;
   const [offersResult,assignmentsResult]=await Promise.all([
-   activeTab==="available"&&isAvailable?db.from("delivery_offers").select("id,business_id,order_id,business_name,pickup_address,pickup_municipio,pickup_departamento,destination_municipio,destination_departamento,destination_colonia,estimated_distance_km,delivery_fee,item_count,items_summary,created_at").eq("status","open").order("created_at",{ascending:false}):Promise.resolve({data:[],error:null}),
+   isAvailable?db.from("delivery_offers").select("id,business_id,order_id,business_name,pickup_address,pickup_municipio,pickup_departamento,destination_municipio,destination_departamento,destination_colonia,estimated_distance_km,delivery_fee,item_count,items_summary,created_at").eq("status","open").order("created_at",{ascending:false}):Promise.resolve({data:[],error:null}),
    db.from("courier_delivery_orders").select("*").order("assigned_at",{ascending:false})
   ]);
   const offerError=offersResult.error,assignmentError=assignmentsResult.error;
