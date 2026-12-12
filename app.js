@@ -217,31 +217,52 @@ async function courierPanel(){
  };
  await render();
 }
-function updateNav(){const login=$("#loginBtn");if(login){login.textContent=user?"Mi cuenta":"Ingresar";login.title=user?"Mi cuenta":"Ingresar";login.onclick=()=>user?accountMenu():authModal();}const admin=$("#adminNavBtn");if(hasRole("admin")){let adminButton=admin;if(!adminButton){adminButton=document.createElement("button");adminButton.type="button";adminButton.id="adminNavBtn";adminButton.className="btn btn-admin";adminButton.textContent="⚙ Admin";}adminButton.onclick=adminPanel;const cartTarget=$("#cartBtn");if(cartTarget&&adminButton.parentElement!==cartTarget.parentElement)cartTarget.before(adminButton);else if(cartTarget&&adminButton.nextElementSibling!==cartTarget)cartTarget.before(adminButton);else if(!cartTarget&&!adminButton.isConnected)$("#sellerBtn")?.after(adminButton);}else if(admin)admin.remove();const seller=$("#sellerBtn");if(seller){seller.textContent=user?"＋ Vender":"Iniciar sesión para vender";seller.onclick=()=>user?sellerPanel():authModal("login","vendedor");}let courier=$("#courierBtn");if(user){if(!courier){courier=document.createElement("button");courier.type="button";courier.id="courierBtn";courier.className="btn btn-outline";courier.textContent="🚚 Mis repartos";}courier.onclick=courierPanel;const cartTarget=$("#cartBtn");if(cartTarget&&courier.parentElement!==cartTarget.parentElement)cartTarget.before(courier);else if(cartTarget&&courier.nextElementSibling!==cartTarget)cartTarget.before(courier);}else if(courier)courier.remove();const cartButton=$("#cartBtn");if(cartButton)cartButton.onclick=cartModal;const businessTab=$("#bottomBusiness");if(businessTab){businessTab.hidden=!user||!hasRole("vendedor");businessTab.style.display=!user||!hasRole("vendedor")?"none":"flex";}const adminTab=$("#bottomAdmin"),bottomNav=$("#bottomNav");if(adminTab){const showAdmin=!!user&&hasRole("admin");adminTab.hidden=!showAdmin;adminTab.style.display=showAdmin?"flex":"none";bottomNav?.classList.toggle("admin-mode",showAdmin);}
-updateNotificationBadge();saveCart()}
-function authModal(mode="login",audience="cliente"){
- const audienceLabels={cliente:"Cliente",vendedor:"Vendedor",repartidor:"Repartidor"};
- const audienceHelp={cliente:"Compra productos y consulta tus pedidos.",vendedor:"Administra tu tienda y recibe pedidos.",repartidor:"Entra para ver entregas que un negocio asignó a tu correo."};
- const choices='<div class="auth-audience" role="group" aria-label="Tipo de acceso">'+Object.entries(audienceLabels).map(([key,label])=>'<button type="button" class="auth-audience-option '+(audience===key?"active":"")+'" data-auth-audience="'+key+'">'+label+'</button>').join("")+'</div><p class="auth-audience-help">'+audienceHelp[audience]+'</p>';
- modal(mode==="registro"?"Crear cuenta CercaSV":"Ingresar a CercaSV",choices+'<form id="authForm" class="form-grid"><label>Correo electrónico<input name="email" type="email" required autocomplete="email" placeholder="tu@correo.com"></label><label>Contraseña<input name="password" type="password" minlength="6" required autocomplete="'+(mode==="registro"?"new-password":"current-password")+'" placeholder="Tu contraseña"></label>'+(mode==="registro"?'<label>Nombre completo<input name="nombre" required autocomplete="name"></label>':'')+'<button class="btn btn-primary" type="submit">'+(mode==="registro"?"Crear cuenta":"Ingresar")+'</button><button class="btn btn-outline" type="button" id="switchAuth">'+(mode==="registro"?"Ya tengo cuenta":"Crear cuenta")+'</button>'+(mode==="login"?'<button class="btn btn-outline" type="button" id="forgotPassword">¿No puedes entrar? Contacta con administración</button>':'')+'</form><p class="auth-account-note">Una sola cuenta CercaSV. Tus herramientas se habilitan según tu negocio o las entregas que te asignen. Elegir un tipo de acceso no concede permisos adicionales.</p>');
- $("#modal").querySelectorAll("[data-auth-audience]").forEach(button=>button.onclick=()=>authModal(mode,button.dataset.authAudience));
- if($("#switchAuth"))$("#switchAuth").onclick=()=>authModal(mode==="registro"?"login":"registro",audience);
- if(mode==="login")$("#forgotPassword")?.addEventListener("click",()=>notify("Contacta con el administrador de CercaSV para recuperar el acceso a tu cuenta."));
+function workspaceSelector(){
+ if(!user){authModal();return}
+ const spaces=[
+  {role:"comprador",title:"Comprar",description:"Explora negocios, gestiona tus pedidos y favoritos.",icon:"🛍️",action:()=>showPage("home")},
+  ...(hasRole("vendedor")?[{role:"vendedor",title:"Mi negocio",description:"Productos, inventario, pedidos y ventas.",icon:"🏪",action:()=>sellerPanel()}]:[]),
+  ...(hasRole("repartidor")?[{role:"repartidor",title:"Mis repartos",description:"Acepta entregas, confirma recogidas y reporta incidencias.",icon:"🚚",action:()=>courierPanel()}]:[]),
+  ...(hasRole("admin")?[{role:"admin",title:"Administración",description:"Usuarios, negocios, catálogo y operaciones de CercaSV.",icon:"⚙️",action:()=>adminPanel()}]:[])
+ ];
+ const html='<div class="workspace-selector"><p class="workspace-intro">Elige el espacio al que quieres entrar. Solo aparecen los accesos autorizados para tu cuenta.</p><div class="workspace-grid">'+spaces.map(x=>'<button type="button" class="workspace-card" data-workspace="'+x.role+'"><span class="workspace-icon">'+x.icon+'</span><span class="workspace-copy"><b>'+x.title+'</b><small>'+x.description+'</small></span><span class="workspace-arrow">›</span></button>').join("")+'</div><p class="workspace-footnote">Una sola cuenta, varios espacios. Tus permisos no cambian al seleccionar una opción.</p></div>';
+ modal("Tus espacios CercaSV",html,{fullScreen:true});
+ const root=$("#modal .modal-content");
+ root?.querySelectorAll("[data-workspace]").forEach(button=>button.addEventListener("click",()=>spaces.find(x=>x.role===button.dataset.workspace)?.action()));
+}
+function updateNav(){
+ const login=$("#loginBtn");
+ if(login){login.textContent=user?"Mis espacios":"Ingresar";login.title=user?"Cambiar de espacio":"Ingresar";login.onclick=()=>user?workspaceSelector():authModal();}
+ const admin=$("#adminNavBtn");if(admin)admin.remove();
+ const seller=$("#sellerBtn");
+ if(seller){seller.textContent=user?"Mis espacios":"Iniciar sesión";seller.onclick=()=>user?workspaceSelector():authModal();}
+ const courier=$("#courierBtn");if(courier)courier.remove();
+ const cartButton=$("#cartBtn");if(cartButton)cartButton.onclick=cartModal;
+ const businessTab=$("#bottomBusiness");
+ if(businessTab){businessTab.hidden=!user||!hasRole("vendedor");businessTab.style.display=!user||!hasRole("vendedor")?"none":"flex";}
+ const adminTab=$("#bottomAdmin"),bottomNav=$("#bottomNav");
+ if(adminTab){const showAdmin=!!user&&hasRole("admin");adminTab.hidden=!showAdmin;adminTab.style.display=showAdmin?"flex":"none";bottomNav?.classList.toggle("admin-mode",showAdmin);}
+ updateNotificationBadge();saveCart();
+}
+function authModal(mode="login"){
+ const isRegister=mode==="registro";
+ modal(isRegister?"Crear cuenta CercaSV":"Ingresar a CercaSV",'<form id="authForm" class="form-grid"><p class="auth-account-note">Usa una sola cuenta para comprar, vender, repartir o administrar. Después de ingresar, CercaSV mostrará únicamente los espacios autorizados para ti.</p><label>Correo electrónico<input name="email" type="email" required autocomplete="email" placeholder="tu@correo.com"></label><label>Contraseña<input name="password" type="password" minlength="6" required autocomplete="'+(isRegister?"new-password":"current-password")+'" placeholder="Tu contraseña"></label>'+(isRegister?'<label>Nombre completo<input name="nombre" required autocomplete="name"></label>':'')+'<button class="btn btn-primary" type="submit">'+(isRegister?"Crear cuenta":"Ingresar")+'</button><button class="btn btn-outline" type="button" id="switchAuth">'+(isRegister?"Ya tengo cuenta":"Crear cuenta")+'</button>'+(isRegister?"":'<button class="btn btn-outline" type="button" id="forgotPassword">¿No puedes entrar? Contacta con administración</button>')+'</form>');
+ $("#switchAuth")?.addEventListener("click",()=>authModal(isRegister?"login":"registro"));
+ if(!isRegister)$("#forgotPassword")?.addEventListener("click",()=>notify("Contacta con el administrador de CercaSV para recuperar el acceso a tu cuenta."));
  $("#authForm").onsubmit=async e=>{
   e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]');if(button.disabled)return;
   const fd=new FormData(form),email=String(fd.get("email")||"").trim().toLowerCase(),password=String(fd.get("password")||"");
-  button.disabled=true;button.textContent=mode==="registro"?"Creando cuenta…":"Ingresando…";
+  button.disabled=true;button.textContent=isRegister?"Creando cuenta…":"Ingresando…";
   try{
-   let result;if(mode==="registro")result=await db.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname,data:{nombre_completo:String(fd.get("nombre")||"").trim(),rol:"comprador"}}});else result=await db.auth.signInWithPassword({email,password});
+   let result;if(isRegister)result=await db.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname,data:{nombre_completo:String(fd.get("nombre")||"").trim(),rol:"comprador"}}});else result=await db.auth.signInWithPassword({email,password});
    if(result.error){const code=result.error.code||"",message=result.error.message||"";if(code==="over_email_send_rate_limit"||message.toLowerCase().includes("email rate limit"))notify("Se alcanzó el límite de correos de confirmación. Espera antes de volver a intentarlo o configura SMTP.");else if(code==="invalid_credentials"||message.toLowerCase().includes("invalid login credentials"))notify("Correo o contraseña incorrectos. Revisa los datos o contacta con administración para recuperar el acceso.");else notify(message);return}
-   if(mode==="registro"&&result.data.user&&Array.isArray(result.data.user.identities)&&result.data.user.identities.length===0){notify("Ese correo ya está registrado. Inicia sesión.");return}
-   if(mode==="registro"&&!result.data.session){$("#modal").remove();confirmationModal(email,audience);return}
-   if(mode==="login"&&result.data.user&&!result.data.user.email_confirmed_at){await db.auth.signOut();user=null;profile=null;updateNav();$("#modal").remove();confirmationModal(email,audience);notify("Confirma tu correo antes de iniciar sesión.");return}
-   $("#modal").remove();await refreshAuth();notify(mode==="registro"?"Cuenta creada.":"Sesión iniciada.");
-   if(audience==="vendedor")await sellerPanel();else if(audience==="repartidor")await courierPanel();else if(mode==="registro")showPage("account");
-   if(mode==="registro"&&audience==="repartidor")notify("Cuenta creada. Comparte este correo con el negocio para que pueda asignarte entregas.");
+   if(isRegister&&result.data.user&&Array.isArray(result.data.user.identities)&&result.data.user.identities.length===0){notify("Ese correo ya está registrado. Inicia sesión.");return}
+   if(isRegister&&!result.data.session){$("#modal").remove();confirmationModal(email);return}
+   if(!isRegister&&result.data.user&&!result.data.user.email_confirmed_at){await db.auth.signOut();user=null;profile=null;updateNav();$("#modal").remove();confirmationModal(email);notify("Confirma tu correo antes de iniciar sesión.");return}
+   $("#modal").remove();await refreshAuth();notify(isRegister?"Cuenta creada.":"Sesión iniciada.");
+   if(isRegister)showPage("account");else workspaceSelector();
   }catch(error){console.error("Authentication:",error);notify("No se pudo completar la operación. Comprueba tu conexión e inténtalo más tarde.");}
-  finally{if(button.isConnected){button.disabled=false;button.textContent=mode==="registro"?"Crear cuenta":"Ingresar";}}
+  finally{if(button.isConnected){button.disabled=false;button.textContent=isRegister?"Crear cuenta":"Ingresar";}}
  };
 }
 function confirmationModal(email,audience="cliente"){
