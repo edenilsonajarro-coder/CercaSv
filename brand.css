@@ -937,3 +937,105 @@ header .wrap{width:min(1180px,calc(100% - 40px))}
   .business-shortcuts-enhanced .business-shortcut{padding:9px}
   .order-card{padding:10px}
 }
+
+
+/* CercaSV · administración: lectura clara y acciones ordenadas */
+.admin-dashboard{width:100%;max-width:100%;min-width:0}
+.admin-tabs button{transition:background .16s ease,color .16s ease,border-color .16s ease}
+.admin-tabs button:focus-visible{
+  outline:3px solid rgba(243,111,69,.35)!important;
+  outline-offset:2px!important;
+}
+#adminTabContent [data-admin-panel]{
+  display:grid;
+  gap:10px;
+  min-width:0;
+}
+#adminTabContent [data-admin-panel][hidden]{display:none!important}
+#adminTabContent [data-admin-panel]>h3{margin-bottom:3px!important}
+#adminTabContent [data-admin-panel]>input[type=search]{
+  width:100%;
+  min-height:44px;
+  padding:10px 13px;
+  border:1px solid var(--cs-line);
+  border-radius:12px;
+  background:#fff;
+  color:var(--cs-ink);
+}
+#adminTabContent [data-admin-panel]>input[type=search]:focus{
+  border-color:var(--cs-orange);
+  outline:3px solid rgba(243,111,69,.12);
+}
+.admin-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  min-width:0;
+  padding:14px;
+  border:1px solid var(--cs-line)!important;
+  border-radius:15px!important;
+  background:#fff!important;
+  box-shadow:0 4px 14px rgba(20,45,59,.035);
+}
+.admin-row>div:first-child{flex:1 1 auto;min-width:0}
+.admin-row b{
+  display:block;
+  color:var(--cs-ink);
+  font-size:14px;
+  line-height:1.35;
+  overflow-wrap:anywhere;
+}
+.admin-row p{
+  margin:5px 0;
+  color:#52636B;
+  font-size:12px;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+.admin-row small{color:var(--cs-muted);font-size:11px;line-height:1.4}
+.admin-row-actions{
+  display:flex;
+  flex:0 0 auto;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+  gap:7px;
+}
+.admin-row-actions .btn{
+  min-height:38px;
+  padding:8px 12px;
+  border-radius:10px;
+  font-size:11px;
+}
+.admin-user-stats{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+.admin-user-stats span{
+  padding:6px 9px;
+  border:1px solid var(--cs-line);
+  border-radius:999px;
+  background:var(--cs-paper);
+  color:var(--cs-muted);
+  font-size:10px;
+  font-weight:750;
+}
+.admin-metrics>div{box-shadow:0 4px 14px rgba(20,45,59,.035)}
+.admin-metrics>div:first-child{border-top:3px solid var(--cs-orange)!important}
+.admin-metrics>div:nth-child(2){border-top:3px solid #D7A15B!important}
+.admin-metrics>div:nth-child(3){border-top:3px solid #6C91A0!important}
+.admin-metrics>div:nth-child(4){border-top:3px solid var(--cs-green)!important}
+@media(max-width:760px){
+  #adminTabContent [data-admin-panel]{gap:9px}
+  .admin-row{align-items:flex-start;flex-wrap:wrap;padding:12px}
+  .admin-row-actions{width:100%;justify-content:stretch}
+  .admin-row-actions .btn{flex:1 1 auto;min-width:110px}
+  .admin-user-stats{width:100%}
+}
+@media(max-width:370px){
+  .admin-tabs{gap:6px!important}
+  .admin-tabs button{padding:8px 10px!important;font-size:11px!important}
+  .admin-row{padding:10px}
+  .admin-row-actions .btn{min-width:0;font-size:10px}
+}
