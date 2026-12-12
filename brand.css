@@ -739,3 +739,101 @@ header .wrap{width:min(1180px,calc(100% - 40px))}
   .hero-copy{padding:17px 15px!important}
   .hero h1{font-size:29px!important}
 }
+
+
+/* CercaSV · consistencia visual de catálogo, formularios y ventanas */
+.catalog-toolbar{margin-top:4px}
+.catalog-filter-btn,.catalog-sort-label select{
+  min-height:43px;
+  border:1px solid var(--cs-line);
+  border-radius:12px;
+  background:#fff;
+  color:var(--cs-ink);
+  box-shadow:0 2px 8px rgba(20,45,59,.035);
+}
+.catalog-filter-btn{font-weight:800}
+.catalog-filter-btn:hover,.catalog-sort-label select:hover{
+  border-color:#D7B8A9;
+  box-shadow:0 5px 13px rgba(20,45,59,.07);
+}
+.catalog-active-filters{display:flex;flex-wrap:wrap;gap:7px}
+.catalog-active-filters>*{border-radius:999px}
+.catalog-card{
+  border:1px solid var(--cs-line);
+  background:#fff;
+  box-shadow:0 5px 16px rgba(20,45,59,.045);
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.catalog-card:hover{
+  transform:translateY(-2px);
+  border-color:#E4CFC4;
+  box-shadow:0 10px 24px rgba(20,45,59,.085);
+}
+.catalog-card .product-symbol{background:#F2F0EB}
+.catalog-card>.add-cart{font-weight:800}
+.favorite-toggle{transition:transform .18s ease,background .18s ease,color .18s ease}
+.favorite-toggle:active{transform:scale(.94)}
+.modal-backdrop{
+  background:rgba(12,29,37,.62);
+  backdrop-filter:blur(5px);
+  -webkit-backdrop-filter:blur(5px);
+}
+.modal{
+  border:1px solid rgba(20,45,59,.09);
+  border-radius:22px;
+  background:#FFFDFA;
+  box-shadow:0 24px 70px rgba(8,28,38,.24);
+}
+.modal h2{color:var(--cs-ink);letter-spacing:-.45px}
+.modal-close{
+  width:38px;height:38px;
+  display:grid;place-items:center;
+  border:1px solid var(--cs-line);
+  background:var(--cs-paper);
+  color:var(--cs-ink);
+}
+.modal-close:hover{background:#FCECE5;border-color:#F2C6B5}
+.form-grid label,.modal>label{
+  color:var(--cs-ink);
+  font-weight:750;
+}
+.form-grid input:not([type=checkbox]),
+.form-grid textarea,.form-grid select,
+.modal>label select,.modal>label textarea,
+.modal input:not([type=checkbox]),.modal select,.modal textarea{
+  border:1px solid #DADFD9;
+  border-radius:11px;
+  background:#fff;
+  color:var(--cs-ink);
+  min-height:43px;
+  transition:border-color .16s ease,box-shadow .16s ease;
+}
+.form-grid textarea,.modal textarea{min-height:88px}
+.form-grid input:focus,.form-grid textarea:focus,.form-grid select:focus,
+.modal input:focus,.modal select:focus,.modal textarea:focus{
+  border-color:var(--cs-orange);
+  box-shadow:0 0 0 3px rgba(243,111,69,.13);
+  outline:0;
+}
+.modal .btn,.form-grid .btn{min-height:43px;border-radius:11px;font-weight:800}
+.map-box{border-color:var(--cs-line);border-radius:14px}
+.cart-row,.address-card,.order-card,.seller-product{
+  border-color:var(--cs-line);
+  border-radius:14px;
+  background:#fff;
+}
+@media(max-width:760px){
+  .modal-backdrop{align-items:flex-end;padding:8px}
+  .modal{
+    width:100%;
+    max-height:min(88vh,760px);
+    padding:21px 17px calc(17px + env(safe-area-inset-bottom));
+    border-radius:22px 22px 16px 16px;
+  }
+  .modal h2{font-size:20px;line-height:1.2}
+  .form-grid{gap:11px}
+  .catalog-card:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .catalog-card,.favorite-toggle,.form-grid input,.form-grid textarea,.form-grid select{transition:none}
+}
