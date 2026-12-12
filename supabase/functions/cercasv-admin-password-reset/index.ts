@@ -51,15 +51,33 @@ Deno.serve(async (req: Request) => {
   const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: permission, error: permissionError } = await admin.from("platform_admins").select("user_id").eq("user_id", auth.user.id).maybeSingle();
   if (permissionError || !permission) return reply({ error: "Acceso exclusivo de superadministrador" }, 403, origin);
-  let body: { user_id?: string };
+  let body: { action?: string; user_id?: string };
   try { body = await req.json(); } catch { return reply({ error: "Solicitud JSON no válida" }, 400, origin); }
+  if (body.action === "complete_password_change") {
+    const { data: current, error: currentError } = await admin.auth.admin.getUserById(auth.user.id);
+    if (currentError || !current.user) return reply({ error: "No se pudo validar la cuenta" }, 404, origin);
+    if (current.user.app_metadata?.cercasv_password_change_required !== true) {
+      return reply({ success: true, already_completed: true }, 200, origin);
+    }
+    const { error: clearError } = await admin.auth.admin.updateUserById(auth.user.id, {
+      app_metadata: { ...current.user.app_metadata, cercasv_password_change_required: false },
+    });
+    if (clearError) return reply({ error: "No se pudo completar el cambio obligatorio" }, 500, origin);
+    return reply({ success: true }, 200, origin);
+  }
+  if (body.action && body.action !== "reset_password") return reply({ error: "Acción no válida" }, 400, origin);
+  const { data: permission, error: permissionError } = await admin.from("platform_admins").select("user_id").eq("user_id", auth.user.id).maybeSingle();
+  if (permissionError || !permission) return reply({ error: "Acceso exclusivo de superadministrador" }, 403, origin);
   const targetId = String(body.user_id || "");
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(targetId)) return reply({ error: "Identificador de usuario no válido" }, 400, origin);
   if (targetId === auth.user.id) return reply({ error: "No puedes restablecer tu propia contraseña desde esta herramienta" }, 400, origin);
   const { data: target, error: targetError } = await admin.auth.admin.getUserById(targetId);
   if (targetError || !target.user) return reply({ error: "No se encontró la cuenta indicada" }, 404, origin);
   const temporaryPassword = makePassword();
-  const { error: updateError } = await admin.auth.admin.updateUserById(targetId, { password: temporaryPassword });
+  const { error: updateError } = await admin.auth.admin.updateUserById(targetId, {
+    password: temporaryPassword,
+    app_metadata: { ...target.user.app_metadata, cercasv_password_change_required: true },
+  });
   if (updateError) return reply({ error: "Supabase no pudo actualizar la contraseña" }, 500, origin);
   console.info("Admin password reset", { admin_user_id: auth.user.id, target_user_id: targetId, at: new Date().toISOString() });
   return reply({ success: true, temporary_password: temporaryPassword }, 200, origin);
