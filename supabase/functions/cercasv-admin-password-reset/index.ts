@@ -52,6 +52,16 @@ Deno.serve(async (req: Request) => {
   let body: { action?: string; user_id?: string };
   try { body = await req.json(); } catch { return reply({ error: "Solicitud JSON no válida" }, 400, origin); }
   if (body.action === "complete_password_change") {
+    const password = String(body.password || "");
+    if (password.length < 10) return reply({ error: "La nueva contraseña no cumple los requisitos" }, 400, origin);
+    if (!auth.user.email) return reply({ error: "La cuenta no tiene correo para validar la contraseña" }, 400, origin);
+    const { data: verified, error: verifyError } = await authClient.auth.signInWithPassword({
+      email: auth.user.email,
+      password,
+    });
+    if (verifyError || verified.user?.id !== auth.user.id) {
+      return reply({ error: "La nueva contraseña todavía no está activa. Vuelve a guardarla e inténtalo otra vez." }, 400, origin);
+    }
     const { data: current, error: currentError } = await admin.auth.admin.getUserById(auth.user.id);
     if (currentError || !current.user) return reply({ error: "No se pudo validar la cuenta" }, 404, origin);
     if (current.user.app_metadata?.cercasv_password_change_required !== true) {
