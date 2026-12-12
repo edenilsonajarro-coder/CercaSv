@@ -1427,3 +1427,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
 @media(min-width:761px){.cs-bottom-nav{display:none!important}}
 
 @media(max-width:760px){.mobile-bottom-nav{z-index:120}}
+
+/* Destino visible en el seguimiento de pedidos del comprador */
+.buyer-order .buyer-destination-info{display:grid;gap:5px;padding:11px 12px;border:1px solid #e8e2d8;border-radius:12px;background:#fffaf3;color:#596477;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+.buyer-order .buyer-destination-info>b{margin-bottom:2px;color:#27384a;font-size:11px}
