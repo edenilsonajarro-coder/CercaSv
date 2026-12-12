@@ -2692,3 +2692,72 @@ body{
     transition-duration:.01ms!important;
   }
 }
+
+
+/* Formularios · ritmo, etiquetas y controles consistentes */
+:where(.form-grid,.review-form,.checkout-summary,.parcel-quote-form,
+       .supplier-purchase-form,.notification-preferences-form,
+       .business-brand-form,.purchase-line-grid){
+  min-width:0;
+}
+:where(.form-grid,.review-form,.checkout-summary,.parcel-quote-form,
+       .supplier-purchase-form,.notification-preferences-form,
+       .business-brand-form) :where(label){
+  min-width:0;
+  line-height:1.4;
+}
+:where(.form-grid,.review-form,.checkout-summary,.parcel-quote-form,
+       .supplier-purchase-form,.notification-preferences-form,
+       .business-brand-form) :where(input:not([type=checkbox]):not([type=radio]),
+       select,textarea){
+  box-sizing:border-box;
+  max-width:100%;
+  font:inherit;
+  line-height:1.4;
+}
+:where(.form-grid,.review-form,.checkout-summary,.parcel-quote-form,
+       .supplier-purchase-form,.notification-preferences-form,
+       .business-brand-form) :where(input:not([type=checkbox]):not([type=radio]),
+       select,textarea)::placeholder{
+  color:#7B898D;
+  opacity:1;
+}
+:where(.form-grid,.review-form,.checkout-summary,.parcel-quote-form,
+       .supplier-purchase-form,.notification-preferences-form,
+       .business-brand-form) :where(input:not([type=checkbox]):not([type=radio]),
+       select,textarea):disabled{
+  background:#F0F1ED;
+  color:#69777B;
+  border-color:#D9DEDA;
+  cursor:not-allowed;
+}
+:where(.form-grid,.review-form,.checkout-summary,.parcel-quote-form,
+       .supplier-purchase-form,.notification-preferences-form,
+       .business-brand-form) :where(input[type=checkbox],input[type=radio]){
+  accent-color:var(--cs-orange);
+}
+:where(.form-grid,.review-form,.checkout-summary,.parcel-quote-form,
+       .supplier-purchase-form,.notification-preferences-form,
+       .business-brand-form) :where(textarea){
+  resize:vertical;
+}
+:where(.form-grid,.review-form,.checkout-summary,.parcel-quote-form,
+       .supplier-purchase-form,.notification-preferences-form,
+       .business-brand-form) :where(.btn){
+  min-width:0;
+  white-space:normal;
+}
+:where(.form-grid,.review-form,.checkout-summary,.parcel-quote-form,
+       .supplier-purchase-form,.notification-preferences-form,
+       .business-brand-form) :where(.btn):active:not(:disabled){
+  transform:translateY(1px);
+}
+@media(max-width:480px){
+  :where(.form-grid,.review-form,.checkout-summary,.parcel-quote-form,
+         .supplier-purchase-form,.notification-preferences-form,
+         .business-brand-form) :where(input:not([type=checkbox]):not([type=radio]),
+         select,textarea){
+    min-width:0;
+    font-size:16px;
+  }
+}
