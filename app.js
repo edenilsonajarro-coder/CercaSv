@@ -176,7 +176,11 @@ async function courierPanel(){
    db.from("detalle_pedido").select("pedido_id,nombre_producto,cantidad,unidad_medida").in("pedido_id",orderIds),
    db.from("negocios").select("id,nombre,telefono,direccion_texto,municipio,departamento,latitud,longitud").in("id",businessIds),
    db.from("pedidos").select("id,latitud,longitud").in("id",orderIds)
-  ]):[{data:[]},{data:[]},{data:[]}];
+  ]):[{data:[],error:null},{data:[],error:null},{data:[],error:null}];
+  const supplementalErrors=[];
+  if(detailResult.error)supplementalErrors.push("productos del pedido");
+  if(businessResult.error)supplementalErrors.push("datos del negocio");
+  if(orderResult.error)supplementalErrors.push("coordenadas del destino");
   const detailByOrder=new Map();
   (detailResult.data||[]).forEach(item=>{const key=String(item.pedido_id);if(!detailByOrder.has(key))detailByOrder.set(key,[]);detailByOrder.get(key).push(item)});
   const businessById=new Map((businessResult.data||[]).map(item=>[String(item.id),item]));
@@ -185,17 +189,18 @@ async function courierPanel(){
   const labels={assigned:"Nueva asignación",accepted:"Aceptaste el reparto",picked_up:"Pedido recogido",delivered:"Entrega completada",incident:"Incidencia reportada",cancelled:"Asignación cancelada"};
   const stages=["assigned","accepted","picked_up","delivered"];
   const stageName={assigned:"Asignado",accepted:"Aceptado",picked_up:"Recogido",delivered:"Entregado"};
-  host.innerHTML='<div class="courier-header"><div><span class="eyebrow">CENTRO DE ENTREGAS</span><h3>Hola, '+esc((profile?.nombre_completo||"repartidor").split(" ")[0])+'</h3><p>Gestiona tus entregas y mantén informado al cliente.</p></div><button type="button" class="btn btn-outline" id="courierRefresh">Actualizar</button></div><div class="courier-summary"><strong>'+rows.filter(x=>["assigned","accepted","picked_up"].includes(x.assignment_status)).length+'</strong><span>Entregas activas</span><strong>'+rows.filter(x=>x.assignment_status==="delivered").length+'</strong><span>Completadas</span></div>'+rows.map(r=>{
+  host.innerHTML+(supplementalErrors.length?'<div class="courier-data-warning" role="status"><b>Información incompleta</b><p>No se pudieron cargar: '+esc(supplementalErrors.join(", "))+'. Los estados de entrega siguen disponibles; algunos detalles pueden faltar.</p></div>':'');
+  host.innerHTML=(supplementalErrors.length?'<div class="courier-data-warning" role="status"><b>Información incompleta</b><p>No se pudieron cargar: '+esc(supplementalErrors.join(", "))+'. Los estados de entrega siguen disponibles; algunos detalles pueden faltar.</p></div>':'')+'<div class="courier-header"><div><span class="eyebrow">CENTRO DE ENTREGAS</span><h3>Hola, '+esc((profile?.nombre_completo||"repartidor").split(" ")[0])+'</h3><p>Gestiona tus entregas y mantén informado al cliente.</p></div><button type="button" class="btn btn-outline" id="courierRefresh">Actualizar</button></div><div class="courier-summary"><strong>'+rows.filter(x=>["assigned","accepted","picked_up"].includes(x.assignment_status)).length+'</strong><span>Entregas activas</span><strong>'+rows.filter(x=>x.assignment_status==="delivered").length+'</strong><span>Completadas</span></div>'+rows.map(r=>{
    const current=stages.indexOf(r.assignment_status),next=r.assignment_status==="assigned"?["accepted","incident"]:r.assignment_status==="accepted"?(r.order_status==="en_camino"?["picked_up","incident"]:["incident"]):r.assignment_status==="picked_up"?["delivered","incident"]:[];
    const buttons=next.map(st=>'<button type="button" class="btn '+(st==="incident"?"btn-outline":"btn-primary")+'" data-courier-status="'+st+'" data-assignment="'+esc(r.assignment_id)+'">'+({accepted:"Aceptar entrega",picked_up:"Confirmar que recogí el pedido",delivered:"Confirmar entrega al cliente",incident:"Reportar problema"})[st]+'</button>').join("");
    const orderItems=detailByOrder.get(String(r.order_id))||(Array.isArray(r.items)?r.items:[]);
-   const items=orderItems.map(x=>'<li><span>'+esc(x.nombre_producto)+'</span><b>'+formatQuantity(x.cantidad,x.unidad_medida)+'</b></li>').join("");
+   const items=orderItems.map(x=>'<li><span>'+esc(x.nombre_producto)+'</span><b>'+formatQuantity(x.cantidad,x.unidad_medida)+'</b></li>').join("")||(detailResult.error?"<li>No se pudieron consultar los productos de este pedido.</li>":"<li>Sin detalle de productos</li>");
    const address=[r.direccion_texto,r.colonia,r.municipio,r.departamento].filter(Boolean).join(", ");
    const shop=businessById.get(String(r.business_id));
    const pickupAddress=[shop?.direccion_texto,shop?.municipio,shop?.departamento].filter(Boolean).join(", ");
    const destination=orderLocationById.get(String(r.order_id));
    const customerQuery=destination?.latitud!=null&&destination?.longitud!=null?String(destination.latitud)+","+String(destination.longitud):address||[r.municipio,r.departamento].filter(Boolean).join(", ");
-   const pickupQuery=shop?.latitud&&shop?.longitud?String(shop.latitud)+","+String(shop.longitud):pickupAddress;
+   const pickupQuery=shop?.latitud!=null&&shop?.longitud!=null?String(shop.latitud)+","+String(shop.longitud):pickupAddress;
    const mapsUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(customerQuery);
    const pickupMapsUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(pickupQuery);
    const progress=stages.map((st,i)=>'<div class="courier-step '+(current>=i?"is-done":"")+'"><span>'+(current>=i?"✓":String(i+1))+'</span><small>'+stageName[st]+'</small></div>').join("");
