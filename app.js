@@ -258,6 +258,17 @@ async function handlePasswordRecovery(){
  }
 }
 function accountMenu(){showPage("account")}
+async function adminSetShop(shopId,nextStatus){
+ if(!user||!hasRole("admin")){notify("Acceso exclusivo de administrador.");return}
+ if(!["aprobado","rechazado"].includes(nextStatus)){notify("Estado de negocio no válido.");return}
+ const action=nextStatus==="aprobado"?"aprobar":"rechazar";
+ if(!confirm("¿Confirmas "+action+" esta solicitud?"))return;
+ const {data,error}=await db.from("negocios").update({estado:nextStatus}).eq("id",shopId).eq("estado","pendiente").select("id").maybeSingle();
+ if(error){console.error("Admin business review:",error);notify("No se pudo "+action+" el negocio: "+error.message);return}
+ if(!data){notify("La solicitud ya no está pendiente. Actualizando el panel.");await adminPanel();return}
+ notify(nextStatus==="aprobado"?"Negocio aprobado correctamente.":"Solicitud de negocio rechazada.");
+ await adminPanel();
+}
 async function adminPanel(){
  if(!user||!hasRole("admin")){notify("Acceso exclusivo de administrador.");return}
  modal("Administración CercaSV",'<div class="admin-loading">Cargando usuarios, negocios, productos, pedidos y cuentas…</div>',{fullScreen:true});
