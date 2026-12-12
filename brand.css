@@ -2308,3 +2308,133 @@ input:disabled,select:disabled,textarea:disabled{background:#F1F2EF;color:#87919
   html{scroll-behavior:auto}
   *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+
+/* Refinamiento operativo · negocio, pedidos y administración */
+.business-product-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:12px;
+}
+.business-product-main{min-width:0}
+.business-product-main>div{min-width:0}
+.business-product-main b,.business-product-main small{
+  overflow-wrap:anywhere;
+}
+.business-product-quick-edit{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr)) auto;
+  align-items:end;
+  gap:9px;
+  padding:11px;
+  border:1px solid var(--cs-line);
+  border-radius:12px;
+  background:var(--cs-surface-soft);
+}
+.business-product-quick-edit label{
+  display:grid;
+  gap:5px;
+  min-width:0;
+  color:var(--cs-text-secondary);
+  font-size:10px;
+  font-weight:800;
+}
+.business-product-quick-edit input{
+  width:100%;
+  min-width:0;
+  min-height:40px;
+  padding:8px 9px;
+  border:1px solid var(--cs-border-strong);
+  border-radius:9px;
+  background:#fff;
+  color:var(--cs-ink);
+  font-size:13px;
+}
+.business-product-quick-edit .btn{min-height:40px}
+.business-product-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+}
+.business-product-actions .btn{flex:1 1 auto}
+.inventory-history{min-width:0}
+.inventory-history section{min-width:0}
+.inventory-movement-row,.inventory-purchase-row{min-width:0}
+.inventory-movement-row>div:first-child,.inventory-purchase-row>div:first-child{
+  overflow-wrap:anywhere;
+}
+.seller-analytics{min-width:0}
+.seller-analytics-head{gap:10px}
+.seller-analytics-head select{
+  min-width:0;
+  min-height:39px;
+  padding:8px 10px;
+  border:1px solid var(--cs-border-strong);
+  border-radius:9px;
+  background:#fff;
+  color:var(--cs-ink);
+}
+.seller-stats-grid>article{min-width:0}
+.seller-stats-grid>article strong{
+  display:block;
+  overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums;
+}
+.seller-chart{min-width:0;overflow:hidden}
+.seller-chart-col{flex:1 1 0}
+.seller-rank span{font-variant-numeric:tabular-nums}
+.order-progress{min-width:0;overflow-x:auto;overscroll-behavior-inline:contain}
+.order-progress ol{min-width:0}
+.parcel-quote-form{
+  gap:12px;
+  padding:14px;
+  border-color:var(--cs-line);
+  background:var(--cs-surface-soft);
+}
+.parcel-quote-form input,.parcel-quote-form select,.parcel-quote-form textarea{
+  width:100%;
+  min-width:0;
+  min-height:42px;
+  padding:9px 11px;
+  border:1px solid var(--cs-border-strong);
+  border-radius:9px;
+  background:#fff;
+  color:var(--cs-ink);
+  font-size:13px;
+}
+.parcel-quote-form input:focus,.parcel-quote-form select:focus,.parcel-quote-form textarea:focus{
+  border-color:#D99A82;
+  box-shadow:var(--cs-focus);
+}
+.admin-tabs{
+  overflow-x:auto;
+  overscroll-behavior-inline:contain;
+  scrollbar-width:thin;
+}
+.admin-tabs button{flex:0 0 auto}
+.admin-row,.admin-user-row,.admin-account-row{min-width:0}
+.admin-row>* ,.admin-user-row>* ,.admin-account-row>*{min-width:0}
+.admin-row-actions{display:flex;flex-wrap:wrap;gap:7px}
+.admin-row-actions .btn{white-space:normal}
+@media(max-width:640px){
+  .business-product-quick-edit{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:stretch;
+  }
+  .business-product-quick-edit .btn{grid-column:1/-1}
+  .business-product-actions .btn{flex:1 1 calc(50% - 7px)}
+  .inventory-movement-row,.inventory-purchase-row{gap:8px;padding:10px}
+  .inventory-movement-values{justify-items:end}
+  .admin-tabs{padding-bottom:10px}
+  .admin-tabs button{min-height:40px}
+}
+@media(max-width:380px){
+  .business-product-quick-edit{grid-template-columns:minmax(0,1fr)}
+  .business-product-quick-edit .btn{grid-column:auto;width:100%}
+  .business-product-actions{display:grid;grid-template-columns:1fr 1fr}
+  .business-product-actions .btn:last-child{grid-column:1/-1}
+  .seller-rank{gap:7px;padding:9px}
+  .seller-rank span{font-size:9px}
+  .inventory-movement-row,.inventory-purchase-row{flex-direction:column}
+  .inventory-movement-values{display:flex;justify-items:initial;gap:10px}
+}
