@@ -267,6 +267,7 @@ function renderWorkspaceNav(){
   ]
  };
  const config=configs[activeWorkspace]||configs.comprador;
+ nav.style.gridTemplateColumns="repeat("+config.length+",minmax(0,1fr))";
  nav.innerHTML=config.map(([key,label,icon])=>'<button type="button" class="bottom-tab '+(key===activeWorkspaceTab?"active":"")+'" data-workspace-tab="'+key+'" aria-label="'+label+'" aria-current="'+(key===activeWorkspaceTab?"page":"false")+'"><span class="bottom-tab-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span></button>').join("");
  nav.querySelectorAll("[data-workspace-tab]").forEach(button=>{
   const item=config.find(x=>x[0]===button.dataset.workspaceTab);if(!item)return;
