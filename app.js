@@ -248,9 +248,9 @@ function renderWorkspaceNav(){
   vendedor:[
    ["resumen","Resumen","▦",()=>showPage("business")],
    ["pedidos","Pedidos","▣",async()=>{try{const shops=await getAccessibleBusinesses(),shop=shops.find(x=>String(x.id)===selectedBusinessId(shops));if(shop)sellerOrders(shop);else sellerPanel()}catch(e){notify("No se pudieron cargar los pedidos: "+e.message)}}],
-   ["productos","Productos","＋",()=>{showPage("business");document.querySelector(".business-products-heading")?.scrollIntoView({behavior:"smooth",block:"start"})}],
+   ["productos","Productos","＋",()=>{showPage("business");setTimeout(()=>document.querySelector(".business-products-heading")?.scrollIntoView({behavior:"smooth",block:"start"}),450)}],
    ["inventario","Inventario","↕",async()=>{try{const shops=await getAccessibleBusinesses(),shop=shops.find(x=>String(x.id)===selectedBusinessId(shops));if(shop)inventoryHistoryModal(shop);else sellerPanel()}catch(e){notify("No se pudo abrir el inventario: "+e.message)}}],
-   ["espacios","Espacios","⋯",()=>workspaceSelector()]
+   ["cuenta","Cuenta","♙",()=>showPage("account")]
   ],
   repartidor:[
    ["resumen","Resumen","▦",()=>courierPanel("all")],
