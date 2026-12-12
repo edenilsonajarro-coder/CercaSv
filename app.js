@@ -260,7 +260,7 @@ function authModal(mode="login"){
    if(isRegister&&!result.data.session){$("#modal").remove();confirmationModal(email);return}
    if(!isRegister&&result.data.user&&!result.data.user.email_confirmed_at){await db.auth.signOut();user=null;profile=null;updateNav();$("#modal").remove();confirmationModal(email);notify("Confirma tu correo antes de iniciar sesión.");return}
    $("#modal").remove();await refreshAuth();notify(isRegister?"Cuenta creada.":"Sesión iniciada.");
-   if(isRegister)showPage("account");else workspaceSelector();
+   if(!passwordGateActive){if(isRegister)showPage("account");else workspaceSelector();}
   }catch(error){console.error("Authentication:",error);notify("No se pudo completar la operación. Comprueba tu conexión e inténtalo más tarde.");}
   finally{if(button.isConnected){button.disabled=false;button.textContent=isRegister?"Crear cuenta":"Ingresar";}}
  };
