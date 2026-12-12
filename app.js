@@ -250,8 +250,8 @@ async function courierPanel(filterMode="available"){
   }
   currentHost.innerHTML=header+'<main class="courier-workspace-content">'+content+'</main>';
   currentHost.scrollTop=previousScroll;
-  $("#courierAvailability")?.addEventListener("click",toggleAvailability);
-  $("#courierEnable")?.addEventListener("click",toggleAvailability);
+  $("#courierAvailability")?.addEventListener("click",()=>toggleAvailability($("#courierAvailability")));
+  $("#courierEnable")?.addEventListener("click",()=>toggleAvailability($("#courierEnable")));
   $("#courierRefresh")?.addEventListener("click",render);
   currentHost.querySelectorAll("[data-courier-tab]").forEach(button=>button.addEventListener("click",()=>courierPanel(button.dataset.courierTab)));
   currentHost.querySelectorAll("[data-claim-offer]").forEach(button=>button.addEventListener("click",async()=>{
@@ -271,8 +271,7 @@ async function courierPanel(filterMode="available"){
   }));
   rendering=false;
  };
- async function toggleAvailability(){
-  const button=$("#courierAvailability")||$("#courierEnable");
+ async function toggleAvailability(button){
   if(button){button.disabled=true}
   const next=!isAvailable;
   const payload={user_id:user.id,is_available:next,updated_at:new Date().toISOString()};
