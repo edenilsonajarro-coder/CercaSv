@@ -260,10 +260,10 @@ function renderWorkspaceNav(){
    ["espacios","Espacios","⋯",()=>workspaceSelector()]
   ],
   admin:[
-   ["panel","Panel","▦",()=>adminPanel()],
-   ["negocios","Negocios","⌂",()=>adminPanel()],
-   ["pedidos","Pedidos","▣",()=>adminPanel()],
-   ["usuarios","Usuarios","♙",()=>adminPanel()],
+   ["panel","Panel","▦",()=>adminPanel("shops")],
+   ["negocios","Negocios","⌂",()=>adminPanel("shops")],
+   ["pedidos","Pedidos","▣",()=>adminPanel("orders")],
+   ["usuarios","Usuarios","♙",()=>adminPanel("users")],
    ["espacios","Espacios","⋯",()=>workspaceSelector()]
   ]
  };
