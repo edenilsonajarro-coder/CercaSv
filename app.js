@@ -11,14 +11,14 @@ const AUTH_REDIRECT_URL="https://redesign-cercasv-identidad-2.cercasv.pages.dev"
 const SUPABASE_URL="https://kxbcndsjfbngawzvhdpj.supabase.co";
 const SUPABASE_KEY="sb_publishable_zRdDOMuJDegj8oWHtYdnKQ_CfNvTJKw";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let notificationChannel=null,notificationUserId=null,notificationUnread=0;
+let notificationChannel=null,notificationUserId=null,notificationUnread=0,courierDispatchChannel=null;
 const $=s=>document.querySelector(s); const toast=$("#toast"); let timer,products=[],storeCache=new Map(),cart=readStoredArray("cercasv_cart"),user=null,profile=null,activeCategory="Todo";
 let catalogOffset=0,catalogPageSize=24,catalogHasMore=false,catalogLoading=false,catalogRequestId=0,catalogSearchTimer=null;
 let activeWorkspace="comprador",activeWorkspaceTab="inicio";
 function notify(m){toast.textContent=m;toast.style.display="block";clearTimeout(timer);timer=setTimeout(()=>toast.style.display="none",3500)}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function money(v){return new Intl.NumberFormat("es-SV",{style:"currency",currency:"USD"}).format(Number(v)||0)}
-function modal(title,html,options={}){const previous=$("#modal");if(previous)previous.remove();document.body.classList.add("modal-open");const fullScreen=options.fullScreen??/solicitar tienda|agregar producto|editar producto|confirmar compra|nueva dirección|editar dirección|mis pedidos|panel vendedor|administración/i.test(String(title));document.body.insertAdjacentHTML("beforeend",'<div class="modal-backdrop '+(fullScreen?'modal-backdrop-full':'')+'" id="modal"><section class="modal '+(fullScreen?'modal-fullscreen':'')+'" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1"><div class="modal-header"><h2 id="modalTitle">'+esc(title)+'</h2><button class="modal-close" aria-label="Cerrar" id="closeModal" type="button">×</button></div><div class="modal-content">'+html+'</div></section></div>');const root=$("#modal"),close=()=>{root?.remove();document.body.classList.remove("modal-open");document.removeEventListener("keydown",onKey)};const onKey=e=>{if(e.key==="Escape")close()};const closeButton=$("#closeModal");if(closeButton)closeButton.onclick=close;if(root)root.addEventListener("click",e=>{if(e.target===root)close()});document.addEventListener("keydown",onKey);requestAnimationFrame(()=>closeButton?.focus())}
+function modal(title,html,options={}){if(courierDispatchChannel){db.removeChannel(courierDispatchChannel);courierDispatchChannel=null}const previous=$("#modal");if(previous)previous.remove();document.body.classList.add("modal-open");const fullScreen=options.fullScreen??/solicitar tienda|agregar producto|editar producto|confirmar compra|nueva dirección|editar dirección|mis pedidos|panel vendedor|administración/i.test(String(title));document.body.insertAdjacentHTML("beforeend",'<div class="modal-backdrop '+(fullScreen?'modal-backdrop-full':'')+'" id="modal"><section class="modal '+(fullScreen?'modal-fullscreen':'')+'" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1"><div class="modal-header"><h2 id="modalTitle">'+esc(title)+'</h2><button class="modal-close" aria-label="Cerrar" id="closeModal" type="button">×</button></div><div class="modal-content">'+html+'</div></section></div>');const root=$("#modal"),close=()=>{root?.remove();document.body.classList.remove("modal-open");document.removeEventListener("keydown",onKey)};const onKey=e=>{if(e.key==="Escape")close()};const closeButton=$("#closeModal");if(closeButton)closeButton.onclick=close;if(root)root.addEventListener("click",e=>{if(e.target===root)close()});document.addEventListener("keydown",onKey);requestAnimationFrame(()=>closeButton?.focus())}
 function hasRole(role){return Array.isArray(profile?.roles)?profile.roles.includes(role):profile?.rol===role}
 function saveCart(){saveStoredJSON("cercasv_cart",cart);const count=$("#cartCount");if(count)count.textContent=cart.reduce((n,x)=>n+x.qty,0)}
 function render(items){const host=$("#emptyState");if(!host)return;host.onclick=e=>{const store=e.target.closest(".store-link");if(store){openStore(store.dataset.store);return}const add=e.target.closest(".add-cart"),fav=e.target.closest(".favorite-toggle"),detail=e.target.closest(".product-detail");if(add){addCart(add.dataset.id);return}if(fav){const id=String(fav.dataset.favorite);let ids=readStoredArray("cercasv_favorites");ids=ids.includes(id)?ids.filter(x=>x!==id):[...ids,id];saveStoredJSON("cercasv_favorites",ids);fav.textContent=ids.includes(id)?"♥ Guardado":"♡ Favoritos";fav.classList.toggle("is-saved",ids.includes(id));fav.setAttribute("aria-pressed",ids.includes(id)?"true":"false");fav.setAttribute("aria-label",ids.includes(id)?"Quitar de favoritos":"Guardar en favoritos");notify(ids.includes(id)?"Añadido a favoritos":"Quitado de favoritos");return}if(detail){const p=findCachedProduct(detail.dataset.id);if(p)productDetail(p)}};const count=$("#catalogCount");if(count)count.textContent=items.length+" coincidencia"+(items.length===1?"":"s");const favorites=new Set(readStoredArray("cercasv_favorites").map(String));if(!items.length){host.className="empty-products catalog-empty";host.innerHTML='<div class="big">🛍️</div><h3>No encontramos productos</h3><p>Prueba cambiar la búsqueda, quitar algún filtro o explorar otras categorías.</p><button class="btn btn-outline" id="clearCatalogFilters">Limpiar filtros</button>';$("#clearCatalogFilters")?.addEventListener("click",clearCatalogFilters);renderCatalogPagination(host);return}host.className="product-grid";host.innerHTML=items.map(p=>'<article class="product-card catalog-card"><button class="favorite-toggle '+(favorites.has(String(p.id))?"is-saved":"")+'" data-favorite="'+esc(p.id)+'" aria-label="Guardar en favoritos" aria-pressed="'+(favorites.has(String(p.id))?"true":"false")+'">'+(favorites.has(String(p.id))?"♥":"♡")+'</button><button class="product-detail" type="button" data-id="'+esc(p.id)+'" aria-label="Ver detalles de '+esc(p.nombre)+'"><div class="product-symbol">'+(p.imagen_url?'<img src="'+esc(p.imagen_url)+'" alt="'+esc(p.nombre)+'" loading="lazy" decoding="async" fetchpriority="low" width="640" height="640" referrerpolicy="no-referrer">':'<span class="product-placeholder">🛍️</span>')+'</div><div class="catalog-card-info"><h3>'+esc(p.nombre)+'</h3><strong>'+money(p.precio)+' / '+((p.unidad_medida||"unidad")==="libra"?"lb":"unidad") +'</strong><span class="stock">'+(Number(p.stock)>0?"Disponible":"Agotado")+'</span></div></button><button type="button" class="product-store store-link" data-store="'+esc(p.negocio_id||p.negocios?.id||"")+'">'+esc(p.negocios?.nombre||"Negocio local")+'</button><button type="button" class="btn btn-primary add-cart" data-id="'+esc(p.id)+'" '+(Number(p.stock)<=0?"disabled":"")+'>'+(Number(p.stock)>0?"Agregar al carrito":"Agotado")+'</button></article>').join("");renderCatalogPagination(host)}
@@ -163,66 +163,131 @@ async function enforcePasswordChange(){
  });
 }
 
-async function courierPanel(filterMode="all"){
+async function courierPanel(filterMode="available"){
  if(!user){authModal("login","repartidor");return}
- modal("Panel de repartidor",'<div id="courierAssignments"><p class="admin-empty">Cargando tus entregas…</p></div>',{fullScreen:true});
+ if(courierDispatchChannel){db.removeChannel(courierDispatchChannel);courierDispatchChannel=null}
+ const activeTab=["available","active","history"].includes(filterMode)?filterMode:"available";
+ modal("Centro de delivery",'<div id="courierAssignments" class="courier-workspace"><div class="courier-loading"><span class="courier-loader"></span><p>Preparando tu centro de entregas…</p></div></div>',{fullScreen:true});
  const host=$("#courierAssignments");if(!host)return;
+ let isAvailable=false,rendering=false;
+ const tabLabel={available:"Disponibles",active:"Mis entregas",history:"Historial"};
  const render=async()=>{
-  host.innerHTML='<p class="admin-empty">Actualizando entregas…</p>';
-  const {data,error}=await db.from("courier_delivery_orders").select("*").order("assigned_at",{ascending:false});
-  if(error){host.innerHTML='<div class="empty-products"><h3>No se pudieron cargar tus entregas</h3><p>'+esc(error.message)+'</p><button type="button" class="btn btn-outline" id="courierRefresh">Reintentar</button></div>';$("#courierRefresh")?.addEventListener("click",render);return}
-  const allRows=data||[];const rows=filterMode==="active"?allRows.filter(x=>["assigned","accepted","picked_up"].includes(x.assignment_status)):filterMode==="history"?allRows.filter(x=>["delivered","incident","cancelled"].includes(x.assignment_status)):allRows;
-  const orderIds=rows.map(x=>x.order_id).filter(Boolean),businessIds=[...new Set(rows.map(x=>x.business_id).filter(Boolean))];
-  const [detailResult,businessResult,orderResult]=rows.length?await Promise.all([
-   db.from("detalle_pedido").select("pedido_id,nombre_producto,cantidad,unidad_medida").in("pedido_id",orderIds),
+  if(rendering||!$("#courierAssignments"))return;
+  rendering=true;
+  const currentHost=$("#courierAssignments");
+  if(!currentHost){rendering=false;return}
+  const previousScroll=currentHost.scrollTop;
+  currentHost.innerHTML='<div class="courier-loading"><span class="courier-loader"></span><p>Actualizando operaciones…</p></div>';
+  if(!hasRole("repartidor")){
+   currentHost.innerHTML='<section class="courier-empty-state"><div class="courier-empty-icon">🛵</div><h3>Tu cuenta no tiene el rol de repartidor</h3><p>El administrador debe habilitar el rol de repartidor antes de que puedas recibir solicitudes.</p></section>';
+   rendering=false;return;
+  }
+  const presenceResult=await db.from("courier_presence").select("is_available").eq("user_id",user.id).maybeSingle();
+  if(presenceResult.error){
+   currentHost.innerHTML='<section class="courier-empty-state"><h3>No se pudo cargar tu disponibilidad</h3><p>'+esc(presenceResult.error.message)+'</p><button class="btn btn-outline" id="courierRefresh">Reintentar</button></section>';
+   $("#courierRefresh")?.addEventListener("click",render);rendering=false;return;
+  }
+  isAvailable=!!presenceResult.data?.is_available;
+  const [offersResult,assignmentsResult]=await Promise.all([
+   activeTab==="available"&&isAvailable?db.from("delivery_offers").select("id,business_id,order_id,business_name,pickup_address,pickup_municipio,pickup_departamento,destination_municipio,destination_departamento,destination_colonia,estimated_distance_km,delivery_fee,item_count,items_summary,created_at").eq("status","open").order("created_at",{ascending:false}):Promise.resolve({data:[],error:null}),
+   activeTab!=="available"?db.from("courier_delivery_orders").select("*").order("assigned_at",{ascending:false}):Promise.resolve({data:[],error:null})
+  ]);
+  const offerError=offersResult.error,assignmentError=assignmentsResult.error;
+  const allAssignments=assignmentsResult.data||[];
+  const assignmentRows=activeTab==="active"?allAssignments.filter(x=>["assigned","accepted","picked_up"].includes(x.assignment_status)):activeTab==="history"?allAssignments.filter(x=>["delivered","incident","cancelled"].includes(x.assignment_status)):[];
+  const offers=offersResult.data||[];
+  const businessIds=[...new Set(assignmentRows.map(x=>x.business_id).filter(Boolean))];
+  const orderIds=assignmentRows.map(x=>x.order_id).filter(Boolean);
+  const [businessResult,orderResult]=assignmentRows.length?await Promise.all([
    db.from("negocios").select("id,nombre,telefono,direccion_texto,municipio,departamento,latitud,longitud").in("id",businessIds),
    db.from("pedidos").select("id,latitud,longitud").in("id",orderIds)
-  ]):[{data:[],error:null},{data:[],error:null},{data:[],error:null}];
-  const supplementalErrors=[];
-  if(detailResult.error)supplementalErrors.push("productos del pedido");
-  if(businessResult.error)supplementalErrors.push("datos del negocio");
-  if(orderResult.error)supplementalErrors.push("coordenadas del destino");
-  const detailByOrder=new Map();
-  (detailResult.data||[]).forEach(item=>{const key=String(item.pedido_id);if(!detailByOrder.has(key))detailByOrder.set(key,[]);detailByOrder.get(key).push(item)});
-  const businessById=new Map((businessResult.data||[]).map(item=>[String(item.id),item]));
-  const orderLocationById=new Map((orderResult.data||[]).map(item=>[String(item.id),item]));
-  if(!rows.length){const emptyCopy=filterMode==="history"?"Todavía no tienes entregas en el historial.":filterMode==="active"?"No tienes entregas activas en este momento.":"Cuando un negocio asigne una entrega al correo de esta cuenta, aparecerá aquí.";host.innerHTML='<div class="courier-welcome"><div class="courier-welcome-icon">🚚</div><h3>'+(filterMode==="all"?"Tu cuenta de repartidor está lista":"Sin entregas") +'</h3><p>'+emptyCopy+'</p>'+(filterMode==="all"?'<p class="courier-hint">Importante: comparte con el negocio exactamente este correo: <b>'+esc(user.email||"")+'</b></p>':"")+'<button type="button" class="btn btn-outline" id="courierRefresh">Actualizar entregas</button></div>';$("#courierRefresh")?.addEventListener("click",render);return}
-  const labels={assigned:"Nueva asignación",accepted:"Aceptaste el reparto",picked_up:"Pedido recogido",delivered:"Entrega completada",incident:"Incidencia reportada",cancelled:"Asignación cancelada"};
-  const stages=["assigned","accepted","picked_up","delivered"];
-  const stageName={assigned:"Asignado",accepted:"Aceptado",picked_up:"Recogido",delivered:"Entregado"};
-  host.innerHTML=(supplementalErrors.length?'<div class="courier-data-warning" role="status"><b>Información incompleta</b><p>No se pudieron cargar: '+esc(supplementalErrors.join(", "))+'. Los estados de entrega siguen disponibles; algunos detalles pueden faltar.</p></div>':'')+'<div class="courier-header"><div><span class="eyebrow">CENTRO DE ENTREGAS</span><h3>Hola, '+esc((profile?.nombre_completo||"repartidor").split(" ")[0])+'</h3><p>Gestiona tus entregas y mantén informado al cliente.</p></div><button type="button" class="btn btn-outline" id="courierRefresh">Actualizar</button></div><div class="courier-summary"><strong>'+allRows.filter(x=>["assigned","accepted","picked_up"].includes(x.assignment_status)).length+'</strong><span>Entregas activas</span><strong>'+allRows.filter(x=>x.assignment_status==="delivered").length+'</strong><span>Completadas</span></div>'+rows.map(r=>{
-   const current=stages.indexOf(r.assignment_status),next=r.assignment_status==="assigned"?["accepted","incident"]:r.assignment_status==="accepted"?(r.order_status==="en_camino"?["picked_up","incident"]:["incident"]):r.assignment_status==="picked_up"?["delivered","incident"]:[];
-   const buttons=next.map(st=>'<button type="button" class="btn '+(st==="incident"?"btn-outline":"btn-primary")+'" data-courier-status="'+st+'" data-assignment="'+esc(r.assignment_id)+'">'+({accepted:"Aceptar entrega",picked_up:"Confirmar que recogí el pedido",delivered:"Confirmar entrega al cliente",incident:"Reportar problema"})[st]+'</button>').join("");
-   const orderItems=detailByOrder.get(String(r.order_id))||(Array.isArray(r.items)?r.items:[]);
-   const items=orderItems.map(x=>'<li><span>'+esc(x.nombre_producto)+'</span><b>'+formatQuantity(x.cantidad,x.unidad_medida)+'</b></li>').join("")||(detailResult.error?"<li>No se pudieron consultar los productos de este pedido.</li>":"<li>Sin detalle de productos</li>");
-   const address=[r.direccion_texto,r.colonia,r.municipio,r.departamento].filter(Boolean).join(", ");
-   const shop=businessById.get(String(r.business_id));
-   const pickupAddress=[shop?.direccion_texto,shop?.municipio,shop?.departamento].filter(Boolean).join(", ");
-   const destination=orderLocationById.get(String(r.order_id));
-   const customerQuery=destination?.latitud!=null&&destination?.longitud!=null?String(destination.latitud)+","+String(destination.longitud):address||[r.municipio,r.departamento].filter(Boolean).join(", ");
-   const pickupQuery=shop?.latitud!=null&&shop?.longitud!=null?String(shop.latitud)+","+String(shop.longitud):pickupAddress;
-   const mapsUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(customerQuery);
-   const pickupMapsUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(pickupQuery);
-   const progress=stages.map((st,i)=>'<div class="courier-step '+(current>=i?"is-done":"")+'"><span>'+(current>=i?"✓":String(i+1))+'</span><small>'+stageName[st]+'</small></div>').join("");
-   const waiting=r.assignment_status==="accepted"&&r.order_status!=="en_camino"?'<div class="courier-waiting"><b>Esperando al negocio</b><span>El vendedor todavía está preparando el pedido. Podrás confirmar la recogida cuando lo marque como “En camino”.</span></div>':"";
-   const phone=r.telefono_receptor?'<a class="btn btn-outline" href="tel:'+esc(r.telefono_receptor)+'">Llamar al cliente</a>':"";
-   const hasCustomerLocation=!!(address||(destination?.latitud!=null&&destination?.longitud!=null));
-   const directions=hasCustomerLocation?'<a class="btn btn-outline" href="'+esc(mapsUrl)+'" target="_blank" rel="noopener noreferrer">Abrir ruta en mapas</a>':"";
-   return '<article class="courier-delivery-card"><div class="courier-card-top"><div><small>ENTREGA · '+esc(String(r.order_id).slice(0,8).toUpperCase())+'</small><h3>'+esc(labels[r.assignment_status]||r.assignment_status)+'</h3></div><span class="status">'+esc(r.order_status==="en_camino"?"En camino":r.order_status==="entregado"?"Entregado":r.order_status==="preparando"?"Preparando":r.order_status||"Pedido")+'</span></div><div class="courier-progress">'+progress+'</div><section class="courier-info"><b>Punto de recogida · '+esc(shop?.nombre||"Negocio")+'</b><p>'+esc(pickupAddress||"Dirección del negocio no disponible")+'</p>'+(shop?.telefono?'<a href="tel:'+esc(shop.telefono)+'">Contactar negocio: '+esc(shop.telefono)+'</a>':"")+((pickupAddress||(shop?.latitud!=null&&shop?.longitud!=null))?'<a class="btn btn-outline" href="'+esc(pickupMapsUrl)+'" target="_blank" rel="noopener noreferrer">Cómo llegar al negocio</a>':"")+'</section><section class="courier-info"><b>Destino y cliente</b><p>'+esc(r.nombre_receptor||"Cliente")+'</p>'+(r.telefono_receptor?'<a href="tel:'+esc(r.telefono_receptor)+'">'+esc(r.telefono_receptor)+'</a>':"")+'<p>'+esc(address||"Dirección no disponible")+'</p><div class="courier-actions-secondary">'+phone+directions+'</div></section><section class="courier-info"><b>Productos a entregar</b><ul class="courier-items">'+(items||"<li>Sin detalle de productos</li>")+'</ul></section>'+(r.notas_comprador?'<section class="courier-note"><b>Indicaciones del cliente</b><p>'+esc(r.notas_comprador)+'</p></section>':"")+waiting+(r.assignment_status==="incident"?'<section class="courier-data-warning" role="status"><b>Incidencia reportada</b><p>'+esc(r.assignment_notes||"Se notificó un problema al negocio.")+'</p></section>':"")+(r.assignment_notes&&r.assignment_status!=="incident"?'<section class="courier-note"><b>Notas del reparto</b><p>'+esc(r.assignment_notes)+'</p></section>':"")+'<small class="courier-assigned-date">Asignado: '+esc(new Date(r.assigned_at).toLocaleString("es-SV"))+'</small>'+(buttons?'<div class="courier-primary-action">'+buttons+'</div>':r.assignment_status==="delivered"?'<div class="courier-complete">Entrega finalizada. Gracias por completar el reparto.</div>':"")+'</article>';
-  }).join("");
+  ]):[{data:[],error:null},{data:[],error:null}];
+  const businessById=new Map((businessResult.data||[]).map(x=>[String(x.id),x]));
+  const orderById=new Map((orderResult.data||[]).map(x=>[String(x.id),x]));
+  const activeCount=allAssignments.filter(x=>["assigned","accepted","picked_up"].includes(x.assignment_status)).length;
+  const deliveredCount=allAssignments.filter(x=>x.assignment_status==="delivered").length;
+  const header='<section class="courier-command-header"><div class="courier-command-copy"><span class="courier-kicker">CERCASV · REPARTIDORES</span><h2>Tu jornada, bajo control.</h2><p>Encuentra servicios, organiza tus entregas y mantén cada pedido en movimiento.</p></div><div class="courier-online-card '+(isAvailable?"is-online":"is-offline")+'"><span class="courier-online-indicator"></span><div><b>'+(isAvailable?"Estás disponible":"Estás desconectado")+'</b><small>'+(isAvailable?"Puedes recibir nuevas solicitudes":"Activa tu disponibilidad para recibir pedidos")+'</small></div><button type="button" class="courier-switch" id="courierAvailability" role="switch" aria-checked="'+isAvailable+'" aria-label="Cambiar disponibilidad"><span></span></button></div></section>'+
+   '<section class="courier-metrics"><article><span class="courier-metric-icon">📦</span><div><b>'+activeCount+'</b><small>En curso</small></div></article><article><span class="courier-metric-icon">✓</span><div><b>'+deliveredCount+'</b><small>Completadas</small></div></article><article><span class="courier-metric-icon">✦</span><div><b>'+offers.length+'</b><small>Oportunidades</small></div></article></section>'+
+   '<nav class="courier-tabs" aria-label="Secciones de repartidor">'+["available","active","history"].map(tab=>'<button type="button" data-courier-tab="'+tab+'" class="'+(activeTab===tab?"is-active":"")+'"><span>'+({available:"◉",active:"▣",history:"◷"})[tab]+'</span>'+tabLabel[tab]+(tab==="available"&&offers.length?' <i>'+offers.length+'</i>':"")+'</button>').join("")+'</nav>';
+  let content="";
+  if(activeTab==="available"){
+   if(!isAvailable){
+    content='<section class="courier-empty-state courier-availability-prompt"><div class="courier-empty-icon">🛵</div><span class="courier-state-label">LISTO CUANDO TÚ LO ESTÉS</span><h3>Activa tu jornada</h3><p>Al ponerte disponible, verás las entregas que los negocios publiquen para repartidores habilitados.</p><button type="button" class="btn btn-primary" id="courierEnable">Activar disponibilidad</button></section>';
+   }else if(offerError){
+    content='<section class="courier-empty-state"><h3>No se pudieron cargar las solicitudes</h3><p>'+esc(offerError.message)+'</p><button class="btn btn-outline" id="courierRefresh">Actualizar</button></section>';
+   }else if(!offers.length){
+    content='<section class="courier-empty-state"><div class="courier-empty-icon">🔎</div><span class="courier-state-label">BUSCANDO OPORTUNIDADES</span><h3>No hay entregas disponibles</h3><p>Tu jornada está activa. Cuando un negocio habilitado publique una solicitud, aparecerá aquí.</p><button type="button" class="btn btn-outline" id="courierRefresh">Actualizar solicitudes</button></section>';
+   }else{
+    content='<div class="courier-section-intro"><div><span class="courier-state-label">NUEVAS OPORTUNIDADES</span><h3>Entregas cerca de tu red</h3><p>Revisa los datos y acepta solo los servicios que puedas completar.</p></div><span class="courier-live-tag"><i></i> En vivo</span></div><div class="courier-offer-grid">'+offers.map(o=>{
+     const itemList=Array.isArray(o.items_summary)?o.items_summary:[];
+     const itemPreview=itemList.slice(0,3).map(x=>esc(x.nombre||"Producto")+(x.cantidad?" × "+esc(x.cantidad):"")).join(" · ");
+     const pickup=[o.pickup_municipio,o.pickup_departamento].filter(Boolean).join(", ");
+     const destination=[o.destination_colonia,o.destination_municipio,o.destination_departamento].filter(Boolean).join(", ");
+     return '<article class="courier-offer-card"><div class="courier-offer-top"><span class="courier-offer-tag"><i></i> Nueva solicitud</span><small>'+esc(new Date(o.created_at).toLocaleTimeString("es-SV",{hour:"2-digit",minute:"2-digit"}))+'</small></div><div class="courier-offer-business"><span class="courier-business-mark">⌂</span><div><b>'+esc(o.business_name||"Negocio CercaSV")+'</b><small>Recogida · '+esc(pickup||"Ubicación por confirmar")+'</small></div></div><div class="courier-route-preview"><div class="courier-route-line"><span class="courier-route-dot pickup"></span><div><small>RECOGER EN</small><b>'+esc(o.business_name||"Negocio")+'</b><p>'+esc(o.pickup_address||pickup||"Dirección disponible al aceptar")+'</p></div></div><div class="courier-route-line"><span class="courier-route-dot destination"></span><div><small>ENTREGAR EN</small><b>'+esc(destination||"Destino por confirmar")+'</b><p>Dirección exacta y contacto se revelan al aceptar.</p></div></div></div><div class="courier-offer-facts"><div><small>Distancia estimada</small><b>'+(o.estimated_distance_km!=null?esc(Number(o.estimated_distance_km).toFixed(1))+" km":"Por calcular")+'</b></div><div><small>Pago de envío</small><b>'+money(o.delivery_fee)+'</b></div><div><small>Artículos</small><b>'+Number(o.item_count||0)+'</b></div></div>'+(itemPreview?'<p class="courier-offer-items">'+itemPreview+(itemList.length>3?" y más":"")+'</p>':"")+'<button type="button" class="courier-accept-button" data-claim-offer="'+esc(o.id)+'"><span>Tomar esta entrega</span><b>→</b></button></article>';
+    }).join("")+'</div>';
+   }
+  }else if(assignmentError){
+   content='<section class="courier-empty-state"><h3>No se pudieron cargar tus entregas</h3><p>'+esc(assignmentError.message)+'</p><button class="btn btn-outline" id="courierRefresh">Reintentar</button></section>';
+  }else if(!assignmentRows.length){
+   content='<section class="courier-empty-state"><div class="courier-empty-icon">'+(activeTab==="history"?"🧾":"📍")+'</div><h3>'+(activeTab==="history"?"Todavía no tienes historial":"Todavía no tienes entregas asignadas")+'</h3><p>'+(activeTab==="history"?"Cuando completes servicios, podrás consultar aquí su historial.":"Acepta una solicitud disponible y aparecerá aquí con toda la información necesaria.")+'</p><button type="button" class="btn btn-outline" data-courier-tab="available">Ver entregas disponibles</button></section>';
+  }else{
+   const labels={assigned:"Asignada",accepted:"Aceptada",picked_up:"En camino",delivered:"Completada",incident:"Incidencia",cancelled:"Cancelada"};
+   content='<div class="courier-section-intro"><div><span class="courier-state-label">'+(activeTab==="active"?"SERVICIOS EN CURSO":"REGISTRO DE SERVICIOS")+'</span><h3>'+(activeTab==="active"?"Mantén el ritmo.":"Tu actividad reciente.")+'</h3><p>'+(activeTab==="active"?"Cada paso actualiza el estado del pedido.":"Consulta los servicios que ya gestionaste.")+'</p></div><button type="button" class="btn btn-outline" id="courierRefresh">Actualizar</button></div><div class="courier-active-list">'+assignmentRows.map(r=>{
+    const shop=businessById.get(String(r.business_id))||{};
+    const destination=[r.direccion_texto,r.colonia,r.municipio,r.departamento].filter(Boolean).join(", ");
+    const pickup=[shop.direccion_texto,shop.municipio,shop.departamento].filter(Boolean).join(", ");
+    const destinationCoords=orderById.get(String(r.order_id));
+    const customerQuery=destinationCoords?.latitud!=null&&destinationCoords?.longitud!=null?destinationCoords.latitud+","+destinationCoords.longitud:destination;
+    const pickupQuery=shop.latitud!=null&&shop.longitud!=null?shop.latitud+","+shop.longitud:pickup;
+    const progress=["accepted","picked_up","delivered"].indexOf(r.assignment_status);
+    const steps=["Aceptada","Recogida","Entregada"];
+    const progressHtml=steps.map((label,i)=>'<div class="courier-timeline-step '+(progress>=i?"is-done":"")+'"><span>'+(progress>=i?"✓":i+1)+'</span><small>'+label+'</small></div>').join("");
+    const next=r.assignment_status==="assigned"?["accepted","incident"]:r.assignment_status==="accepted"?["picked_up","incident"]:r.assignment_status==="picked_up"?["delivered","incident"]:[];
+    const buttons=next.map(st=>'<button type="button" class="'+(st==="incident"?"courier-secondary-action":"courier-primary-action-button")+'" data-courier-status="'+st+'" data-assignment="'+esc(r.assignment_id)+'">'+({accepted:"Aceptar servicio",picked_up:"Confirmar recogida",delivered:"Confirmar entrega",incident:"Reportar incidencia"})[st]+'</button>').join("");
+    const items=(Array.isArray(r.items)?r.items:[]).map(x=>'<li><span>'+esc(x.nombre_producto)+'</span><b>'+formatQuantity(x.cantidad,x.unidad_medida)+'</b></li>').join("");
+    return '<article class="courier-active-card"><div class="courier-active-card-head"><div><span class="courier-state-label">PEDIDO '+esc(String(r.order_id).slice(0,8).toUpperCase())+'</span><h3>'+esc(shop.nombre||"Entrega CercaSV")+'</h3></div><span class="courier-status-pill status-'+esc(r.assignment_status)+'">'+esc(labels[r.assignment_status]||r.assignment_status)+'</span></div><div class="courier-timeline">'+progressHtml+'</div><div class="courier-delivery-route"><section><span class="courier-route-dot pickup"></span><div><small>RECOGIDA</small><b>'+esc(shop.nombre||"Negocio")+'</b><p>'+esc(pickup||"Ubicación no disponible")+'</p>'+(pickup?'<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(pickupQuery)+'" target="_blank" rel="noopener noreferrer">Cómo llegar ↗</a>':"")+'</div></section><section><span class="courier-route-dot destination"></span><div><small>DESTINO</small><b>'+esc(r.nombre_receptor||"Cliente")+'</b><p>'+esc(destination||"Dirección no disponible")+'</p>'+(r.telefono_receptor?'<a href="tel:'+esc(r.telefono_receptor)+'">Llamar · '+esc(r.telefono_receptor)+'</a>':"")+(customerQuery?'<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(customerQuery)+'" target="_blank" rel="noopener noreferrer">Abrir ruta ↗</a>':"")+'</div></section></div>'+(r.notas_comprador?'<div class="courier-customer-note"><b>Indicaciones del cliente</b><p>'+esc(r.notas_comprador)+'</p></div>':"")+'<div class="courier-active-items"><b>Contenido del pedido</b><ul>'+(items||"<li>Detalle no disponible</li>")+'</ul></div>'+(r.assignment_status==="incident"?'<div class="courier-customer-note"><b>Incidencia</b><p>'+esc(r.assignment_notes||"Incidencia reportada al negocio")+'</p></div>':"")+'<div class="courier-active-card-foot"><small>Actualizado '+esc(new Date(r.assignment_updated_at||r.assigned_at).toLocaleString("es-SV"))+'</small>'+(buttons?'<div class="courier-active-actions">'+buttons+'</div>':r.assignment_status==="delivered"?'<div class="courier-completed-note">✓ Servicio completado</div>':"")+'</div></article>';
+   }).join("")+'</div>';
+  }
+  currentHost.innerHTML=header+'<main class="courier-workspace-content">'+content+'</main>';
+  currentHost.scrollTop=previousScroll;
+  $("#courierAvailability")?.addEventListener("click",toggleAvailability);
+  $("#courierEnable")?.addEventListener("click",toggleAvailability);
   $("#courierRefresh")?.addEventListener("click",render);
-  host.querySelectorAll("[data-courier-status]").forEach(button=>button.addEventListener("click",async()=>{
+  currentHost.querySelectorAll("[data-courier-tab]").forEach(button=>button.addEventListener("click",()=>courierPanel(button.dataset.courierTab)));
+  currentHost.querySelectorAll("[data-claim-offer]").forEach(button=>button.addEventListener("click",async()=>{
+   button.disabled=true;button.innerHTML="<span>Reservando entrega…</span>";
+   const {error}=await db.rpc("cercasv_claim_delivery_offer",{p_offer_id:button.dataset.claimOffer});
+   if(error){notify(error.message||"Esta entrega ya no está disponible.");await render();return}
+   notify("Entrega aceptada. Ya puedes consultar los datos del cliente.");courierPanel("active");
+  }));
+  currentHost.querySelectorAll("[data-courier-status]").forEach(button=>button.addEventListener("click",async()=>{
    const next=button.dataset.courierStatus;let note=null;
    if(next==="incident"){note=prompt("Describe qué ocurrió. Esta nota se compartirá con el negocio:");if(note===null)return;if(!note.trim()){notify("Debes describir la incidencia.");return}}
    if(next==="delivered"&&!confirm("¿Confirmas que entregaste el pedido al cliente?"))return;
    button.disabled=true;button.textContent="Guardando…";
    const {error}=await db.rpc("cercasv_update_delivery_assignment",{p_assignment_id:button.dataset.assignment,p_new_status:next,p_notes:note});
-   if(error){notify(error.message||"No se pudo actualizar la entrega.");button.disabled=false;button.textContent=({accepted:"Aceptar entrega",picked_up:"Confirmar que recogí el pedido",delivered:"Confirmar entrega al cliente",incident:"Reportar problema"})[next];return}
-   notify(({accepted:"Entrega aceptada",picked_up:"Recogida confirmada",delivered:"Entrega completada",incident:"Incidencia enviada al negocio"})[next]);await render();
+   if(error){notify(error.message||"No se pudo actualizar la entrega.");button.disabled=false;button.textContent=({accepted:"Aceptar servicio",picked_up:"Confirmar recogida",delivered:"Confirmar entrega",incident:"Reportar incidencia"})[next];return}
+   notify(({accepted:"Servicio aceptado",picked_up:"Recogida confirmada",delivered:"Entrega completada",incident:"Incidencia enviada al negocio"})[next]);await render();
   }));
+  rendering=false;
  };
+ async function toggleAvailability(){
+  const button=$("#courierAvailability")||$("#courierEnable");
+  if(button){button.disabled=true}
+  const next=!isAvailable;
+  const payload={user_id:user.id,is_available:next,updated_at:new Date().toISOString()};
+  const result=isAvailable?await db.from("courier_presence").update({is_available:false,updated_at:payload.updated_at}).eq("user_id",user.id):await db.from("courier_presence").upsert(payload,{onConflict:"user_id"});
+  if(result.error){notify(result.error.message||"No se pudo actualizar tu disponibilidad.");if(button)button.disabled=false;return}
+  notify(next?"Ya estás disponible para recibir entregas.":"Has pausado las nuevas solicitudes.");
+  await render();
+ }
  await render();
+ courierDispatchChannel=db.channel("cercasv-delivery-dispatch-"+user.id)
+  .on("postgres_changes",{event:"*",schema:"public",table:"delivery_offers"},()=>{if(activeTab==="available")render()})
+  .on("postgres_changes",{event:"*",schema:"public",table:"delivery_assignments",filter:"courier_id=eq."+user.id},()=>{if(activeTab!=="available")render()})
+  .subscribe(status=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Delivery realtime status:",status)});
 }
+
 function workspaceSelector(){
  if(!user){authModal();return}
  const spaces=[
