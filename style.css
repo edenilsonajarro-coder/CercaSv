@@ -1412,3 +1412,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
 .favorites-modal-info small{color:var(--muted);font-size:11px}
 .favorites-modal-info strong{font-size:14px}
 .favorites-modal-info .btn{justify-self:start;padding:7px 10px;font-size:11px}
+
+/* Courier data integrity notice */
+.courier-data-warning{margin:0 0 14px;padding:12px 14px;border:1px solid #f0d39a;border-radius:13px;background:#fff8e8;color:#76551a;font-size:12px;line-height:1.5}
+.courier-data-warning b{display:block;margin-bottom:3px;font-size:13px}
+.courier-data-warning p{margin:0}
