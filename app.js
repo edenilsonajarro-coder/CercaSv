@@ -163,7 +163,7 @@ async function enforcePasswordChange(){
  });
 }
 
-async function courierPanel(){
+async function courierPanel(filterMode="all"){
  if(!user){authModal("login","repartidor");return}
  modal("Panel de repartidor",'<div id="courierAssignments"><p class="admin-empty">Cargando tus entregas…</p></div>',{fullScreen:true});
  const host=$("#courierAssignments");if(!host)return;
@@ -171,7 +171,7 @@ async function courierPanel(){
   host.innerHTML='<p class="admin-empty">Actualizando entregas…</p>';
   const {data,error}=await db.from("courier_delivery_orders").select("*").order("assigned_at",{ascending:false});
   if(error){host.innerHTML='<div class="empty-products"><h3>No se pudieron cargar tus entregas</h3><p>'+esc(error.message)+'</p><button type="button" class="btn btn-outline" id="courierRefresh">Reintentar</button></div>';$("#courierRefresh")?.addEventListener("click",render);return}
-  const rows=data||[];
+  const allRows=data||[];const rows=filterMode==="active"?allRows.filter(x=>["assigned","accepted","picked_up"].includes(x.assignment_status)):filterMode==="history"?allRows.filter(x=>["delivered","incident","cancelled"].includes(x.assignment_status)):allRows;
   const orderIds=rows.map(x=>x.order_id).filter(Boolean),businessIds=[...new Set(rows.map(x=>x.business_id).filter(Boolean))];
   const [detailResult,businessResult,orderResult]=rows.length?await Promise.all([
    db.from("detalle_pedido").select("pedido_id,nombre_producto,cantidad,unidad_medida").in("pedido_id",orderIds),
@@ -380,7 +380,7 @@ async function adminSetShop(shopId,nextStatus){
  notify(nextStatus==="aprobado"?"Negocio aprobado correctamente.":"Solicitud de negocio rechazada.");
  await adminPanel();
 }
-async function adminPanel(){
+async function adminPanel(initialTab="shops"){
  if(!user||!hasRole("admin")){notify("Acceso exclusivo de administrador.");return}
  modal("Administración CercaSV",'<div class="admin-loading">Cargando usuarios, negocios, productos, pedidos y cuentas…</div>',{fullScreen:true});
  const [usersResult,shopsResult,productsResult,ordersResult,accountsResult]=await Promise.all([
@@ -406,6 +406,7 @@ async function adminPanel(){
  const content='<div class="admin-dashboard"><div class="business-metrics business-metrics-enhanced admin-metrics"><div><strong>'+users.length+'</strong><small>Usuarios</small></div><div><strong>'+shops.filter(x=>x.estado==="pendiente").length+'</strong><small>Solicitudes pendientes</small></div><div><strong>'+items.length+'</strong><small>Productos</small></div><div><strong>'+orders.length+'</strong><small>Pedidos recientes</small></div></div><div class="admin-tabs" role="tablist"><button type="button" class="active" data-admin-tab="shops">Negocios ('+shops.length+')</button><button type="button" data-admin-tab="users">Usuarios ('+users.length+')</button><button type="button" data-admin-tab="products">Productos ('+items.length+')</button><button type="button" data-admin-tab="orders">Pedidos ('+orders.length+')</button><button type="button" data-admin-tab="qa">Entorno QA</button><button type="button" data-admin-tab="accounts">Cuentas ('+accounts.length+')</button></div><div id="adminTabContent"><section data-admin-panel="shops"><h3>Solicitudes y negocios</h3>'+(shopHtml||'<p>No hay negocios registrados.</p>')+'</section><section data-admin-panel="users" hidden><h3>Usuarios registrados</h3><input id="adminUserSearch" type="search" placeholder="Buscar por nombre, correo o rol"><div id="adminUsersList">'+(userHtml||'<p>No hay usuarios.</p>')+'</div></section><section data-admin-panel="products" hidden><h3>Catálogo completo</h3>'+(productHtml||'<p>No hay productos.</p>')+'</section><section data-admin-panel="orders" hidden><h3>Pedidos recientes</h3><p>Se muestran los últimos '+orders.length+' pedidos.</p>'+(orderHtml||'<p>Aún no hay pedidos.</p>')+'</section><section data-admin-panel="accounts" hidden><h3>Control de inactividad</h3><p>Política definida: suspender a los 30 días y programar eliminación a los 45 días. Las cuentas de administrador quedan excluidas.</p><p>El procesamiento automático todavía está pendiente de activar; aquí puedes revisar actividad y reactivar cuentas suspendidas.</p>'+(accountHtml||'<p>No hay cuentas registradas para seguimiento.</p>')+'</section><section data-admin-panel="qa" hidden><h3>Cuentas temporales de prueba</h3><p>Genera las ocho identidades QA. Se crean con correo confirmado y contraseña aleatoria porque example.com no recibe mensajes.</p><p><strong>Importante:</strong> guarda las contraseñas que aparezcan. No se podrán recuperar por email.</p><button type="button" class="btn btn-primary" id="provisionQaUsers">Crear cuentas QA</button><div id="qaProvisionResult" aria-live="polite"></div></section></div></div>';
  const root=$("#modal .modal-content");if(!root)return;root.innerHTML=content;
  root.querySelectorAll("[data-admin-tab]").forEach(btn=>btn.onclick=()=>{root.querySelectorAll("[data-admin-tab]").forEach(x=>x.classList.toggle("active",x===btn));root.querySelectorAll("[data-admin-panel]").forEach(x=>x.hidden=x.dataset.adminPanel!==btn.dataset.adminTab)});
+ const initialAdminButton=root.querySelector('[data-admin-tab="shops"]');if(initialTab!=="shops")root.querySelector('[data-admin-tab="'+initialTab+'"]')?.click();
  $("#adminUserSearch")?.addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();root.querySelectorAll("[data-user-search]").forEach(row=>row.hidden=!row.dataset.userSearch.includes(q))});
  root.querySelectorAll("[data-reset-user]").forEach(button=>button.onclick=async()=>{
   if(!user||!hasRole("admin")){notify("Acceso exclusivo de administrador.");return}
