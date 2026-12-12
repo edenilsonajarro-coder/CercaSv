@@ -2761,3 +2761,36 @@ body{
     font-size:16px;
   }
 }
+
+
+/* Contraste cromático · texto coral y acciones sobre fondo coral */
+:root{
+  --cs-muted:#596A72;
+  --cs-orange-text:#A84429;
+}
+.brand-name span,
+h1 em,
+.text-link,
+.catalog-card .product-store:hover,
+.profile-section h2>span,
+.profile-completion-head>strong,
+.favorite-content>strong,
+.product-detail-price,
+.store-product-open>strong{
+  color:var(--cs-orange-text);
+}
+.btn-orange,
+.profile-seller-banner button,
+.business-store-actions .btn-orange{
+  color:var(--cs-ink);
+}
+.btn-orange:hover,
+.profile-seller-banner button:hover,
+.business-store-actions .btn-orange:hover{
+  color:var(--cs-ink);
+}
+@media(max-width:370px){
+  .hero-buttons .btn{
+    color:var(--cs-ink)!important;
+  }
+}
