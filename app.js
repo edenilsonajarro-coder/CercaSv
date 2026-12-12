@@ -228,14 +228,14 @@ function workspaceSelector(){
  const html='<div class="workspace-selector"><p class="workspace-intro">Elige el espacio al que quieres entrar. Solo aparecen los accesos autorizados para tu cuenta.</p><div class="workspace-grid">'+spaces.map(x=>'<button type="button" class="workspace-card" data-workspace="'+x.role+'"><span class="workspace-icon">'+x.icon+'</span><span class="workspace-copy"><b>'+x.title+'</b><small>'+x.description+'</small></span><span class="workspace-arrow">›</span></button>').join("")+'</div><p class="workspace-footnote">Una sola cuenta, varios espacios. Tus permisos no cambian al seleccionar una opción.</p></div>';
  modal("Tus espacios CercaSV",html,{fullScreen:true});
  const root=$("#modal .modal-content");
- root?.querySelectorAll("[data-workspace]").forEach(button=>button.addEventListener("click",()=>spaces.find(x=>x.role===button.dataset.workspace)?.action()));
+ root?.querySelectorAll("[data-workspace]").forEach(button=>button.addEventListener("click",()=>{const target=spaces.find(x=>x.role===button.dataset.workspace);if(!target)return;$("#modal")?.remove();document.body.classList.remove("modal-open");target.action()}));
 }
 function updateNav(){
  const login=$("#loginBtn");
  if(login){login.textContent=user?"Mis espacios":"Ingresar";login.title=user?"Cambiar de espacio":"Ingresar";login.onclick=()=>user?workspaceSelector():authModal();}
  const admin=$("#adminNavBtn");if(admin)admin.remove();
  const seller=$("#sellerBtn");
- if(seller){seller.textContent=user?"Mis espacios":"Iniciar sesión";seller.onclick=()=>user?workspaceSelector():authModal();}
+ if(seller){seller.hidden=!!user;seller.textContent="Vender";seller.onclick=()=>user?workspaceSelector():authModal();}
  const courier=$("#courierBtn");if(courier)courier.remove();
  const cartButton=$("#cartBtn");if(cartButton)cartButton.onclick=cartModal;
  const businessTab=$("#bottomBusiness");
