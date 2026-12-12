@@ -127,3 +127,49 @@ footer{background:var(--cs-paper);border-color:var(--cs-line)}
   .nav-actions{max-width:136px}
   .nav-actions .btn{font-size:11px;padding:6px 7px}
 }
+
+
+/* Catálogo y carrito: ajustes de lectura y controles en pantallas pequeñas. */
+@media(max-width:600px){
+  main.wrap{width:calc(100% - 24px)}
+  #productos{min-width:0}
+  .section-head{align-items:flex-start;gap:8px}
+  .section-head h2{font-size:19px}
+  .section-head p{font-size:12px;line-height:1.4}
+  .catalog-count{font-size:11px;padding-top:4px}
+  .catalog-toolbar{align-items:stretch;gap:8px}
+  .catalog-filter-btn{flex:0 0 auto;min-height:40px;padding:0 12px}
+  .catalog-sort-label{flex:1;min-width:0;justify-content:flex-end;gap:5px}
+  .catalog-sort-label select{width:100%;max-width:170px;min-width:0;padding:0 8px;font-size:11px}
+  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .catalog-card{padding:8px;gap:7px;border-radius:14px}
+  .catalog-card .product-symbol{aspect-ratio:1/1;margin-bottom:5px;border-radius:10px}
+  .catalog-card-info{gap:4px}
+  .catalog-card-info .product-store{font-size:9px}
+  .catalog-card-info h3{font-size:12px;line-height:1.25;min-height:2.5em}
+  .catalog-card-info>strong{font-size:16px}
+  .catalog-card-info .stock{font-size:9px}
+  .catalog-card>.favorite-toggle{top:12px;right:12px;width:31px;height:31px}
+  .catalog-card>.add-cart{min-height:38px;font-size:10px;padding:7px 4px}
+  .catalog-pagination{padding:14px 4px 24px}
+  .catalog-pagination .btn{width:100%;min-width:0}
+  .modal-backdrop{align-items:flex-end;padding:8px}
+  .modal{width:100%;max-height:88dvh;padding:19px 15px calc(18px + env(safe-area-inset-bottom));border-radius:20px 20px 12px 12px}
+  .modal h2{font-size:19px;margin-bottom:14px}
+  .cart-row{align-items:stretch;flex-direction:column;gap:9px;padding:11px}
+  .cart-row>div:first-child{min-width:0}
+  .cart-row>div:first-child b{display:block;overflow-wrap:anywhere;font-size:13px}
+  .cart-row>div:last-child{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+  .cart-row button{min-width:34px;min-height:34px;padding:5px 9px;border-radius:9px}
+  .cart-row>div:last-child button[data-remove]{margin-left:3px}
+  .total{font-size:14px}
+  #checkout{width:100%;min-height:44px}
+}
+@media(max-width:360px){
+  .product-grid{gap:7px}
+  .catalog-card{padding:7px}
+  .catalog-card-info h3{font-size:11px}
+  .catalog-card>.add-cart{font-size:9px}
+  .catalog-sort-label{font-size:10px}
+  .catalog-sort-label select{max-width:145px}
+}
