@@ -304,6 +304,17 @@ function workspaceSelector(){
  const root=$("#modal .modal-content");
  root?.querySelectorAll("[data-workspace]").forEach(button=>button.addEventListener("click",()=>{const target=spaces.find(x=>x.role===button.dataset.workspace);if(!target)return;$("#modal")?.remove();document.body.classList.remove("modal-open");target.action()}));
 }
+function courierGuideModal(){
+ const sections=[
+  ["1. Activa tu disponibilidad","Solo mientras estés listo para recibir solicitudes. Puedes desactivarla cuando termines tu jornada."],
+  ["2. Revisa antes de aceptar","Comprueba negocio, punto de recogida, zona de destino, distancia estimada, costo de envío y resumen de productos. La dirección completa y el teléfono se muestran después de aceptar."],
+  ["3. Acepta una entrega","La primera aceptación confirmada por el servidor obtiene el pedido. Si otro repartidor ya lo tomó, la solicitud dejará de estar disponible."],
+  ["4. Confirma la recogida","Cuando tengas el pedido físicamente contigo, confirma la recogida. Ese paso informa al comprador y al negocio que el pedido va en camino."],
+  ["5. Completa o reporta","Confirma la entrega solo cuando el comprador reciba el pedido. Si surge un problema, registra una incidencia con información clara."],
+  ["6. Cuida tu reputación","El comprador puede valorar la entrega una vez completada. Tu promedio aparece en el centro de repartidor."]
+ ];
+ modal("Guía del repartidor",'<div class="courier-guide">'+sections.map(([title,description])=>'<article><b>'+title+'</b><p>'+description+'</p></article>').join("")+'<p class="courier-guide-note">El costo de envío que aparece en la solicitud es el importe cobrado al cliente. No representa automáticamente tu pago o ganancia como repartidor.</p></div>');
+}
 async function workspaceMoreMenu(){
  const groups=[];
  const add=(group,title,description,icon,action)=>{let g=groups.find(x=>x.title===group);if(!g){g={title,items:[]};groups.push(g)}g.items.push({title,description,icon,action})};
@@ -326,13 +337,11 @@ async function workspaceMoreMenu(){
  }else if(activeWorkspace==="admin"){
   add("Administración","Control de cuentas","Actividad, suspensiones y reactivaciones.","♙",()=>adminPanel("accounts"));
   add("Administración","Entorno de pruebas","Herramientas para preparar pruebas controladas.","🧪",()=>adminPanel("qa"));
-  add("Administración","Catálogo","Consulta el catálogo completo de productos.","▤",()=>adminPanel("products"));
   add("Tu cuenta","Mi cuenta","Datos personales y seguridad de acceso.","♙",()=>showPage("account"));
   add("Tu cuenta","Cambiar de espacio","Accede a los demás roles habilitados.","⋯",()=>workspaceSelector());
  }else if(activeWorkspace==="repartidor"){
-  add("Tu actividad","Entregas disponibles","Solicitudes abiertas que puedes aceptar.","◉",()=>courierPanel("available"));
-  add("Tu actividad","Mis entregas","Servicios que tienes asignados actualmente.","🚚",()=>courierPanel("active"));
-  add("Tu actividad","Historial y reputación","Entregas completadas y promedio de valoraciones.","★",()=>courierPanel("history"));
+  add("Ayuda y operación","Cómo funciona el reparto","Guía de disponibilidad, aceptación, recogida, entrega e incidencias.","ⓘ",()=>courierGuideModal());
+  add("Ayuda y operación","Seguridad y privacidad","La dirección completa y el teléfono del cliente se muestran solo después de aceptar.","🛡️",()=>courierGuideModal());
   add("Tu cuenta","Mi cuenta","Datos personales y seguridad de acceso.","♙",()=>showPage("account"));
   add("Tu cuenta","Cambiar de espacio","Accede a los demás roles habilitados.","⋯",()=>workspaceSelector());
  }
