@@ -3734,3 +3734,12 @@ footer strong span{color:#755314!important}
 .bottom-tab-icon{font-size:19px;line-height:1.1}
 #bottomNav[data-workspace="admin"] .bottom-tab.active{color:var(--cs-orange,#f36f45)}
 @media(max-width:760px){.cs-bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr))}.cs-bottom-nav .bottom-tab{min-width:0}.cs-bottom-nav .bottom-tab span:last-child{font-size:10px}}
+
+
+/* CercaSV · búsqueda del catálogo: control accesible para limpiar */
+.search{position:relative;gap:10px}
+.search input{min-width:0}
+.search-clear{display:inline-grid;place-items:center;flex:0 0 34px;width:34px;height:34px;margin-right:7px;border:0;border-radius:50%;background:#F3F1EC;color:var(--cs-ink);font-size:22px;line-height:1;cursor:pointer}
+.search-clear[hidden]{display:none}
+.search-clear:focus-visible{outline:3px solid rgba(243,111,69,.42);outline-offset:2px}
+@media(max-width:760px){.search-clear{flex-basis:32px;width:32px;height:32px;margin-right:6px}}
