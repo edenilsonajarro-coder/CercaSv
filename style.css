@@ -1581,3 +1581,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
  .courier-empty-state{padding:29px 16px;margin:14px auto}
 }
 @media(prefers-reduced-motion:reduce){.courier-loader{animation:none}.courier-accept-button,.courier-switch span{transition:none}}
+
+
+/* Delivery dispatch mode controls */
+.seller-dispatch-settings{display:flex;align-items:center;gap:12px;margin:0 0 18px;padding:14px 16px;border:1px solid var(--border,#e5e7eb);border-radius:16px;background:var(--surface,#fff)}
+.seller-dispatch-mode-control{display:grid;grid-template-columns:1fr;gap:6px;width:min(100%,460px);font-size:.9rem;font-weight:700;color:var(--text,#1f2937)}
+.seller-dispatch-mode-control select{width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--border,#d1d5db);border-radius:10px;background:var(--surface,#fff);color:inherit;font:inherit;font-weight:600}
+.seller-dispatch-mode-control small{font-size:.78rem;font-weight:400;line-height:1.45;color:var(--muted,#667085)}
+.seller-dispatch-mode-readonly{font-size:.84rem;color:var(--muted,#667085)}
+@media(max-width:600px){.seller-dispatch-settings{align-items:stretch;padding:12px}.seller-dispatch-mode-control{width:100%}}
