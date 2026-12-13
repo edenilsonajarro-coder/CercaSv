@@ -1,10 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 76" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 88" role="img" aria-labelledby="title">
   <title id="title">CercaSV</title>
-  <g transform="translate(4 6)">
-    <rect width="64" height="64" rx="18" fill="#F36F45"/>
-    <path d="M43.5 18.7A19 19 0 1 0 43.5 45.3" fill="none" stroke="#FFF9F1" stroke-width="7" stroke-linecap="round"/>
-    <circle cx="43.5" cy="32" r="5.5" fill="#142D3B"/>
+  <g transform="translate(4 10)">
+    <rect width="68" height="68" rx="19" fill="#214D3B"/>
+    <path d="M15 29 20 16h28l5 13" fill="#E9B949" stroke="#F7F5EC" stroke-width="2.7" stroke-linejoin="round"/>
+    <path d="M15 29h38v4.4c0 3.2-2.5 5.7-5.6 5.7s-5.5-2.5-5.5-5.7c0 3.2-2.5 5.7-5.6 5.7s-5.5-2.5-5.5-5.7c0 3.2-2.5 5.7-5.6 5.7s-5.5-2.5-5.5-5.7c0 3.2-2.5 5.7-5.6 5.7S13 36.6 13 33.4V29z" fill="#F7F5EC"/>
+    <path d="M18 38.5V55h32V38.5" fill="none" stroke="#F7F5EC" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M29 55V42h10v13" fill="#82B95B"/>
+    <path d="M20.5 44h4.5" stroke="#F7F5EC" stroke-width="2.5" stroke-linecap="round"/>
   </g>
-  <text x="84" y="49" font-family="Arial, Helvetica, sans-serif" font-size="43" font-weight="750" letter-spacing="-2" fill="#142D3B">Cerca</text>
-  <text x="214" y="49" font-family="Arial, Helvetica, sans-serif" font-size="43" font-weight="750" letter-spacing="-2" fill="#F36F45">SV</text>
+  <text x="91" y="61" font-family="Inter, Manrope, Arial, sans-serif" font-size="49" font-weight="800" letter-spacing="-2.2" fill="#214D3B">Cerca</text>
+  <text x="238" y="61" font-family="Inter, Manrope, Arial, sans-serif" font-size="49" font-weight="800" letter-spacing="-2.2" fill="#82B95B">SV</text>
 </svg>
