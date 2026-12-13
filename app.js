@@ -191,13 +191,13 @@ async function courierPanel(filterMode="available"){
   const assignmentsResult=await db.from("courier_delivery_orders").select("*").order("assigned_at",{ascending:false});
   const allAssignments=assignmentsResult.data||[];
   const activeCount=allAssignments.filter(x=>["assigned","accepted","picked_up"].includes(x.assignment_status)).length;
-  const offersResult=isAvailable&&activeCount===0
+  const offersResult=isAvailable&&!assignmentsResult.error&&activeCount===0
    ?await db.from("delivery_offers").select("id,business_id,order_id,business_name,pickup_address,pickup_municipio,pickup_departamento,destination_municipio,destination_departamento,destination_colonia,estimated_distance_km,delivery_fee,item_count,items_summary,created_at,public_after").eq("status","open").order("created_at",{ascending:false})
    :{data:[],error:null};
   const {data:courierRatingRows}=await db.from("delivery_reviews").select("rating").eq("courier_id",user.id);
   const courierRatingCount=(courierRatingRows||[]).length;
   const courierRatingAverage=courierRatingCount?(courierRatingRows.reduce((sum,row)=>sum+Number(row.rating||0),0)/courierRatingCount).toFixed(1):null;
-  const offerError=offersResult.error,assignmentError=assignmentsResult.error;
+  const offerError=assignmentsResult.error||offersResult.error,assignmentError=assignmentsResult.error;
   const assignmentRows=activeTab==="active"?allAssignments.filter(x=>["assigned","accepted","picked_up"].includes(x.assignment_status)):activeTab==="history"?allAssignments.filter(x=>["delivered","incident","cancelled"].includes(x.assignment_status)):[];
   const offers=offersResult.data||[];
   const businessIds=[...new Set(assignmentRows.map(x=>x.business_id).filter(Boolean))];
