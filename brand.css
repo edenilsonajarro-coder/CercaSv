@@ -3718,3 +3718,19 @@ footer strong span{color:#755314!important}
 [data-theme="dark"] .admin-tabs button,[data-theme="dark"] .chip,[data-theme="dark"] .buyer-order-filter{border-color:#344A3C;background:#17251F;color:#BDCCBE}
 [data-theme="dark"] .admin-dashboard .admin-row p,[data-theme="dark"] .admin-dashboard .admin-user-row p,[data-theme="dark"] .admin-dashboard .admin-account-row p{color:#BDCCBE}
 [data-theme="dark"] .toast{background:#0C1511;border-color:#385746;color:#FFFFFF}
+
+
+/* Selector de espacios y navegación por rol */
+.workspace-selector{display:grid;gap:16px;padding:2px 0 12px}
+.workspace-intro,.workspace-footnote{margin:0;color:var(--cs-muted,#64748b);line-height:1.55;font-size:14px}
+.workspace-grid{display:grid;gap:10px}
+.workspace-card{display:flex;align-items:center;gap:14px;width:100%;padding:16px;border:1px solid var(--cs-line,#e5e7eb);border-radius:16px;background:var(--cs-surface,#fff);color:var(--cs-ink,#142d3b);text-align:left;cursor:pointer;transition:border-color .18s,transform .18s}
+.workspace-card:hover{border-color:var(--cs-orange,#f36f45);transform:translateY(-1px)}
+.workspace-icon{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border-radius:14px;background:var(--cs-paper,#f7f5f0);font-size:23px}
+.workspace-copy{display:grid;gap:4px;min-width:0;flex:1}
+.workspace-copy b{font-size:15px}
+.workspace-copy small{color:var(--cs-muted,#64748b);font-size:12px;line-height:1.4}
+.workspace-arrow{font-size:24px;color:var(--cs-orange,#f36f45)}
+.bottom-tab-icon{font-size:19px;line-height:1.1}
+#bottomNav[data-workspace="admin"] .bottom-tab.active{color:var(--cs-orange,#f36f45)}
+@media(max-width:760px){.cs-bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr))}.cs-bottom-nav .bottom-tab{min-width:0}.cs-bottom-nav .bottom-tab span:last-child{font-size:10px}}
