@@ -304,6 +304,47 @@ function workspaceSelector(){
  const root=$("#modal .modal-content");
  root?.querySelectorAll("[data-workspace]").forEach(button=>button.addEventListener("click",()=>{const target=spaces.find(x=>x.role===button.dataset.workspace);if(!target)return;$("#modal")?.remove();document.body.classList.remove("modal-open");target.action()}));
 }
+async function workspaceMoreMenu(){
+ const groups=[];
+ const add=(group,title,description,icon,action)=>{let g=groups.find(x=>x.title===group);if(!g){g={title,items:[]};groups.push(g)}g.items.push({title,description,icon,action})};
+ if(activeWorkspace==="vendedor"){
+  let shops=[];try{shops=await getAccessibleBusinesses()}catch(error){notify("No se pudieron cargar las opciones del negocio: "+error.message);return}
+  const shop=shops.find(x=>String(x.id)===selectedBusinessId(shops));
+  const role=shop?._membershipRole||"";
+  if(!shop){add("Tu negocio","Registrar negocio","Envía la solicitud para abrir tu tienda.","🏪",()=>sellerPanel())}
+  else{
+   add("Gestión del negocio","Estadísticas","Ventas, pedidos, productos y rendimiento por periodo.","📊",()=>sellerAnalytics(shop,30));
+   if(["owner","admin"].includes(role))add("Gestión del negocio","Colaboradores","Administra permisos y habilita repartidores para tu negocio.","👥",()=>manageBusinessMembers(shop,document.querySelector("#pageScreen")));
+   if(["owner","admin","operator","inventory","finance"].includes(role))add("Inventario y compras","Movimientos de inventario","Consulta entradas, ventas, mermas, ajustes y existencias.","↕",()=>inventoryHistoryModal(shop));
+   if(["owner","admin","operator","inventory"].includes(role))add("Inventario y compras","Comprar a proveedores","Registra compras y suma existencias al inventario.","📦",async()=>{const {data,error}=await db.from("productos").select("*").eq("negocio_id",shop.id).order("nombre");if(error){notify("No se pudieron cargar los productos: "+error.message);return}supplierPurchaseModal(shop,document.querySelector("#pageScreen"),data||[])});
+   if(["owner","admin"].includes(role))add("Presentación y configuración","Personalizar tienda","Actualiza identidad, datos, ubicación, horarios y métodos de entrega.","🎨",()=>editBusinessStore(shop,document.querySelector("#pageScreen")));
+   add("Presentación y configuración","Ver tienda pública","Comprueba cómo ven tu negocio los compradores.","◉",()=>openStore(shop.id));
+   if(["owner","admin","operator","orders"].includes(role))add("Presentación y configuración","Gestión de pedidos y reparto","Revisa solicitudes, estados y modalidad de despacho.","🚚",()=>sellerOrders(shop));
+  }
+  add("Tu cuenta","Mi cuenta","Datos personales y seguridad de acceso.","♙",()=>showPage("account"));
+  add("Tu cuenta","Cambiar de espacio","Accede a los demás roles habilitados en tu cuenta.","⋯",()=>workspaceSelector());
+ }else if(activeWorkspace==="admin"){
+  add("Administración","Control de cuentas","Actividad, suspensiones y reactivaciones.","♙",()=>adminPanel("accounts"));
+  add("Administración","Entorno de pruebas","Herramientas para preparar pruebas controladas.","🧪",()=>adminPanel("qa"));
+  add("Administración","Catálogo","Consulta el catálogo completo de productos.","▤",()=>adminPanel("products"));
+  add("Tu cuenta","Mi cuenta","Datos personales y seguridad de acceso.","♙",()=>showPage("account"));
+  add("Tu cuenta","Cambiar de espacio","Accede a los demás roles habilitados.","⋯",()=>workspaceSelector());
+ }else if(activeWorkspace==="repartidor"){
+  add("Tu actividad","Entregas disponibles","Solicitudes abiertas que puedes aceptar.","◉",()=>courierPanel("available"));
+  add("Tu actividad","Mis entregas","Servicios que tienes asignados actualmente.","🚚",()=>courierPanel("active"));
+  add("Tu actividad","Historial y reputación","Entregas completadas y promedio de valoraciones.","★",()=>courierPanel("history"));
+  add("Tu cuenta","Mi cuenta","Datos personales y seguridad de acceso.","♙",()=>showPage("account"));
+  add("Tu cuenta","Cambiar de espacio","Accede a los demás roles habilitados.","⋯",()=>workspaceSelector());
+ }
+ const html='<div class="workspace-more-menu">'+groups.map(group=>'<section class="workspace-more-group"><h3>'+esc(group.title)+'</h3><div>'+group.items.map((item,index)=>'<button type="button" class="workspace-more-item" data-more-group="'+groups.indexOf(group)+'" data-more-index="'+index+'"><span class="workspace-more-icon">'+item.icon+'</span><span class="workspace-more-copy"><b>'+esc(item.title)+'</b><small>'+esc(item.description)+'</small></span><span class="workspace-more-arrow">›</span></button>').join("")+'</div></section>').join("")+'</div>';
+ modal("Más opciones",html,{fullScreen:true});
+ const root=$("#modal .modal-content");
+ root?.querySelectorAll("[data-more-index]").forEach(button=>button.addEventListener("click",async()=>{
+  const item=groups[Number(button.dataset.moreGroup)]?.items[Number(button.dataset.moreIndex)];if(!item)return;
+  $("#modal")?.remove();document.body.classList.remove("modal-open");
+  try{await item.action()}catch(error){console.error("Workspace more menu:",error);notify("No se pudo abrir esta sección: "+error.message)}
+ }));
+}
 function renderWorkspaceNav(){
  const nav=$("#bottomNav");if(!nav)return;
  const configs={
@@ -319,21 +360,21 @@ function renderWorkspaceNav(){
    ["pedidos","Pedidos","▣",async()=>{try{const shops=await getAccessibleBusinesses(),shop=shops.find(x=>String(x.id)===selectedBusinessId(shops));if(!shop){sellerPanel();return}const role=shop._membershipRole||"unknown";if(!["owner","admin","operator","orders","finance"].includes(role)){notify("Tu rol no tiene permiso para consultar los pedidos.");return}sellerOrders(shop,{readOnly:role==="finance"})}catch(e){notify("No se pudieron cargar los pedidos: "+e.message)}}],
    ["productos","Productos","＋",async()=>{await showPage("business");const heading=document.querySelector(".business-products-heading");if(heading)heading.scrollIntoView({behavior:"smooth",block:"start"});else notify("El catálogo estará disponible cuando tu tienda esté aprobada.")}],
    ["inventario","Inventario","↕",async()=>{try{const shops=await getAccessibleBusinesses(),shop=shops.find(x=>String(x.id)===selectedBusinessId(shops));if(!shop){sellerPanel();return}const role=shop._membershipRole||"unknown";if(!["owner","admin","operator","inventory","finance"].includes(role)){notify("Tu rol no tiene permiso para consultar el inventario.");return}inventoryHistoryModal(shop)}catch(e){notify("No se pudo abrir el inventario: "+e.message)}}],
-   ["cuenta","Cuenta","♙",()=>showPage("account")]
+   ["mas","Más","⋯",()=>workspaceMoreMenu()]
   ],
   repartidor:[
    ["disponibles","Disponibles","◉",()=>courierPanel("available")],
    ["activas","Mis entregas","🚚",()=>courierPanel("active")],
    ["historial","Historial","◷",()=>courierPanel("history")],
    ["cuenta","Cuenta","♙",()=>showPage("account")],
-   ["espacios","Espacios","⋯",()=>workspaceSelector()]
+   ["mas","Más","⋯",()=>workspaceMoreMenu()]
   ],
   admin:[
-   ["productos","Productos","▤",()=>adminPanel("products")],
    ["negocios","Negocios","⌂",()=>adminPanel("shops")],
    ["pedidos","Pedidos","▣",()=>adminPanel("orders")],
    ["usuarios","Usuarios","♙",()=>adminPanel("users")],
-   ["espacios","Espacios","⋯",()=>workspaceSelector()]
+   ["productos","Productos","▤",()=>adminPanel("products")],
+   ["mas","Más","⋯",()=>workspaceMoreMenu()]
   ]
  };
  const config=configs[activeWorkspace]||configs.comprador;
