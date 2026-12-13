@@ -3853,3 +3853,122 @@ footer strong span{color:#755314!important}
  .cart-multi-store-note{background:#1D2735}
  .cart-store-group>header>span{background:#302A25}
 }
+
+
+/* CercaSV · comprador v2: tarjetas, ficha y carrito coherentes en ambos temas */
+.catalog-categories{padding:4px 1px 11px;overscroll-behavior-inline:contain}
+.category-pill{min-height:40px;padding-inline:16px;box-shadow:0 2px 7px rgba(20,45,59,.035)}
+.category-pill:hover{border-color:#E7B7A5;background:#FFF7F2;color:#9D4A30}
+.category-pill.active{box-shadow:0 4px 10px rgba(20,45,59,.12)}
+.catalog-card{position:relative;gap:10px;border:1px solid #E8E6E0;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.catalog-card:hover{transform:translateY(-2px);border-color:#E7C9BC;box-shadow:0 12px 24px rgba(20,45,59,.09)}
+.catalog-card .product-symbol{background:#F4F1EB}
+.catalog-card-info{min-width:0}
+.catalog-card-info h3{min-height:2.7em}
+.catalog-card-info>strong{line-height:1.2;color:var(--cs-ink);font-variant-numeric:tabular-nums}
+.catalog-card-info .stock{display:inline-flex;align-items:center;gap:5px;width:max-content;max-width:100%;padding:4px 7px;border-radius:999px;background:#EDF5EE;color:#35664A;font-size:10px}
+.catalog-card .product-store{max-width:100%;width:max-content;min-height:25px;padding:2px 0;color:#68777B;font-weight:650}
+.catalog-card .product-store:focus-visible,.category-pill:focus-visible{outline:3px solid rgba(243,111,69,.42);outline-offset:2px}
+.catalog-card>.add-cart{min-height:42px;font-weight:800}
+.product-store-summary{background:#F7F5F0;border-color:#E7E3DB}
+.product-store-summary .product-store{border:1px solid #E8D5C9;border-radius:10px;background:#fff;color:#98472E;font-weight:800}
+.product-store-cross-sell{background:#FFF9F4;border-color:#EAD9CD}
+.product-cross-sell-grid .store-product-card{min-width:0;border:1px solid #E9E5DE;border-radius:12px;background:#fff}
+.product-cross-sell-grid .store-product-image{overflow:hidden;border-radius:9px;background:#F4F1EB}
+.product-cross-sell-grid .store-product-open>b{line-height:1.35}
+.product-cross-sell-grid .store-product-open>strong{color:#9D4A30;font-variant-numeric:tabular-nums}
+.cross-sell-empty{background:#F5F2EC}
+.cart-multi-store-note{background:#F2F5F6;color:#53656C}
+.cart-store-group{background:#fff}
+.cart-store-group>header>span{background:#F4EEE8;color:#8F4B31}
+.cart-store-group .cart-row:last-of-type{border-bottom:0}
+.cart-row-controls button{min-width:32px;min-height:32px}
+.cart-grand-total{box-shadow:0 6px 16px rgba(20,45,59,.13)}
+@media(max-width:760px){
+ .category-pill{min-height:38px;padding-inline:14px}
+ .catalog-card{gap:8px}
+ .catalog-card>.add-cart{min-height:40px}
+ .product-store-cross-sell{padding:11px}
+}
+@media(hover:none){
+ .catalog-card:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .catalog-card{transition:none}
+}
+
+/* Tema oscuro: las nuevas superficies del comprador siguen el tema elegido en la app. */
+[data-theme="dark"] .category-pill,
+[data-theme="dark"] .catalog-card,
+[data-theme="dark"] .product-cross-sell-grid .store-product-card,
+[data-theme="dark"] .cross-sell-store-link,
+[data-theme="dark"] .product-store-summary .product-store,
+[data-theme="dark"] .cart-store-group{background:#17251F;border-color:#344A3C;color:#E5EEDF}
+[data-theme="dark"] .category-pill{color:#BDCCBE}
+[data-theme="dark"] .category-pill:hover{background:#263B2F;border-color:#54764A;color:#DCE8D8}
+[data-theme="dark"] .category-pill.active{background:#82B95B;border-color:#82B95B;color:#17251F}
+[data-theme="dark"] .catalog-card{box-shadow:0 5px 18px rgba(0,0,0,.16)}
+[data-theme="dark"] .catalog-card:hover{border-color:#54764A;box-shadow:0 12px 24px rgba(0,0,0,.22)}
+[data-theme="dark"] .catalog-card .product-symbol,
+[data-theme="dark"] .product-cross-sell-grid .store-product-image{background:#263B2F}
+[data-theme="dark"] .catalog-card-info h3,
+[data-theme="dark"] .catalog-card-info>strong,
+[data-theme="dark"] .product-store-summary strong,
+[data-theme="dark"] .cross-sell-heading h4,
+[data-theme="dark"] .cart-store-group>header b,
+[data-theme="dark"] .cart-line-total,
+[data-theme="dark"] .cart-store-subtotal b{color:#F0F4EA}
+[data-theme="dark"] .catalog-card .product-store,
+[data-theme="dark"] .product-store-summary small,
+[data-theme="dark"] .cross-sell-heading p,
+[data-theme="dark"] .cart-store-group>header small,
+[data-theme="dark"] .cart-store-group .cart-row>div:first-child small,
+[data-theme="dark"] .cart-store-subtotal{color:#BDCCBE}
+[data-theme="dark"] .catalog-card-info .stock{background:#263D2A;color:#C3E7A7}
+[data-theme="dark"] .product-store-summary{background:#1E3026;border-color:#344A3C}
+[data-theme="dark"] .product-store-cross-sell{background:#1E3026;border-color:#3D5142}
+[data-theme="dark"] .product-store-summary .product-store,
+[data-theme="dark"] .cross-sell-store-link{background:#263B2F;border-color:#49614F;color:#E9B949}
+[data-theme="dark"] .product-cross-sell-grid .store-product-open>strong{color:#E9B949}
+[data-theme="dark"] .cross-sell-empty{background:#17251F;color:#BDCCBE}
+[data-theme="dark"] .cart-multi-store-note{background:#1E3026;border-color:#344A3C;color:#BDCCBE}
+[data-theme="dark"] .cart-store-group>header{border-color:#344A3C}
+[data-theme="dark"] .cart-store-group>header>span{background:#263B2F;color:#C3E7A7}
+[data-theme="dark"] .cart-store-group .cart-row{border-color:#344A3C}
+[data-theme="dark"] .cart-row-controls button{background:#17251F;border-color:#49614F;color:#E5EEDF}
+[data-theme="dark"] .cart-store-subtotal{border-color:#344A3C}
+@media(prefers-color-scheme:dark){
+ :root:not([data-theme="light"]) .category-pill,
+ :root:not([data-theme="light"]) .catalog-card,
+ :root:not([data-theme="light"]) .product-cross-sell-grid .store-product-card,
+ :root:not([data-theme="light"]) .cross-sell-store-link,
+ :root:not([data-theme="light"]) .product-store-summary .product-store,
+ :root:not([data-theme="light"]) .cart-store-group{background:#17251F;border-color:#344A3C;color:#E5EEDF}
+ :root:not([data-theme="light"]) .category-pill{color:#BDCCBE}
+ :root:not([data-theme="light"]) .category-pill.active{background:#82B95B;border-color:#82B95B;color:#17251F}
+ :root:not([data-theme="light"]) .catalog-card .product-symbol,
+ :root:not([data-theme="light"]) .product-cross-sell-grid .store-product-image{background:#263B2F}
+ :root:not([data-theme="light"]) .catalog-card-info h3,
+ :root:not([data-theme="light"]) .catalog-card-info>strong,
+ :root:not([data-theme="light"]) .product-store-summary strong,
+ :root:not([data-theme="light"]) .cross-sell-heading h4,
+ :root:not([data-theme="light"]) .cart-store-group>header b,
+ :root:not([data-theme="light"]) .cart-line-total,
+ :root:not([data-theme="light"]) .cart-store-subtotal b{color:#F0F4EA}
+ :root:not([data-theme="light"]) .catalog-card .product-store,
+ :root:not([data-theme="light"]) .product-store-summary small,
+ :root:not([data-theme="light"]) .cross-sell-heading p,
+ :root:not([data-theme="light"]) .cart-store-group>header small,
+ :root:not([data-theme="light"]) .cart-store-group .cart-row>div:first-child small,
+ :root:not([data-theme="light"]) .cart-store-subtotal{color:#BDCCBE}
+ :root:not([data-theme="light"]) .catalog-card-info .stock{background:#263D2A;color:#C3E7A7}
+ :root:not([data-theme="light"]) .product-store-summary,
+ :root:not([data-theme="light"]) .product-store-cross-sell{background:#1E3026;border-color:#344A3C}
+ :root:not([data-theme="light"]) .product-store-summary .product-store,
+ :root:not([data-theme="light"]) .cross-sell-store-link{background:#263B2F;border-color:#49614F;color:#E9B949}
+ :root:not([data-theme="light"]) .product-cross-sell-grid .store-product-open>strong{color:#E9B949}
+ :root:not([data-theme="light"]) .cross-sell-empty,
+ :root:not([data-theme="light"]) .cart-multi-store-note{background:#1E3026;color:#BDCCBE}
+ :root:not([data-theme="light"]) .cart-store-group>header>span{background:#263B2F;color:#C3E7A7}
+ :root:not([data-theme="light"]) .cart-row-controls button{background:#17251F;border-color:#49614F;color:#E5EEDF}
+}
