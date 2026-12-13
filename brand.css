@@ -3972,3 +3972,45 @@ footer strong span{color:#755314!important}
  :root:not([data-theme="light"]) .cart-store-group>header>span{background:#263B2F;color:#C3E7A7}
  :root:not([data-theme="light"]) .cart-row-controls button{background:#17251F;border-color:#49614F;color:#E5EEDF}
 }
+
+
+/* CercaSV · Home: escaparate de tiendas locales */
+.featured-stores-section{padding-top:24px}
+.stores-count{flex:0 0 auto;color:var(--cs-muted);font-size:11px;font-weight:750}
+.featured-stores-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.featured-store-card{min-width:0;overflow:hidden;border:1px solid var(--cs-line);border-radius:18px;background:var(--cs-card);box-shadow:0 5px 18px rgba(20,45,59,.045);transition:transform .18s ease,box-shadow .18s ease}
+.featured-store-card:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(20,45,59,.09)}
+.featured-store-open{display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.featured-store-cover{position:relative;display:flex;align-items:flex-start;min-height:104px;padding:12px;background:linear-gradient(125deg,#193A32,#315C4B 58%,#9B9D62);background-position:center;background-size:cover}
+.store-approved-label{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid #ffffff40;border-radius:999px;background:#10241dcc;color:#fff;font-size:9px;font-weight:850;letter-spacing:.02em}
+.store-approved-label i{width:6px;height:6px;border-radius:50%;background:#A7D88A}
+.featured-store-main{display:flex;align-items:center;gap:10px;padding:0 13px 12px}
+.featured-store-logo{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;margin-top:-19px;overflow:hidden;border:3px solid var(--cs-card);border-radius:14px;background:#FCECE5;color:#244536;font-size:20px;font-weight:900;box-shadow:0 3px 10px #142d3b18}
+.featured-store-logo img{width:100%;height:100%;object-fit:cover}
+.featured-store-info{display:grid;gap:3px;min-width:0;flex:1}
+.featured-store-info h3{margin:0;color:var(--cs-ink);font-size:14px;font-weight:850;line-height:1.2;overflow-wrap:anywhere}
+.featured-store-info p{margin:0;color:var(--cs-muted);font-size:11px}
+.featured-store-info small{color:var(--cs-muted);font-size:10px}
+.featured-store-arrow{color:var(--cs-orange);font-size:18px;font-weight:800}
+.featured-store-footer{display:flex;flex-wrap:wrap;gap:7px;padding:10px 13px;border-top:1px solid var(--cs-line);background:var(--cs-surface-soft)}
+.featured-store-footer span{color:var(--cs-text-secondary);font-size:10px;font-weight:750}
+.stores-loading,.stores-empty{display:grid;justify-items:center;gap:8px;grid-column:1/-1;min-height:126px;padding:24px 18px;border:1px dashed var(--cs-line);border-radius:17px;background:var(--cs-surface-soft);text-align:center}
+.stores-loading p,.stores-empty p{margin:0;color:var(--cs-muted);font-size:12px;line-height:1.5}
+.stores-empty>span{color:var(--cs-orange);font-size:24px}
+.stores-empty h3{margin:0;color:var(--cs-ink);font-size:14px}
+.stores-empty .btn{min-height:38px}
+@media(max-width:760px){
+ .featured-stores-section{padding-top:21px}
+ .featured-stores-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .featured-store-cover{min-height:82px;padding:9px}
+ .featured-store-main{gap:7px;padding:0 9px 10px}
+ .featured-store-logo{flex-basis:40px;width:40px;height:40px;margin-top:-16px;border-radius:12px}
+ .featured-store-info h3{font-size:12px}
+ .featured-store-info p{font-size:10px}
+ .featured-store-info small{font-size:9px}
+ .featured-store-arrow{font-size:15px}
+ .featured-store-footer{gap:5px;padding:8px 9px}
+ .featured-store-footer span{font-size:9px}
+}
+@media(max-width:370px){.featured-stores-grid{gap:8px}.featured-store-main{padding-inline:7px}.featured-store-info h3{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.featured-store-card{transition:none}.featured-store-card:hover{transform:none}}
