@@ -188,15 +188,16 @@ async function courierPanel(filterMode="available"){
    $("#courierRefresh")?.addEventListener("click",render);rendering=false;return;
   }
   isAvailable=!!presenceResult.data?.is_available;
-  const [offersResult,assignmentsResult]=await Promise.all([
-   isAvailable?db.from("delivery_offers").select("id,business_id,order_id,business_name,pickup_address,pickup_municipio,pickup_departamento,destination_municipio,destination_departamento,destination_colonia,estimated_distance_km,delivery_fee,item_count,items_summary,created_at,public_after").eq("status","open").order("created_at",{ascending:false}):Promise.resolve({data:[],error:null}),
-   db.from("courier_delivery_orders").select("*").order("assigned_at",{ascending:false})
-  ]);
+  const assignmentsResult=await db.from("courier_delivery_orders").select("*").order("assigned_at",{ascending:false});
+  const allAssignments=assignmentsResult.data||[];
+  const activeCount=allAssignments.filter(x=>["assigned","accepted","picked_up"].includes(x.assignment_status)).length;
+  const offersResult=isAvailable&&activeCount===0
+   ?await db.from("delivery_offers").select("id,business_id,order_id,business_name,pickup_address,pickup_municipio,pickup_departamento,destination_municipio,destination_departamento,destination_colonia,estimated_distance_km,delivery_fee,item_count,items_summary,created_at,public_after").eq("status","open").order("created_at",{ascending:false})
+   :{data:[],error:null};
   const {data:courierRatingRows}=await db.from("delivery_reviews").select("rating").eq("courier_id",user.id);
   const courierRatingCount=(courierRatingRows||[]).length;
   const courierRatingAverage=courierRatingCount?(courierRatingRows.reduce((sum,row)=>sum+Number(row.rating||0),0)/courierRatingCount).toFixed(1):null;
   const offerError=offersResult.error,assignmentError=assignmentsResult.error;
-  const allAssignments=assignmentsResult.data||[];
   const assignmentRows=activeTab==="active"?allAssignments.filter(x=>["assigned","accepted","picked_up"].includes(x.assignment_status)):activeTab==="history"?allAssignments.filter(x=>["delivered","incident","cancelled"].includes(x.assignment_status)):[];
   const offers=offersResult.data||[];
   const businessIds=[...new Set(assignmentRows.map(x=>x.business_id).filter(Boolean))];
@@ -207,7 +208,6 @@ async function courierPanel(filterMode="available"){
   ]):[{data:[],error:null},{data:[],error:null}];
   const businessById=new Map((businessResult.data||[]).map(x=>[String(x.id),x]));
   const orderById=new Map((orderResult.data||[]).map(x=>[String(x.id),x]));
-  const activeCount=allAssignments.filter(x=>["assigned","accepted","picked_up"].includes(x.assignment_status)).length;
   const deliveredCount=allAssignments.filter(x=>x.assignment_status==="delivered").length;
   const header='<section class="courier-command-header"><div class="courier-command-copy"><span class="courier-kicker">CERCASV · REPARTIDORES</span><h2>Tu jornada, bajo control.</h2><p>Encuentra servicios, organiza tus entregas y mantén cada pedido en movimiento.</p></div><div class="courier-online-card '+(isAvailable?"is-online":"is-offline")+'"><span class="courier-online-indicator"></span><div><b>'+(isAvailable?"Estás disponible":"Estás desconectado")+'</b><small>'+(isAvailable?"Puedes recibir nuevas solicitudes":"Activa tu disponibilidad para recibir pedidos")+'</small></div><button type="button" class="courier-switch" id="courierAvailability" role="switch" aria-checked="'+isAvailable+'" aria-label="Cambiar disponibilidad"><span></span></button></div></section>'+
    '<section class="courier-metrics"><article><span class="courier-metric-icon">📦</span><div><b>'+activeCount+'</b><small>En curso</small></div></article><article><span class="courier-metric-icon">✓</span><div><b>'+deliveredCount+'</b><small>Completadas</small></div></article><article><span class="courier-metric-icon">✦</span><div><b>'+offers.length+'</b><small>Oportunidades</small></div></article><article><span class="courier-metric-icon">★</span><div><b>'+(courierRatingAverage||"—")+'</b><small>'+(courierRatingCount?courierRatingCount+" valoración(es)":"Sin valoraciones")+'</small></div></article></section>'+
@@ -218,6 +218,8 @@ async function courierPanel(filterMode="available"){
     content='<section class="courier-empty-state courier-availability-prompt"><div class="courier-empty-icon">🛵</div><span class="courier-state-label">LISTO CUANDO TÚ LO ESTÉS</span><h3>Activa tu jornada</h3><p>Al ponerte disponible, verás las entregas publicadas para la red abierta y los equipos a los que pertenezcas.</p><button type="button" class="btn btn-primary" id="courierEnable">Activar disponibilidad</button></section>';
    }else if(offerError){
     content='<section class="courier-empty-state"><h3>No se pudieron cargar las solicitudes</h3><p>'+esc(offerError.message)+'</p><button class="btn btn-outline" id="courierRefresh">Actualizar</button></section>';
+   }else if(activeCount>0){
+    content='<section class="courier-empty-state courier-availability-prompt"><div class="courier-empty-icon">📦</div><span class="courier-state-label">UNA ENTREGA A LA VEZ</span><h3>Completa tu entrega actual</h3><p>Para repartir las oportunidades entre más personas, solo puedes mantener un pedido activo. Al completar o cerrar esta entrega, volverás a recibir solicitudes.</p><button type="button" class="btn btn-outline" data-courier-tab="active">Ver mi entrega</button></section>';
    }else if(!offers.length){
     content='<section class="courier-empty-state"><div class="courier-empty-icon">🔎</div><span class="courier-state-label">BUSCANDO OPORTUNIDADES</span><h3>No hay entregas disponibles</h3><p>Tu jornada está activa. Cuando un negocio publique una solicitud abierta, aparecerá aquí. Algunas entregas pueden reservarse primero para el equipo del negocio.</p><button type="button" class="btn btn-outline" id="courierRefresh">Actualizar solicitudes</button></section>';
    }else{
@@ -260,7 +262,7 @@ async function courierPanel(filterMode="available"){
   currentHost.querySelectorAll("[data-claim-offer]").forEach(button=>button.addEventListener("click",async()=>{
    button.disabled=true;button.innerHTML="<span>Reservando entrega…</span>";
    const {error}=await db.rpc("cercasv_claim_delivery_offer",{p_offer_id:button.dataset.claimOffer});
-   if(error){notify(error.message||"Esta entrega ya no está disponible.");await render();return}
+   if(error){notify(error.code==="23505"?"Ya tienes una entrega activa. Complétala antes de aceptar otra.":(error.message||"Esta entrega ya no está disponible."));await render();return}
    notify("Entrega aceptada. Ya puedes consultar los datos del cliente.");courierPanel("active");
   }));
   currentHost.querySelectorAll("[data-courier-status]").forEach(button=>button.addEventListener("click",async()=>{
