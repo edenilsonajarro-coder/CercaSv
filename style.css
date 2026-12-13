@@ -1590,3 +1590,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
 .seller-dispatch-mode-control small{font-size:.78rem;font-weight:400;line-height:1.45;color:var(--muted,#667085)}
 .seller-dispatch-mode-readonly{font-size:.84rem;color:var(--muted,#667085)}
 @media(max-width:600px){.seller-dispatch-settings{align-items:stretch;padding:12px}.seller-dispatch-mode-control{width:100%}}
+
+
+/* Verified courier ratings in buyer order history */
+.buyer-courier-rating{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;margin-top:10px;border-radius:12px;background:var(--surface-soft,#f7f8fa);font-size:.86rem}
+.buyer-courier-rating b{color:#d18a18;letter-spacing:1px}
+.buyer-rate-courier{margin-top:10px;min-height:40px}
