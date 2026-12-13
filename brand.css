@@ -3743,3 +3743,62 @@ footer strong span{color:#755314!important}
 .search-clear[hidden]{display:none}
 .search-clear:focus-visible{outline:3px solid rgba(243,111,69,.42);outline-offset:2px}
 @media(max-width:760px){.search-clear{flex-basis:32px;width:32px;height:32px;margin-right:6px}}
+
+
+/* CercaSV · catálogo comprador: categorías y compra cruzada por tienda */
+.catalog-categories{
+  display:flex;gap:8px;overflow-x:auto;padding:3px 1px 9px;
+  scrollbar-width:thin;scroll-snap-type:x proximity;
+}
+.category-pill{
+  flex:0 0 auto;min-height:38px;padding:8px 15px;border:1px solid var(--cs-line);
+  border-radius:999px;background:#fff;color:var(--cs-ink);font-size:11px;
+  font-weight:800;white-space:nowrap;scroll-snap-align:start;
+  transition:background .16s ease,border-color .16s ease,color .16s ease;
+}
+.category-pill.active{
+  border-color:var(--cs-ink);background:var(--cs-ink);color:#fff;
+}
+.product-store-summary{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-width:0;padding:12px;border:1px solid var(--cs-line);
+  border-radius:14px;background:#F8F7F3;
+}
+.product-store-summary>div{display:grid;gap:3px;min-width:0}
+.product-store-summary>div>span,.cross-sell-heading>div>span{
+  color:var(--cs-orange);font-size:9px;font-weight:900;letter-spacing:.8px;
+}
+.product-store-summary strong{color:var(--cs-ink);font-size:13px;overflow-wrap:anywhere}
+.product-store-summary small{color:var(--cs-muted);font-size:10px}
+.product-store-summary .product-store{flex:0 0 auto;min-height:37px;padding:8px 11px}
+.product-store-cross-sell{
+  display:grid;gap:11px;padding:14px;border:1px solid #E9D8CE;
+  border-radius:16px;background:#FFFAF6;
+}
+.cross-sell-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cross-sell-heading>div{display:grid;gap:4px;min-width:0}
+.cross-sell-heading h4{margin:0;color:var(--cs-ink);font-size:14px;line-height:1.3}
+.cross-sell-heading p{margin:0;color:var(--cs-muted);font-size:10px;line-height:1.45}
+.cross-sell-store-link{
+  flex:0 0 auto;min-height:36px;padding:7px 10px;border:1px solid #E9D8CE;
+  border-radius:10px;background:#fff;color:#9D4A30;font-size:10px;font-weight:850;
+}
+.product-cross-sell-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.product-cross-sell-grid .store-product-card{padding:7px;gap:7px}
+.product-cross-sell-grid .store-product-image{aspect-ratio:1.15}
+.product-cross-sell-grid .store-product-open>b{font-size:10px}
+.product-cross-sell-grid .store-product-open>strong{font-size:11px}
+.product-cross-sell-grid .store-product-card>.btn{min-height:34px}
+.cross-sell-empty{margin:0;padding:10px;border-radius:10px;background:#fff;color:var(--cs-muted);font-size:11px}
+@media(min-width:761px){
+ .product-store-summary,.product-store-cross-sell{grid-column:2}
+ .product-cross-sell-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:420px){
+ .product-store-summary{align-items:flex-start;flex-direction:column}
+ .cross-sell-heading{align-items:flex-start}
+ .cross-sell-store-link{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+ .category-pill{transition:none}
+}
