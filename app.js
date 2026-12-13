@@ -324,13 +324,13 @@ async function workspaceMoreMenu(){
   const role=shop?._membershipRole||"";
   if(!shop){add("Tu negocio","Registrar negocio","Envía la solicitud para abrir tu tienda.","🏪",()=>sellerPanel())}
   else{
-   add("Gestión del negocio","Estadísticas","Ventas, pedidos, productos y rendimiento por periodo.","📊",()=>sellerAnalytics(shop,30));
+   if(["owner","admin","operator","orders","finance"].includes(role))add("Gestión del negocio","Estadísticas","Ventas, pedidos, productos y rendimiento por periodo.","📊",()=>sellerAnalytics(shop,30));
    if(["owner","admin"].includes(role))add("Gestión del negocio","Colaboradores","Administra permisos y habilita repartidores para tu negocio.","👥",()=>manageBusinessMembers(shop,document.querySelector("#pageScreen")));
    if(["owner","admin","operator","inventory","finance"].includes(role))add("Inventario y compras","Movimientos de inventario","Consulta entradas, ventas, mermas, ajustes y existencias.","↕",()=>inventoryHistoryModal(shop));
    if(["owner","admin","operator","inventory"].includes(role))add("Inventario y compras","Comprar a proveedores","Registra compras y suma existencias al inventario.","📦",async()=>{const {data,error}=await db.from("productos").select("*").eq("negocio_id",shop.id).order("nombre");if(error){notify("No se pudieron cargar los productos: "+error.message);return}supplierPurchaseModal(shop,document.querySelector("#pageScreen"),data||[])});
    if(["owner","admin"].includes(role))add("Presentación y configuración","Personalizar tienda","Actualiza identidad, datos, ubicación, horarios y métodos de entrega.","🎨",()=>editBusinessStore(shop,document.querySelector("#pageScreen")));
    add("Presentación y configuración","Ver tienda pública","Comprueba cómo ven tu negocio los compradores.","◉",()=>openStore(shop.id));
-   if(["owner","admin","operator","orders"].includes(role))add("Presentación y configuración","Gestión de pedidos y reparto","Revisa solicitudes, estados y modalidad de despacho.","🚚",()=>sellerOrders(shop));
+   if(["owner","admin","operator","orders","finance"].includes(role))add("Presentación y configuración","Gestión de pedidos y reparto",role==="finance"?"Consulta pedidos y estados sin modificarlos.":"Revisa solicitudes, estados y modalidad de despacho.","🚚",()=>sellerOrders(shop,{readOnly:role==="finance"}));
   }
   add("Tu cuenta","Mi cuenta","Datos personales y seguridad de acceso.","♙",()=>showPage("account"));
   add("Tu cuenta","Cambiar de espacio","Accede a los demás roles habilitados en tu cuenta.","⋯",()=>workspaceSelector());
@@ -789,7 +789,7 @@ async function sellerOrders(shop,options={}){
   encomienda:{recibido:["aceptado","cancelado"],costo_acordado:["despachado"]}
  };
  const dispatchMode=shop.delivery_dispatch_mode||"open";
- const canManageDispatch=["owner","admin"].includes(shop._membershipRole)||hasRole("admin");
+ const canManageDispatch=!readOnly&&(["owner","admin"].includes(shop._membershipRole)||hasRole("admin"));
  const dispatchLabels={team:"Equipo propio",open:"Red abierta",mixed:"Equipo primero · red después"};
  const dispatchControl=canManageDispatch?'<label class="seller-dispatch-mode-control"><span>Reparto del negocio</span><select id="deliveryDispatchMode"><option value="team" '+(dispatchMode==="team"?"selected":"")+' >Solo mi equipo</option><option value="open" '+(dispatchMode==="open"?"selected":"")+' >Red abierta</option><option value="mixed" '+(dispatchMode==="mixed"?"selected":"")+' >Equipo primero, red después</option></select><small>En modo mixto, la red general recibe la solicitud si el equipo no la acepta en 5 minutos.</small></label>':'<span class="seller-dispatch-mode-readonly">Reparto: '+esc(dispatchLabels[dispatchMode]||dispatchLabels.open)+'</span>';
  modal("Pedidos recibidos",'<div class="seller-orders-toolbar"><b>'+orders.length+' pedido(s)</b><button class="btn btn-outline" id="refreshSellerOrders">Actualizar</button></div><div class="seller-dispatch-settings">'+dispatchControl+'</div>'+(orders.length?orders.map(o=>{
