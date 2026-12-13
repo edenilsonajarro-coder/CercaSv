@@ -1629,3 +1629,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
  .business-performance-summary article strong{font-size:18px}
 }
 @media(prefers-reduced-motion:reduce){.workspace-more-item{transition:none}}
+
+.courier-guide{display:grid;gap:10px}
+.courier-guide article{padding:13px 14px;border:1px solid #e5ecee;border-radius:13px;background:#fff}
+.courier-guide article b{font-size:13px;color:#173d4b}
+.courier-guide article p{margin:5px 0 0;color:#64747b;font-size:12px;line-height:1.55}
+.courier-guide-note{margin:3px 0 0;padding:12px 13px;border-radius:12px;background:#fff7e9;color:#805c27;font-size:12px;line-height:1.55}
