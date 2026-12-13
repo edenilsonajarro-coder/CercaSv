@@ -1600,3 +1600,32 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
 /* Four compact courier performance indicators */
 .courier-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:700px){.courier-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Role-specific secondary navigation and richer business overview */
+.workspace-more-menu{display:grid;gap:20px;padding:4px 0 16px}
+.workspace-more-group h3{margin:0 0 9px;color:#60717a;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.workspace-more-group>div{display:grid;gap:8px}
+.workspace-more-item{display:grid;grid-template-columns:44px minmax(0,1fr) 18px;align-items:center;gap:12px;width:100%;padding:13px;border:1px solid #e7ecee;border-radius:15px;background:#fff;text-align:left;color:#17313b;cursor:pointer;transition:border-color .16s,transform .16s,box-shadow .16s}
+.workspace-more-item:hover{border-color:#9bb9b1;box-shadow:0 6px 20px #17313b0d;transform:translateY(-1px)}
+.workspace-more-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#eff6f4;font-size:19px}
+.workspace-more-copy{display:grid;gap:4px;min-width:0}
+.workspace-more-copy b{font-size:14px;font-weight:800}
+.workspace-more-copy small{font-size:12px;line-height:1.45;color:#718087}
+.workspace-more-arrow{font-size:22px;color:#93a2a7}
+.business-performance-summary{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(3,minmax(0,1fr));gap:10px;align-items:stretch;margin:0 0 24px;padding:14px;border:1px solid #e3ece8;border-radius:18px;background:linear-gradient(135deg,#f7fbf9,#fff)}
+.business-performance-summary>div{display:grid;align-content:center;gap:5px}
+.business-performance-summary>div span{font-size:14px;font-weight:850;color:#183c38}
+.business-performance-summary>div small,.business-performance-summary article small{font-size:11px;line-height:1.4;color:#718087}
+.business-performance-summary article{display:grid;align-content:center;gap:5px;padding:10px;border-left:1px solid #e3ece8}
+.business-performance-summary article strong{font-size:20px;line-height:1.15;color:#173b35;font-weight:850;overflow-wrap:anywhere}
+@media(max-width:760px){
+ .workspace-more-menu{gap:17px}
+ .workspace-more-item{grid-template-columns:40px minmax(0,1fr) 14px;padding:11px;gap:10px}
+ .workspace-more-icon{width:38px;height:38px}
+ .business-performance-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px}
+ .business-performance-summary>div{grid-column:1/-1;padding-bottom:8px;border-bottom:1px solid #e3ece8}
+ .business-performance-summary article{border-left:0;padding:7px 3px}
+ .business-performance-summary article strong{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){.workspace-more-item{transition:none}}
