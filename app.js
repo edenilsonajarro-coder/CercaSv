@@ -11,6 +11,7 @@ const SUPABASE_URL="https://kxbcndsjfbngawzvhdpj.supabase.co";
 const SUPABASE_KEY="sb_publishable_zRdDOMuJDegj8oWHtYdnKQ_CfNvTJKw";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let notificationChannel=null,notificationUserId=null,notificationUnread=0;
+let activeWorkspace="comprador",activeWorkspaceTab="inicio";
 const $=s=>document.querySelector(s); const toast=$("#toast"); let timer,products=[],storeCache=new Map(),cart=readStoredArray("cercasv_cart"),user=null,profile=null,profileLoaded=false,authRefreshVersion=0,activeCategory="Todo";
 let catalogOffset=0,catalogPageSize=24,catalogHasMore=false,catalogLoading=false,catalogRequestId=0,catalogSearchTimer=null;
 function notify(m){toast.textContent=m;toast.style.display="block";clearTimeout(timer);timer=setTimeout(()=>toast.style.display="none",3500)}
@@ -166,8 +167,75 @@ async function courierPanel(){
  await render();
 }
 
-function updateNav(){const login=$("#loginBtn");if(login){login.textContent=user?"Mi cuenta":"Ingresar";login.title=user?"Mi cuenta":"Ingresar";login.onclick=()=>user?accountMenu():authModal();}const admin=$("#adminNavBtn");if(hasRole("admin")){let adminButton=admin;if(!adminButton){adminButton=document.createElement("button");adminButton.type="button";adminButton.id="adminNavBtn";adminButton.className="btn btn-admin";adminButton.textContent="⚙ Admin";}adminButton.onclick=adminPanel;const cartTarget=$("#cartBtn");if(cartTarget&&adminButton.parentElement!==cartTarget.parentElement)cartTarget.before(adminButton);else if(cartTarget&&adminButton.nextElementSibling!==cartTarget)cartTarget.before(adminButton);else if(!cartTarget&&!adminButton.isConnected)$("#sellerBtn")?.after(adminButton);}else if(admin)admin.remove();const seller=$("#sellerBtn");if(seller){seller.textContent=user?"＋ Vender":"Iniciar sesión para vender";seller.onclick=()=>user?sellerPanel():authModal("registro");}let courier=$("#courierBtn");if(user){if(!courier){courier=document.createElement("button");courier.type="button";courier.id="courierBtn";courier.className="btn btn-outline";courier.textContent="🚚 Mis repartos";}courier.onclick=courierPanel;const cartTarget=$("#cartBtn");if(cartTarget&&courier.parentElement!==cartTarget.parentElement)cartTarget.before(courier);else if(cartTarget&&courier.nextElementSibling!==cartTarget)cartTarget.before(courier);}else if(courier)courier.remove();const cartButton=$("#cartBtn");if(cartButton)cartButton.onclick=cartModal;const businessTab=$("#bottomBusiness");if(businessTab){businessTab.hidden=!user||!hasRole("vendedor");businessTab.style.display=!user||!hasRole("vendedor")?"none":"flex";}const adminTab=$("#bottomAdmin"),bottomNav=$("#bottomNav");if(adminTab){const showAdmin=!!user&&hasRole("admin");adminTab.hidden=!showAdmin;adminTab.style.display=showAdmin?"flex":"none";bottomNav?.classList.toggle("admin-mode",showAdmin);}
-updateNotificationBadge();saveCart()}
+function workspaceSelector(){
+ if(!user){authModal();return}
+ const spaces=[
+  {role:"comprador",title:"Comprar",description:"Explora negocios, gestiona tus pedidos y favoritos.",icon:"🛍️",action:()=>{activeWorkspace="comprador";activeWorkspaceTab="inicio";showPage("home");renderWorkspaceNav()}},
+  ...(hasRole("vendedor")?[{role:"vendedor",title:"Mi negocio",description:"Productos, inventario, pedidos y ventas.",icon:"🏪",action:()=>{activeWorkspace="vendedor";activeWorkspaceTab="resumen";showPage("business");renderWorkspaceNav()}}]:[]),
+  ...(hasRole("repartidor")?[{role:"repartidor",title:"Mis repartos",description:"Acepta entregas, confirma recogidas y reporta incidencias.",icon:"🚚",action:()=>{activeWorkspace="repartidor";activeWorkspaceTab="activas";courierPanel();renderWorkspaceNav()}}]:[]),
+  ...(hasRole("admin")?[{role:"admin",title:"Administración",description:"Usuarios, negocios, catálogo y operaciones de CercaSV.",icon:"⚙️",action:()=>{activeWorkspace="admin";activeWorkspaceTab="negocios";adminPanel("shops");renderWorkspaceNav()}}]:[])
+ ];
+ const html='<div class="workspace-selector"><p class="workspace-intro">Elige el espacio al que quieres entrar. Solo aparecen los accesos autorizados para tu cuenta.</p><div class="workspace-grid">'+spaces.map(x=>'<button type="button" class="workspace-card" data-workspace="'+x.role+'"><span class="workspace-icon">'+x.icon+'</span><span class="workspace-copy"><b>'+x.title+'</b><small>'+x.description+'</small></span><span class="workspace-arrow">›</span></button>').join("")+'</div><p class="workspace-footnote">Una sola cuenta, varios espacios. Tus permisos no cambian al seleccionar una opción.</p></div>';
+ modal("Tus espacios CercaSV",html,{fullScreen:true});
+ const root=$("#modal .modal-content");
+ root?.querySelectorAll("[data-workspace]").forEach(button=>button.addEventListener("click",()=>{const target=spaces.find(x=>x.role===button.dataset.workspace);if(!target)return;$("#modal")?.remove();document.body.classList.remove("modal-open");target.action()}));
+}
+function renderWorkspaceNav(){
+ const nav=$("#bottomNav");if(!nav)return;
+ const configs={
+  comprador:[
+   ["inicio","Inicio","⌂",()=>showPage("home")],
+   ["pedidos","Pedidos","▣",()=>ordersModal()],
+   ["favoritos","Favoritos","♡",()=>favoritesModal()],
+   ["cuenta","Cuenta","♙",()=>showPage("account")],
+   ["espacios","Espacios","⋯",()=>workspaceSelector()]
+  ],
+  vendedor:[
+   ["resumen","Resumen","▦",()=>showPage("business")],
+   ["pedidos","Pedidos","▣",async()=>{try{const shops=await getAccessibleBusinesses(),shop=shops.find(x=>String(x.id)===selectedBusinessId(shops));if(shop)sellerOrders(shop);else sellerPanel()}catch(e){notify("No se pudieron cargar los pedidos: "+e.message)}}],
+   ["productos","Productos","＋",()=>{showPage("business");setTimeout(()=>document.querySelector(".business-products-heading")?.scrollIntoView({behavior:"smooth",block:"start"}),450)}],
+   ["inventario","Inventario","↕",async()=>{try{const shops=await getAccessibleBusinesses(),shop=shops.find(x=>String(x.id)===selectedBusinessId(shops));if(shop)inventoryHistoryModal(shop);else sellerPanel()}catch(e){notify("No se pudo abrir el inventario: "+e.message)}}],
+   ["cuenta","Cuenta","♙",()=>showPage("account")]
+  ],
+  repartidor:[
+   ["resumen","Resumen","▦",()=>courierPanel()],
+   ["activas","Activas","🚚",()=>courierPanel()],
+   ["historial","Historial","◷",()=>courierPanel()],
+   ["cuenta","Cuenta","♙",()=>showPage("account")],
+   ["espacios","Espacios","⋯",()=>workspaceSelector()]
+  ],
+  admin:[
+   ["productos","Productos","▤",()=>adminPanel("products")],
+   ["negocios","Negocios","⌂",()=>adminPanel("shops")],
+   ["pedidos","Pedidos","▣",()=>adminPanel("orders")],
+   ["usuarios","Usuarios","♙",()=>adminPanel("users")],
+   ["espacios","Espacios","⋯",()=>workspaceSelector()]
+  ]
+ };
+ const config=configs[activeWorkspace]||configs.comprador;
+ nav.innerHTML=config.map(([key,label,icon])=>'<button type="button" class="bottom-tab '+(key===activeWorkspaceTab?"active":"")+'" data-workspace-tab="'+key+'" aria-label="'+label+'" aria-current="'+(key===activeWorkspaceTab?"page":"false")+'"><span class="bottom-tab-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span></button>').join("");
+ nav.querySelectorAll("[data-workspace-tab]").forEach(button=>{
+  const item=config.find(x=>x[0]===button.dataset.workspaceTab);if(!item)return;
+  button.addEventListener("click",async()=>{activeWorkspaceTab=item[0];renderWorkspaceNav();$("#modal")?.remove();document.body.classList.remove("modal-open");try{await item[3]()}catch(error){console.error("Workspace navigation:",error);notify("No se pudo abrir esta sección. Inténtalo de nuevo.")}});
+ });
+ nav.dataset.workspace=activeWorkspace;
+}
+
+function updateNav(){
+ const seller=$("#sellerBtn");
+ if(seller){
+  seller.textContent=user?"Mis espacios":"＋ Vender";
+  seller.title=user?"Cambiar de espacio":"Crear o administrar un negocio";
+  seller.onclick=()=>user?workspaceSelector():authModal("registro");
+ }
+ const cartButton=$("#cartBtn");if(cartButton)cartButton.onclick=cartModal;
+ if(!user){activeWorkspace="comprador";activeWorkspaceTab="inicio"}
+ else if(activeWorkspace==="vendedor"&&!hasRole("vendedor"))activeWorkspace="comprador";
+ else if(activeWorkspace==="repartidor"&&!hasRole("repartidor"))activeWorkspace="comprador";
+ else if(activeWorkspace==="admin"&&!hasRole("admin"))activeWorkspace="comprador";
+ renderWorkspaceNav();
+ updateNotificationBadge();saveCart();
+}
 function authModal(mode="login"){modal(mode==="registro"?"Crear cuenta CercaSV":"Ingresar a CercaSV",'<form id="authForm" class="form-grid"><label>Correo<input name="email" type="email" required autocomplete="email"></label><label>Contraseña<input name="password" type="password" minlength="6" required autocomplete="'+(mode==="registro"?"new-password":"current-password")+'"></label>'+(mode==="registro"?'<label>Nombre completo<input name="nombre" required></label>':'')+'<button class="btn btn-primary" type="submit">'+(mode==="registro"?"Crear cuenta":"Ingresar")+'</button><button class="btn btn-outline" type="button" id="switchAuth">'+(mode==="registro"?"Ya tengo cuenta":"Crear cuenta")+'</button>'+(mode==="login"?'<button class="btn btn-outline" type="button" id="forgotPassword">Olvidé mi contraseña</button>':'')+'</form>');
 if($("#switchAuth"))$("#switchAuth").onclick=()=>authModal(mode==="registro"?"login":"registro");if(mode==="login"){if($("#forgotPassword"))$("#forgotPassword").onclick=async()=>{const email=$("#authForm").elements.email.value.trim();if(!email){notify("Escribe tu correo para enviarte el enlace.");$("#authForm").elements.email.focus();return}const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});if(error)notify(error.message);else notify("Si existe una cuenta con ese correo, recibirás un enlace para recuperar la contraseña.")}};$("#authForm").onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]');if(button.disabled)return;const fd=new FormData(form),email=String(fd.get("email")||"").trim().toLowerCase(),password=String(fd.get("password")||"");button.disabled=true;button.textContent=mode==="registro"?"Creando cuenta…":"Ingresando…";try{let result;if(mode==="registro"){result=await db.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname,data:{nombre_completo:String(fd.get("nombre")||"").trim(),rol:"comprador"}}})}else{result=await db.auth.signInWithPassword({email,password})}if(result.error){const code=result.error.code||"",message=result.error.message||"";if(code==="over_email_send_rate_limit"||message.toLowerCase().includes("email rate limit"))notify("Se alcanzó el límite de correos de confirmación. Espera antes de volver a intentarlo o configura SMTP.");else if(code==="invalid_credentials"||message.toLowerCase().includes("invalid login credentials"))notify("Correo o contraseña incorrectos. Revisa los datos o utiliza «Olvidé mi contraseña».");else notify(message);return}if(mode==="registro"&&result.data.user&&Array.isArray(result.data.user.identities)&&result.data.user.identities.length===0){notify("Ese correo ya está registrado. Inicia sesión o recupera la contraseña.");return}if(mode==="registro"&&!result.data.session){$("#modal").remove();confirmationModal(email);return}if(mode==="login"&&result.data.user&&!result.data.user.email_confirmed_at){await db.auth.signOut();user=null;profile=null;updateNav();$("#modal").remove();confirmationModal(email);notify("Confirma tu correo antes de iniciar sesión.");return}$("#modal").remove();await refreshAuth();notify(mode==="registro"?"Cuenta creada. Si te pide confirmar correo, revisa tu bandeja.":"Sesión iniciada");if(hasRole("vendedor"))sellerPanel()}catch(error){console.error("Authentication:",error);notify("No se pudo completar la operación. Comprueba tu conexión e inténtalo más tarde.")}finally{if(button.isConnected){button.disabled=false;button.textContent=mode==="registro"?"Crear cuenta":"Ingresar"}}}}
 function confirmationModal(email){
@@ -177,7 +245,7 @@ if($("#backToLogin"))$("#backToLogin").onclick=()=>authModal("login");
 }
 async function handlePasswordRecovery(){const hash=new URLSearchParams(window.location.hash.slice(1));const query=new URLSearchParams(window.location.search);if(hash.get("error")||query.get("error")){const message=hash.get("error_description")||query.get("error_description")||"El enlace no es válido o expiró.";modal("Enlace de recuperación",'<p>'+esc(message.replace(/\+/g," "))+'</p>'+ '<button class="btn btn-primary" id="retryRecovery">Solicitar otro enlace</button>');if($("#retryRecovery"))$("#retryRecovery").onclick=()=>{history.replaceState(null,"",window.location.pathname);authModal("login")};return}if(hash.get("type")!=="recovery")return;const {data,error}=await db.auth.getSession();if(error||!data.session){modal("Enlace de recuperación",'<p>La sesión de recuperación no está activa. Solicita un enlace nuevo e intenta de nuevo.</p><button class="btn btn-primary" id="retryRecovery">Solicitar otro enlace</button>');if($("#retryRecovery"))$("#retryRecovery").onclick=()=>{history.replaceState(null,"",window.location.pathname);authModal("login")};return}modal("Crear nueva contraseña",'<form id="newPasswordForm" class="form-grid"><label>Nueva contraseña<input name="password" type="password" minlength="6" required autocomplete="new-password"></label><button class="btn btn-primary">Guardar contraseña</button></form>');$("#newPasswordForm").onsubmit=async e=>{e.preventDefault();const password=new FormData(e.target).get("password");const btn=e.target.querySelector("button");btn.disabled=true;const {error}=await db.auth.updateUser({password});if(error){notify(error.message);btn.disabled=false;return}await db.auth.signOut();user=null;profile=null;updateNav();history.replaceState(null,"",window.location.pathname+window.location.search);$("#modal").remove();notify("Contraseña actualizada. Ingresa con tu nueva contraseña.")}}
 function accountMenu(){showPage("account")}
-async function adminPanel(){
+async function adminPanel(initialTab="shops"){
  if(!user||!hasRole("admin")){notify("Acceso exclusivo de administrador.");return}
  modal("Administración CercaSV",'<div class="admin-loading">Cargando usuarios, negocios, productos, pedidos y cuentas…</div>',{fullScreen:true});
  const [usersResult,shopsResult,productsResult,ordersResult,accountsResult]=await Promise.all([
@@ -203,6 +271,7 @@ async function adminPanel(){
  const content='<div class="admin-dashboard"><div class="business-metrics business-metrics-enhanced admin-metrics"><div><strong>'+users.length+'</strong><small>Usuarios</small></div><div><strong>'+shops.filter(x=>x.estado==="pendiente").length+'</strong><small>Solicitudes pendientes</small></div><div><strong>'+items.length+'</strong><small>Productos</small></div><div><strong>'+orders.length+'</strong><small>Pedidos recientes</small></div></div><div class="admin-tabs" role="tablist"><button type="button" class="active" data-admin-tab="shops">Negocios ('+shops.length+')</button><button type="button" data-admin-tab="users">Usuarios ('+users.length+')</button><button type="button" data-admin-tab="products">Productos ('+items.length+')</button><button type="button" data-admin-tab="orders">Pedidos ('+orders.length+')</button><button type="button" data-admin-tab="qa">Entorno QA</button><button type="button" data-admin-tab="accounts">Cuentas ('+accounts.length+')</button></div><div id="adminTabContent"><section data-admin-panel="shops"><h3>Solicitudes y negocios</h3>'+(shopHtml||'<p>No hay negocios registrados.</p>')+'</section><section data-admin-panel="users" hidden><h3>Usuarios registrados</h3><input id="adminUserSearch" type="search" placeholder="Buscar por nombre, correo o rol"><div id="adminUsersList">'+(userHtml||'<p>No hay usuarios.</p>')+'</div></section><section data-admin-panel="products" hidden><h3>Catálogo completo</h3>'+(productHtml||'<p>No hay productos.</p>')+'</section><section data-admin-panel="orders" hidden><h3>Pedidos recientes</h3><p>Se muestran los últimos '+orders.length+' pedidos.</p>'+(orderHtml||'<p>Aún no hay pedidos.</p>')+'</section><section data-admin-panel="accounts" hidden><h3>Control de inactividad</h3><p>Política definida: suspender a los 30 días y programar eliminación a los 45 días. Las cuentas de administrador quedan excluidas.</p><p>El procesamiento automático todavía está pendiente de activar; aquí puedes revisar actividad y reactivar cuentas suspendidas.</p>'+(accountHtml||'<p>No hay cuentas registradas para seguimiento.</p>')+'</section><section data-admin-panel="qa" hidden><h3>Cuentas temporales de prueba</h3><p>Genera las ocho identidades QA. Se crean con correo confirmado y contraseña aleatoria porque example.com no recibe mensajes.</p><p><strong>Importante:</strong> guarda las contraseñas que aparezcan. No se podrán recuperar por email.</p><button type="button" class="btn btn-primary" id="provisionQaUsers">Crear cuentas QA</button><div id="qaProvisionResult" aria-live="polite"></div></section></div></div>';
  const root=$("#modal .modal-content");if(!root)return;root.innerHTML=content;
  root.querySelectorAll("[data-admin-tab]").forEach(btn=>btn.onclick=()=>{root.querySelectorAll("[data-admin-tab]").forEach(x=>x.classList.toggle("active",x===btn));root.querySelectorAll("[data-admin-panel]").forEach(x=>x.hidden=x.dataset.adminPanel!==btn.dataset.adminTab)});
+ if(initialTab!=="shops")root.querySelector('[data-admin-tab="'+initialTab+'"]')?.click();
  $("#adminUserSearch")?.addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();root.querySelectorAll("[data-user-search]").forEach(row=>row.hidden=!row.dataset.userSearch.includes(q))});
  root.querySelectorAll("[data-reset-user]").forEach(button=>button.onclick=async()=>{if(!user||!hasRole("admin")){notify("Acceso exclusivo de administrador.");return}const target=users.find(p=>String(p.id)===String(button.dataset.resetUser));if(!target?.correo){notify("Esta cuenta no tiene un correo disponible.");return}if(!confirm("Enviar un enlace de recuperación a "+target.correo+"? El usuario establecerá su propia contraseña."))return;button.disabled=true;button.textContent="Enviando…";const {error}=await db.auth.resetPasswordForEmail(target.correo,{redirectTo:window.location.origin+window.location.pathname});if(error){const code=error.code||"",message=error.message||"";notify(code==="over_email_send_rate_limit"||message.toLowerCase().includes("rate limit")?"Supabase limitó temporalmente los correos. El enlace no se pudo enviar.": "No se pudo enviar la recuperación: "+message);button.disabled=false;button.textContent="Reintentar recuperación";return}button.textContent="Solicitud enviada";notify("Solicitud de recuperación procesada. El usuario debe revisar su correo y crear una contraseña nueva.")});
  root.querySelector("#provisionQaUsers")?.addEventListener("click",async()=>{
