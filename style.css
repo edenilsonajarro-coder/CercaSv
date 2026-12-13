@@ -1596,3 +1596,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
 .buyer-courier-rating{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;margin-top:10px;border-radius:12px;background:var(--surface-soft,#f7f8fa);font-size:.86rem}
 .buyer-courier-rating b{color:#d18a18;letter-spacing:1px}
 .buyer-rate-courier{margin-top:10px;min-height:40px}
+
+/* Four compact courier performance indicators */
+.courier-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:700px){.courier-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
