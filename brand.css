@@ -4414,3 +4414,17 @@ footer strong span{color:#755314!important}
 .guest-account-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
 .guest-account-actions .btn{min-height:46px;padding:0 20px}
 @media(max-width:760px){.guest-account-hero{margin:18px auto;padding:24px 20px;border-radius:19px}.guest-account-actions{display:grid;grid-template-columns:1fr}.nav-actions #loginBtn{font-size:10px}}
+
+
+/* Cabecera comprador: acceso compacto junto a la marca */
+.brand-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;flex:1 1 auto}
+.brand-row #loginBtn{flex:0 0 auto;min-height:40px;padding:8px 16px;border-radius:12px;font-size:13px;font-weight:750;background:var(--cs-white,#fff);border-color:var(--cs-line);color:var(--cs-ink)}
+@media(max-width:760px){
+ .nav{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important}
+ .brand-row{width:100%;min-height:54px}
+ .brand-row .brand{min-width:0}
+ .brand-row #loginBtn{min-height:38px;padding:7px 13px;font-size:12px}
+ .nav-actions{width:100%;display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:7px!important}
+ .nav-actions #sellerBtn{flex:1 1 auto!important;width:auto!important;min-width:112px!important}
+}
+@media(max-width:370px){.brand-row #loginBtn{padding:7px 10px;font-size:11px}}
