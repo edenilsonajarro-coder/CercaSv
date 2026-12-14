@@ -435,31 +435,80 @@ async function checkout(){
   encomienda:{title:"Encomienda",steps:["recibido","aceptado","costo_acordado","despachado","recibido_comprador"],labels:{recibido:"Recibido",aceptado:"Aceptado",costo_acordado:"Costo acordado",despachado:"Despachado",recibido_comprador:"Recibido por ti"}}
  };
  const commonLabels={cancelado:"Cancelado"};
+ const categoryFor=status=>status==="cancelado"?"cancelados":["entregado","recogido","recibido_comprador"].includes(status)?"completados":["en_camino","listo_recoger","despachado"].includes(status)?"en-ruta":["preparando","costo_acordado"].includes(status)?"preparacion":"pendientes";
+ const explanationFor=(o,status)=>{
+  const messages={
+   recibido:"La tienda recibió tu pedido y debe revisarlo.",
+   aceptado:"La tienda aceptó tu compra. Pronto comenzará a prepararla.",
+   preparando:"La tienda está preparando tus productos.",
+   en_camino:"Tu pedido va en camino. Mantente atento para recibirlo.",
+   entregado:"Tu pedido figura como entregado. ¡Gracias por comprar local!",
+   listo_recoger:"Tu pedido está listo. Ya puedes pasar a recogerlo.",
+   recogido:"La recogida quedó confirmada. ¡Gracias por comprar local!",
+   costo_acordado:"El costo del envío fue acordado. La tienda continuará con el despacho.",
+   despachado:"Tu encomienda fue despachada. Confirma cuando la recibas.",
+   recibido_comprador:"Tu encomienda figura como recibida. ¡Gracias por comprar local!",
+   cancelado:"Este pedido fue cancelado."
+  };
+  if(o.metodo_entrega==="encomienda"&&o.estado_envio==="pendiente_cotizacion")return "La tienda está preparando la propuesta de empresa y costo del envío.";
+  if(o.metodo_entrega==="encomienda"&&o.estado_envio==="pendiente_confirmacion")return "La tienda propuso "+money(o.costo_envio)+" con "+(o.empresa_encomienda||"la empresa indicada")+". Revisa y acepta el costo para continuar.";
+  return messages[status]||"Consulta el estado de tu pedido con la tienda.";
+ };
  const renderOrder=o=>{
-  const method=methods[o.metodo_entrega]||methods.delivery,status=String(o.estado||"recibido"),idx=method.steps.indexOf(status);
-  const category=status==="cancelado"?"cancelados":["entregado","recogido","recibido_comprador"].includes(status)?"completados":["en_camino","listo_recoger","despachado"].includes(status)?"en-ruta":["preparando","costo_acordado"].includes(status)?"preparacion":"pendientes";
-  const statusLabel=method.labels[status]||commonLabels[status]||status;
+  const method=methods[o.metodo_entrega]||methods.delivery,status=String(o.estado||"recibido"),category=categoryFor(status),idx=method.steps.indexOf(status);
+  const statusLabel=method.labels[status]||commonLabels[status]||"En actualización";
   const progress=status==="cancelado"?'<div class="order-progress cancelled"><span>Pedido cancelado</span></div>':'<div class="order-progress"><ol>'+method.steps.map((step,i)=>'<li class="'+(i<idx?"done":i===idx?"current":"")+'"><span>'+(i<idx?"✓":i+1)+'</span><small>'+method.labels[step]+'</small></li>').join("")+'</ol></div>';
-  const parcelInfo=o.metodo_entrega==="encomienda"?'<p>'+(o.estado_envio==="pendiente_cotizacion"?"La tienda está preparando la propuesta de empresa y costo.":o.estado_envio==="pendiente_confirmacion"?"La tienda propuso "+money(o.costo_envio)+" con "+esc(o.empresa_encomienda||"la empresa indicada")+". Revisa la propuesta y confirma para continuar.":'Empresa: '+esc(o.empresa_encomienda||"Por confirmar")+' · Envío: '+money(o.costo_envio))+'</p>'+(o.estado_envio==="pendiente_confirmacion"?'<button class="btn btn-primary" data-confirm-parcel="'+esc(o.id)+'">Aceptar costo de encomienda</button>':""):"";
+  const parcelInfo=o.metodo_entrega==="encomienda"?'<div class="buyer-parcel-meta">'+(o.empresa_encomienda?'<span>Empresa: '+esc(o.empresa_encomienda)+'</span>':"")+'<span>Envío: '+money(o.costo_envio)+'</span></div>':"";
   const confirmReceipt=(o.metodo_entrega==="recogida"&&status==="listo_recoger")||(o.metodo_entrega==="encomienda"&&status==="despachado");
   const receiptLabel=o.metodo_entrega==="recogida"?"Confirmar que recogí mi pedido":"Confirmar que recibí mi encomienda";
   const details=(o.detalle_pedido||[]).map(d=>'<span>'+esc(d.nombre_producto)+' × '+formatQuantity(d.cantidad,d.unidad_medida)+'</span>').join("");
-  return '<article class="order-card buyer-order" data-order-category="'+category+'"><div class="buyer-order-head"><b>Pedido '+esc(String(o.id).slice(0,8))+'</b><span class="status">'+esc(statusLabel)+'</span></div><p><b>'+esc(o.negocios?.nombre||"Tienda")+'</b> · '+money(o.total)+' (envío '+money(o.costo_envio)+')</p><div class="buyer-shipping-info"><b>'+method.title+'</b>'+parcelInfo+'</div>'+progress+'<div class="buyer-order-products"><b>Productos</b>'+details+'</div><small>'+new Date(o.creado_en).toLocaleString("es-SV")+'</small>'+(confirmReceipt?'<button class="btn btn-primary" data-confirm-receipt="'+esc(o.id)+'">'+receiptLabel+'</button>':"")+(status==="recibido"?'<button class="btn btn-outline" data-cancel="'+esc(o.id)+'">Cancelar pedido</button>':"")+'</article>';
+  const storeName=o.negocios?.nombre||"Tienda local";
+  const created=o.creado_en?new Date(o.creado_en).toLocaleString("es-SV",{dateStyle:"medium",timeStyle:"short"}):"Fecha no disponible";
+  const searchText=[o.id,storeName,...(o.detalle_pedido||[]).map(d=>d.nombre_producto)].join(" ").toLocaleLowerCase("es");
+  return '<article class="order-card buyer-order buyer-order-enhanced" data-order-category="'+category+'" data-order-search="'+esc(searchText)+'"><header class="buyer-order-head"><div><small>COMPRA · '+esc(created)+'</small><b>Pedido #'+esc(String(o.id).slice(0,8).toUpperCase())+'</b></div><span class="status status-'+category+'">'+esc(statusLabel)+'</span></header><div class="buyer-order-summary"><div><b>'+esc(storeName)+'</b><small>'+method.title+'</small></div><strong>'+money(o.total)+'</strong></div><p class="buyer-order-explanation">'+esc(explanationFor(o,status))+'</p>'+parcelInfo+progress+'<details class="buyer-order-details"><summary>Ver productos y detalles <span>'+((o.detalle_pedido||[]).length)+' artículo(s)</span></summary><div class="buyer-order-products">'+(details||'<span>Sin detalle de productos disponible.</span>')+'</div><div class="buyer-order-costs"><span>Productos <b>'+money(o.subtotal)+'</b></span><span>Envío <b>'+money(o.costo_envio)+'</b></span><span>Total <b>'+money(o.total)+'</b></span></div></details><div class="buyer-order-actions">'+(o.estado_envio==="pendiente_confirmacion"&&o.metodo_entrega==="encomienda"?'<button class="btn btn-primary" data-confirm-parcel="'+esc(o.id)+'">Aceptar costo de encomienda</button>':"")+(confirmReceipt?'<button class="btn btn-primary" data-confirm-receipt="'+esc(o.id)+'">'+receiptLabel+'</button>':"")+(status==="recibido"?'<button class="btn btn-outline" data-cancel="'+esc(o.id)+'">Cancelar pedido</button>':"")+'</div></article>';
  };
- const filters=[["todos","Todos"],["pendientes","Pendientes"],["preparacion","En preparación"],["en-ruta","En camino / Listos"],["completados","Completados"],["cancelados","Cancelados"]];
- modal("Mis pedidos",'<div class="orders-toolbar"><span id="buyerOrdersCount">'+orders.length+' pedido(s)</span><button class="btn btn-outline" id="refreshBuyerOrders">Actualizar</button></div>'+(orders.length?'<nav class="buyer-order-filters" aria-label="Filtrar pedidos">'+filters.map(([key,label],i)=>'<button type="button" class="buyer-order-filter '+(i===0?'active':'')+'" data-order-filter="'+key+'" aria-pressed="'+(i===0?'true':'false')+'">'+label+'</button>').join("")+'</nav><div id="buyerOrdersList">'+orders.map(renderOrder).join("")+'</div><p id="buyerOrdersEmpty" class="buyer-orders-empty" hidden>No hay pedidos en esta categoría.</p>':'<p>Aún no tienes pedidos. Tus compras aparecerán aquí.</p>'));
+ const filters=[["todos","Todos"],["pendientes","Pendientes"],["preparacion","En preparación"],["en-ruta","En ruta / Listos"],["completados","Completados"],["cancelados","Cancelados"]];
+ const counts={todos:orders.length,pendientes:0,preparacion:0,"en-ruta":0,completados:0,cancelados:0};
+ orders.forEach(o=>counts[categoryFor(String(o.estado||"recibido"))]++);
+ const activeCount=counts.pendientes+counts.preparacion+counts["en-ruta"];
+ modal("Mis pedidos",'<section class="buyer-orders-intro"><span>HISTORIAL DE COMPRAS</span><h3>Tus pedidos, siempre a la vista.</h3><p>Consulta el avance de cada compra, revisa sus detalles y confirma cuando recibas tus productos.</p></section><div class="buyer-order-stats"><div><strong>'+activeCount+'</strong><span>Activos</span></div><div><strong>'+counts.completados+'</strong><span>Completados</span></div><div><strong>'+counts.cancelados+'</strong><span>Cancelados</span></div></div><div class="orders-toolbar orders-toolbar-enhanced"><label class="buyer-order-search"><span aria-hidden="true">⌕</span><input id="buyerOrdersSearch" type="search" placeholder="Buscar por tienda, producto o pedido" autocomplete="off"></label><button class="btn btn-outline" id="refreshBuyerOrders" type="button" aria-label="Actualizar pedidos">↻</button></div>'+(orders.length?'<nav class="buyer-order-filters" aria-label="Filtrar pedidos">'+filters.map(([key,label],i)=>'<button type="button" class="buyer-order-filter '+(i===0?"active":"")+'" data-order-filter="'+key+'" aria-pressed="'+(i===0?"true":"false")+'">'+label+' <span>'+counts[key]+'</span></button>').join("")+'</nav><div id="buyerOrdersList" aria-live="polite">'+orders.map(renderOrder).join("")+'</div><p id="buyerOrdersEmpty" class="buyer-orders-empty" hidden>No encontramos pedidos con esos criterios.</p>':'<div class="buyer-orders-empty buyer-orders-first"><span>🛍️</span><h3>Todavía no tienes pedidos</h3><p>Cuando completes una compra, podrás seguirla desde aquí.</p><button type="button" class="btn btn-primary" id="exploreFromOrders">Explorar productos</button></div>'));
+ const root=$("#modal");if(!root)return;
  $("#refreshBuyerOrders")?.addEventListener("click",()=>ordersModal());
- $("#modal").querySelectorAll("[data-order-filter]").forEach(button=>button.addEventListener("click",()=>{
-  const selected=button.dataset.orderFilter;
-  $("#modal").querySelectorAll("[data-order-filter]").forEach(item=>{const active=item===button;item.classList.toggle("active",active);item.setAttribute("aria-pressed",String(active))});
+ $("#exploreFromOrders")?.addEventListener("click",()=>{root.remove();document.body.classList.remove("modal-open");showPage("home")});
+ let selectedFilter="todos";
+ const applyOrderFilters=()=>{
+  const query=String($("#buyerOrdersSearch")?.value||"").trim().toLocaleLowerCase("es");
   let visible=0;
-  $("#modal").querySelectorAll(".buyer-order").forEach(card=>{const show=selected==="todos"||card.dataset.orderCategory===selected;card.hidden=!show;if(show)visible++});
-  $("#buyerOrdersCount").textContent=visible+" de "+orders.length+" pedido(s)";
-  $("#buyerOrdersEmpty").hidden=visible!==0;
+  root.querySelectorAll(".buyer-order").forEach(card=>{
+   const categoryMatch=selectedFilter==="todos"||card.dataset.orderCategory===selectedFilter;
+   const searchMatch=!query||(card.dataset.orderSearch||"").includes(query);
+   const show=categoryMatch&&searchMatch;card.hidden=!show;if(show)visible++;
+  });
+  const count=$("#buyerOrdersCount");if(count)count.textContent=visible+" de "+orders.length+" pedido(s)";
+  const empty=$("#buyerOrdersEmpty");if(empty)empty.hidden=visible!==0;
+ };
+ root.querySelectorAll("[data-order-filter]").forEach(button=>button.addEventListener("click",()=>{
+  selectedFilter=button.dataset.orderFilter;
+  root.querySelectorAll("[data-order-filter]").forEach(item=>{const active=item===button;item.classList.toggle("active",active);item.setAttribute("aria-pressed",String(active))});
+  applyOrderFilters();
  }));
- $("#modal").querySelectorAll("[data-cancel]").forEach(b=>b.onclick=async()=>{if(!confirm("¿Cancelar este pedido y devolver el stock?"))return;b.disabled=true;const {error}=await db.rpc("cancelar_pedido_comprador",{p_pedido_id:b.dataset.cancel});if(error){notify(error.message);b.disabled=false}else{notify("Pedido cancelado");ordersModal()}});
- $("#modal").querySelectorAll("[data-confirm-parcel]").forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent="Confirmando costo…";const {error}=await db.rpc("confirmar_costo_encomienda",{p_pedido_id:b.dataset.confirmParcel});if(error){notify(error.message||"No se pudo confirmar el costo.");b.disabled=false;b.textContent="Aceptar costo de encomienda"}else{notify("Costo de encomienda acordado.");ordersModal()}});
- $("#modal").querySelectorAll("[data-confirm-receipt]").forEach(b=>b.onclick=async()=>{if(!confirm("¿Confirmas que recibiste tu pedido?"))return;b.disabled=true;b.textContent="Registrando recepción…";const {error}=await db.rpc("confirmar_recepcion_pedido",{p_pedido_id:b.dataset.confirmReceipt});if(error){notify(error.message||"No se pudo registrar la recepción.");b.disabled=false;b.textContent="Confirmar recepción"}else{notify("Recepción registrada correctamente.");ordersModal()}});
+ $("#buyerOrdersSearch")?.addEventListener("input",applyOrderFilters);
+ root.querySelectorAll("[data-cancel]").forEach(b=>b.onclick=async()=>{
+  if(!confirm("¿Cancelar este pedido y devolver el stock?"))return;
+  b.disabled=true;const {error}=await db.rpc("cancelar_pedido_comprador",{p_pedido_id:b.dataset.cancel});
+  if(error){notify(error.message);b.disabled=false}else{notify("Pedido cancelado");ordersModal()}
+ });
+ root.querySelectorAll("[data-confirm-parcel]").forEach(b=>b.onclick=async()=>{
+  b.disabled=true;b.textContent="Confirmando costo…";
+  const {error}=await db.rpc("confirmar_costo_encomienda",{p_pedido_id:b.dataset.confirmParcel});
+  if(error){notify(error.message||"No se pudo confirmar el costo.");b.disabled=false;b.textContent="Aceptar costo de encomienda"}else{notify("Costo de encomienda acordado.");ordersModal()}
+ });
+ root.querySelectorAll("[data-confirm-receipt]").forEach(b=>b.onclick=async()=>{
+  if(!confirm("¿Confirmas que recibiste tu pedido?"))return;
+  b.disabled=true;b.textContent="Registrando recepción…";
+  const {error}=await db.rpc("confirmar_recepcion_pedido",{p_pedido_id:b.dataset.confirmReceipt});
+  if(error){notify(error.message||"No se pudo registrar la recepción.");b.disabled=false;b.textContent="Confirmar recepción"}else{notify("Recepción registrada correctamente.");ordersModal()}
+ });
 }
 async function getAccessibleBusinesses(){
  if(!user)return [];
