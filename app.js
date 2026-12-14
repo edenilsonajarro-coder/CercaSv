@@ -294,7 +294,7 @@ async function loadFeaturedStores({force=false}={}){
  if(hasGps)featuredStores.sort((a,b)=>shopDistance(a)-shopDistance(b)||String(a.nombre||"").localeCompare(String(b.nombre||""),"es"));else featuredStores.sort((a,b)=>String(a.nombre||"").localeCompare(String(b.nombre||""),"es"));
  if(count)count.textContent=featuredStores.length+(featuredStores.length===48?"+":"")+" negocio"+(featuredStores.length===1?"":"s");
  const area=[municipality,department].filter(Boolean).join(", ")||"tu zona",headerLocation=$("#locationLabel");
- if(headerLocation)headerLocation.textContent=hasGps?"Cerca de mí":municipality||department;
+ if(headerLocation)headerLocation.textContent=hasGps?"Cerca de mí":municipality||"Cabañas";
  const heading=$("#storesHeading"),subtitle=$("#storesLocationLabel");
  if(heading)heading.textContent=query?"Tiendas que coinciden":"Tiendas cerca de ti";
  if(subtitle)subtitle.textContent=query?"Negocios que coinciden con “"+query+"” en "+(hasGps?"tu zona":area):hasGps?"Negocios disponibles ordenados por distancia desde tu ubicación":"Negocios en "+area;
@@ -888,28 +888,34 @@ function ordersModal(){showPage("orders")}
 function locationModal(){
  const deps=["Ahuachapán","Santa Ana","Sonsonate","Chalatenango","La Libertad","San Salvador","Cuscatlán","La Paz","San Vicente","Usulután","San Miguel","Morazán","La Unión","Cabañas"];
  const saved=readStoredJSON("cercasv_location",{departamento:"Cabañas",municipio:"Ilobasco"});
- modal("Ubicación de compra",'<form id="locationForm" class="form-grid"><label>Departamento<select name="departamento" required><option value="Cabañas" selected>Cabañas · Piloto activo</option>'+deps.filter(d=>d!=="Cabañas").map(d=>'<option value="'+esc(d)+'" disabled>'+esc(d)+' · Próximamente</option>').join("")+'</select></label><label>Municipio (opcional)<input name="municipio" value="'+esc(saved.municipio||"")+'" placeholder="Ej. Ilobasco"></label><button type="button" class="btn btn-outline" id="useCurrentLocation">⌖ Usar mi ubicación actual</button><small id="locationGpsStatus">Si lo autorizas, ordenaremos los negocios disponibles por distancia. No guardamos tu ubicación en el perfil.</small><p>También puedes elegir un municipio manualmente. El piloto está habilitado en Cabañas.</p><button class="btn btn-primary" type="submit">Aplicar ubicación</button></form>');
+ const gpsSaved=saved.mode==="gps"&&saved.latitud!=null&&saved.longitud!=null;
+ const options=deps.map(d=>'<option value="'+esc(d)+'" '+(d==="Cabañas"?"":"disabled")+' '+(d==="Cabañas"?"selected":"")+'>'+esc(d)+(d==="Cabañas"?" · Zona activa":" · Próximamente")+'</option>').join("");
+ modal("Ubicación de compra",'<form id="locationForm" class="form-grid location-picker-form"><div class="location-current-card"><span class="location-current-icon"><svg class="cs-icon"><use href="#cs-pin"/></svg></span><div><small>Tu zona de compra</small><strong id="locationCurrentSummary">'+esc(saved.municipio||"Ilobasco")+', Cabañas</strong><span>Actualmente disponible en el piloto</span></div></div><label>Departamento<select name="departamento" required>'+options+'</select></label><label>Municipio<input name="municipio" maxlength="80" value="'+esc(saved.municipio||"Ilobasco")+'" placeholder="Ej. Ilobasco" autocomplete="address-level2"></label><div class="location-future-note"><b>Expansión nacional</b><p>Los 14 departamentos estarán disponibles progresivamente. Por ahora solo puedes comprar en Cabañas.</p></div><div class="location-gps-panel"><button type="button" class="btn btn-outline" id="useCurrentLocation"><svg class="cs-icon"><use href="#cs-pin"/></svg> Usar mi ubicación actual</button><label class="location-gps-confirm"><input type="checkbox" id="confirmCabanasGps" '+(gpsSaved?"checked":"")+'> Confirmo que estoy dentro de Cabañas.</label><small id="locationGpsStatus">El GPS se usa para ordenar los negocios de Cabañas por cercanía. No activa cobertura fuera del departamento ni guarda tu ubicación en el perfil.</small></div><button class="btn btn-primary" type="submit">Guardar ubicación</button></form>');
  const form=$("#locationForm");
  $("#useCurrentLocation")?.addEventListener("click",()=>{
-  const status=$("#locationGpsStatus");
+  const status=$("#locationGpsStatus"),button=$("#useCurrentLocation"),confirmGps=$("#confirmCabanasGps");
+  if(!confirmGps?.checked){if(status)status.textContent="Confirma primero que estás dentro de Cabañas para usar el GPS en esta zona piloto.";return}
   if(!navigator.geolocation){if(status)status.textContent="Este navegador no permite compartir ubicación.";return}
-  const button=$("#useCurrentLocation");if(button){button.disabled=true;button.textContent="Obteniendo ubicación…"}
+  if(button){button.disabled=true;button.textContent="Obteniendo ubicación…"}
   if(status)status.textContent="Esperando permiso de ubicación…";
   navigator.geolocation.getCurrentPosition(position=>{
-   const next={departamento:"Cabañas",municipio:"",latitud:position.coords.latitude,longitud:position.coords.longitude,mode:"gps"};
-   saveStoredJSON("cercasv_location",next);
-   $("#modal")?.remove();document.body.classList.remove("modal-open");filter();loadFeaturedStores();notify("Ubicación activada. Negocios ordenados por distancia.");
+   const next={departamento:"Cabañas",municipio:String(form?.elements.municipio?.value||"").trim(),latitud:position.coords.latitude,longitud:position.coords.longitude,mode:"gps"};
+   saveStoredJSON("cercasv_location",next);catalogLocation={departamento:"Cabañas",municipio:next.municipio};
+   $("#modal")?.remove();document.body.classList.remove("modal-open");loadFeaturedStores({force:true});loadMoreCatalogReset();notify("Ubicación activada. Mostrando negocios de Cabañas por cercanía.");
   },error=>{
-   if(button){button.disabled=false;button.textContent="⌖ Usar mi ubicación actual"}
-   if(status)status.textContent=error.code===1?"No diste permiso. Puedes elegir tu municipio manualmente.":"No pudimos obtener tu ubicación. Comprueba el GPS e inténtalo de nuevo.";
+   if(button){button.disabled=false;button.innerHTML='<svg class="cs-icon"><use href="#cs-pin"/></svg> Usar mi ubicación actual'}
+   if(status)status.textContent=error.code===1?"No diste permiso. Puedes guardar el municipio manualmente.":"No pudimos obtener tu ubicación. Comprueba el GPS e inténtalo de nuevo.";
   },{enableHighAccuracy:false,timeout:12000,maximumAge:300000});
  });
  if(form)form.onsubmit=e=>{
-  e.preventDefault();const f=new FormData(form),departamento="Cabañas",municipio=String(f.get("municipio")||"").trim();
-  saveStoredJSON("cercasv_location",{departamento,municipio,mode:"manual"});
-  const label=$("#locationLabel");if(label)label.textContent=departamento+(municipio?" · "+municipio:"");
-  $("#modal")?.remove();document.body.classList.remove("modal-open");filter();loadFeaturedStores();notify("Ubicación actualizada");
+  e.preventDefault();const f=new FormData(form),municipio=String(f.get("municipio")||"").trim();
+  const next={departamento:"Cabañas",municipio,mode:"manual"};
+  saveStoredJSON("cercasv_location",next);catalogLocation={departamento:"Cabañas",municipio};
+  $("#modal")?.remove();document.body.classList.remove("modal-open");loadFeaturedStores({force:true});loadMoreCatalogReset();notify("Ubicación actualizada");
  };
+}
+function loadMoreCatalogReset(){
+ catalogOffset=0;catalogHasMore=false;catalogLoading=false;catalogRequestId++;products=[];loadMoreCatalog();
 }
 const DEFAULT_NOTIFICATION_PREFERENCES={pedidos:true,promociones:false,novedades:true};
 function getNotificationPreferences(){const saved=user?.user_metadata?.preferencias_notificaciones||{};return{pedidos:typeof saved.pedidos==="boolean"?saved.pedidos:DEFAULT_NOTIFICATION_PREFERENCES.pedidos,promociones:typeof saved.promociones==="boolean"?saved.promociones:DEFAULT_NOTIFICATION_PREFERENCES.promociones,novedades:typeof saved.novedades==="boolean"?saved.novedades:DEFAULT_NOTIFICATION_PREFERENCES.novedades}}
