@@ -198,18 +198,9 @@ async function loadMoreCatalog(){
   const page=data||[];products=products.concat(page);catalogOffset+=page.length;catalogHasMore=page.length===catalogPageSize;render(products);renderCatalogActiveFilters();
  }finally{if(requestId===catalogRequestId){catalogLoading=false;const currentHost=$("#emptyState");if(currentHost)renderCatalogPagination(currentHost)}}
 }
-async function filter(){
- catalogRequestId++;catalogOffset=0;catalogHasMore=true;catalogLoading=false;products=[];
- catalogLocation=readStoredJSON("cercasv_location",catalogLocation)||{departamento:"Cabañas",municipio:"Ilobasco"};
- const query=String($("#searchInput")?.value||"").trim(),section=$("#productos");
- if(section){section.hidden=!query;section.style.display=query?"":"none"}
- if(!query){activeCategory="Todo";catalogMinPrice="";catalogMaxPrice="";catalogHasMore=false;if(catalogCategoriesLoaded)renderCatalogCategories();const active=$("#catalogActiveFilters");if(active)active.innerHTML="";return}
- if(section){section.hidden=false;section.style.display=""}
- const title=section?.querySelector(".section-head h2");if(title)title.textContent="Productos encontrados";
- const host=$("#emptyState");if(host)host.innerHTML='<div class="store-loading"><span class="store-loader"></span><p>Buscando productos…</p></div>';
- await loadMoreCatalog();
-}
-function scheduleCatalogFilter(){clearTimeout(catalogSearchTimer);catalogSearchTimer=setTimeout(()=>{const query=String($("#searchInput")?.value||"").trim();if(query)loadCatalogCategories();filter();loadFeaturedStores()},220)}
+async function filter(){return}
+
+function scheduleCatalogFilter(){clearTimeout(catalogSearchTimer);catalogSearchTimer=setTimeout(()=>loadFeaturedStores(),220)}
 function renderCatalogActiveFilters(){
  const active=$("#catalogActiveFilters");if(!active)return;const tags=[];
  if(activeCategory!=="Todo")tags.push(activeCategory);if(catalogMinPrice)tags.push("Desde "+money(catalogMinPrice));if(catalogMaxPrice)tags.push("Hasta "+money(catalogMaxPrice));
@@ -222,7 +213,7 @@ function openCatalogFilters(){
  $("#catalogFilterForm")?.addEventListener("submit",e=>{e.preventDefault();const fd=new FormData(e.currentTarget),min=String(fd.get("min")||"").trim(),max=String(fd.get("max")||"").trim();if(min&&Number(min)<0||max&&Number(max)<0){notify("Los precios no pueden ser negativos.");return}if(min&&max&&Number(min)>Number(max)){notify("El precio mínimo no puede superar el máximo.");return}catalogMinPrice=min;catalogMaxPrice=max;$("#modal")?.remove();document.body.classList.remove("modal-open");filter()});
  $("#resetCatalogFilters")?.addEventListener("click",()=>{catalogMinPrice="";catalogMaxPrice="";$("#modal")?.remove();document.body.classList.remove("modal-open");filter()});
 }
-async function load(){storeCache.clear();featuredStoresCache=null;const query=String($("#searchInput")?.value||"").trim();if(query){if(!catalogCategoriesLoaded)await loadCatalogCategories();await Promise.all([loadFeaturedStores({force:true}),filter()])}else await loadFeaturedStores({force:true})}
+async function load(){storeCache.clear();featuredStoresCache=null;await loadFeaturedStores({force:true})}
 
 async function registerAccountActivity(){
  if(!user)return true;
@@ -701,7 +692,7 @@ async function sellerOrders(shop,options={}){
  $("#modal").querySelectorAll("[data-assign-courier]").forEach(form=>form.onsubmit=async e=>{e.preventDefault();const button=form.querySelector("button"),email=String(new FormData(form).get("courier_email")||"").trim();button.disabled=true;button.textContent="Asignando…";const {error}=await db.rpc("cercasv_assign_delivery",{p_order_id:form.dataset.assignCourier,p_courier_email:email});if(error){notify(error.message||"No se pudo asignar el repartidor.");button.disabled=false;button.textContent="Asignar repartidor";return}notify("Repartidor asignado correctamente.");sellerOrders(shop,options)});
  $("#modal").querySelectorAll("[data-status]").forEach(select=>select.onchange=async()=>{const currentOrder=orders.find(o=>o.id===select.dataset.status),oldStatus=currentOrder?.estado;select.disabled=true;const {error}=await db.rpc("actualizar_estado_pedido",{p_pedido_id:select.dataset.status,p_nuevo_estado:select.value});if(error){notify(error.message||"No se pudo actualizar el pedido.");select.disabled=false;select.value=oldStatus||select.value}else{notify("Estado del pedido actualizado.");sellerOrders(shop)}});
 }
-const searchInput=$("#searchInput"),clearSearchButton=$("#clearSearch");function syncSearchClear(){if(clearSearchButton)clearSearchButton.hidden=!String(searchInput?.value||"").length}if(searchInput){searchInput.addEventListener("input",()=>{syncSearchClear();scheduleCatalogFilter()});syncSearchClear()}if(clearSearchButton)clearSearchButton.addEventListener("click",()=>{if(!searchInput)return;searchInput.value="";syncSearchClear();searchInput.focus();filter();loadFeaturedStores()});const catalogSortSelect=$("#catalogSort");if(catalogSortSelect)catalogSortSelect.addEventListener("change",()=>{catalogSort=catalogSortSelect.value;filter()});$("#catalogFilterBtn")?.addEventListener("click",openCatalogFilters);$("#catalogClearBtn")?.addEventListener("click",clearCatalogFilters);$("#catalogCategories")?.addEventListener("click",e=>{const chip=e.target.closest("[data-category]");if(!chip)return;activeCategory=chip.dataset.category||"Todo";renderCatalogCategories();filter()});
+const searchInput=$("#searchInput"),clearSearchButton=$("#clearSearch");function syncSearchClear(){if(clearSearchButton)clearSearchButton.hidden=!String(searchInput?.value||"").length}if(searchInput){searchInput.addEventListener("input",()=>{syncSearchClear();scheduleCatalogFilter()});syncSearchClear()}if(clearSearchButton)clearSearchButton.addEventListener("click",()=>{if(!searchInput)return;searchInput.value="";syncSearchClear();searchInput.focus();filter();loadFeaturedStores()});
 $("#cartBtn")?.addEventListener("click",cartModal);$("#sellerBtn")?.addEventListener("click",()=>user?sellerPanel():authModal("registro"));$("#loginBtn")?.addEventListener("click",()=>user?accountMenu():authModal());$("#sellerHeroBtn")?.addEventListener("click",()=>user?sellerPanel():authModal());$("#sellerInfoBtn")?.addEventListener("click",()=>user?sellerPanel():authModal());$("#quickSell")?.addEventListener("click",()=>user?sellerPanel():authModal("registro"));$("#bottomHome")?.addEventListener("click",()=>showPage("home"));$("#bottomAccount")?.addEventListener("click",()=>user?showPage("account"):authModal());$("#bottomFavorites")?.addEventListener("click",()=>showPage("favorites"));$("#bottomBusiness")?.addEventListener("click",()=>user&&hasRole("vendedor")?showPage("business"):notify("El apartado Negocio requiere el rol vendedor."));$("#bottomAdmin")?.addEventListener("click",()=>user&&hasRole("admin")?adminPanel():notify("Acceso exclusivo de administrador."));$("#locationBtn")?.addEventListener("click",locationModal);$("#notificationBtn")?.addEventListener("click",notificationModal);saveCart();handlePasswordRecovery().catch(error=>{console.error("Password recovery initialization:",error);notify("No se pudo verificar el enlace de recuperación.")});db.auth.onAuthStateChange((_event,session)=>{const nextUser=session?.user||null;user=nextUser;profile=null;profileLoaded=!nextUser;authRefreshVersion++;updateNav();const expectedUserId=nextUser?.id||null;setTimeout(()=>{if((user?.id||null)!==expectedUserId)return;if(expectedUserId)refreshAuth().catch(error=>console.error('Deferred auth refresh:',error));else watchNotifications()},0)});Promise.all([refreshAuth(),load()]).catch(error=>{console.error("App initialization:",error);notify("No se pudo iniciar CercaSV. Recarga e intenta nuevamente.")});
 
 function favoritesModal(){showPage("favorites")}
