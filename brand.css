@@ -4328,3 +4328,17 @@ footer strong span{color:#755314!important}
 .tracking-map-link:hover{text-decoration:underline}
 [data-theme="dark"] .tracking-map-link{color:#A9D8A9}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .tracking-map-link{color:#A9D8A9}}
+
+/* Detalle de producto: selección explícita de cantidad y subtotal */
+.product-detail-purchase{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;padding:12px;border:1px solid var(--cs-line);border-radius:14px;background:#FBFAF7}
+.product-quantity-control{display:grid;gap:7px;min-width:0}
+.product-quantity-control>span{color:var(--cs-ink);font-size:12px;font-weight:850}
+.product-quantity-control>span small{color:var(--cs-muted);font-size:10px;font-weight:650}
+.product-quantity-stepper{display:flex;align-items:center;gap:12px}
+.product-quantity-stepper button{width:34px;height:34px;border:1px solid var(--cs-line);border-radius:10px;background:#fff;color:var(--cs-ink);font-size:20px;font-weight:800}
+.product-quantity-stepper button:disabled{opacity:.35;cursor:not-allowed}
+.product-quantity-stepper output{min-width:66px;text-align:center;color:var(--cs-ink);font-size:12px;font-weight:850}
+.product-detail-subtotal{display:grid;gap:4px;text-align:right}
+.product-detail-subtotal small{color:var(--cs-muted);font-size:10px}
+.product-detail-subtotal strong{color:var(--cs-orange);font-size:17px;font-weight:900}
+@media(max-width:380px){.product-detail-purchase{grid-template-columns:1fr}.product-detail-subtotal{text-align:left}}
