@@ -493,7 +493,13 @@ async function adminPanel(initialTab="shops"){
   db.from("cuentas_estado").select("usuario_id,ultima_actividad,estado,suspendida_en,eliminacion_programada_en")
  ]);
  const failure=[usersResult,shopsResult,productsResult,ordersResult,accountsResult].find(x=>x.error);
- if(failure){notify("No se pudo cargar el panel: "+failure.error.message);return}
+ if(failure){
+  const message=String(failure.error.message||"Error desconocido");
+  const content=$("#modal .modal-content");
+  if(content)content.innerHTML='<div class="empty-products"><h3>No se pudo cargar la administración</h3><p>Ocurrió un problema al consultar los datos. No se modificó ninguna cuenta ni negocio.</p><small>Detalle: '+esc(message)+'</small><button type="button" class="btn btn-outline" id="retryAdminPanel">Reintentar</button></div>';
+  $("#retryAdminPanel")?.addEventListener("click",()=>adminPanel(initialTab));
+  notify("No se pudo cargar el panel de administración.");return
+ }
  const users=usersResult.data||[],shops=shopsResult.data||[],items=productsResult.data||[],orders=ordersResult.data||[],accounts=accountsResult.data||[];
  const byId=new Map(users.map(x=>[String(x.id),x])),shopById=new Map(shops.map(x=>[String(x.id),x])),accountById=new Map(accounts.map(x=>[String(x.usuario_id),x]));
  const roleLabel=p=>(Array.isArray(p.roles)&&p.roles.length?p.roles:[p.rol||"comprador"]).map(x=>({admin:"Administrador",vendedor:"Vendedor",comprador:"Comprador",repartidor:"Repartidor"}[x]||x)).join(" · ");
