@@ -643,6 +643,11 @@ async function checkout(){
   applyOrderFilters();
  }));
  $("#buyerOrdersSearch")?.addEventListener("input",applyOrderFilters);
+ root.querySelectorAll("[data-start-pickup-tracking]").forEach(button=>button.addEventListener("click",()=>beginOrderLocationTracking(button.dataset.startPickupTracking,"pickup",button,()=>buyerOrdersPage())));
+ root.querySelectorAll("[data-pickup-arrived]").forEach(button=>button.addEventListener("click",()=>confirmPickupArrival(button.dataset.pickupArrived,button)));
+ root.querySelectorAll("[data-route-estimate]").forEach(element=>renderOrderRouteEstimate(element));
+ if(buyerOrderTrackingChannel)db.removeChannel(buyerOrderTrackingChannel);
+ buyerOrderTrackingChannel=bindOrderTrackingRealtime(()=>{if($("#pageScreen")&&!$("#pageScreen").hidden&&activeWorkspace==="comprador")buyerOrdersPage()});
  applyOrderFilters();
  root.querySelectorAll("[data-cancel]").forEach(b=>b.onclick=async()=>{
   if(!confirm("¿Cancelar este pedido y devolver el stock?"))return;
