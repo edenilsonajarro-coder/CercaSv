@@ -128,7 +128,7 @@ async function loadFeaturedStoreProducts(stores,{force=false}={}){
  const key=ids.slice().sort().join(",");
  if(!force&&featuredProductsCache&&featuredProductsCacheKey===key&&Date.now()-featuredProductsCacheAt<120000)return featuredProductsCache;
  const {data,error}=await db.from("productos").select("id,negocio_id,nombre,precio,stock,unidad_medida,imagen_url").in("negocio_id",ids).eq("activo",true).gt("stock",0).order("creado_en",{ascending:false}).limit(240);
- if(error){console.warn("Featured store products:",error);return new Map()}
+ if(error){console.warn("Featured store products:",error);return new Map(ids.map(id=>[id,[]]))}
  const grouped=new Map(ids.map(id=>[id,[]]));
  (data||[]).forEach(p=>{const list=grouped.get(String(p.negocio_id));if(list&&list.length<3)list.push(p)});
  featuredProductsById=new Map((data||[]).map(p=>[String(p.id),p]));
