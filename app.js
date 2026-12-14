@@ -340,6 +340,8 @@ async function courierPanel(){
   const {data,error}=await db.from("courier_delivery_orders").select("*").order("assigned_at",{ascending:false});
   if(error){host.innerHTML='<p class="admin-empty">No se pudieron cargar tus repartos: '+esc(error.message)+'</p>';return}
   const rows=data||[];
+  const trackingByOrder=new Map();
+  if(rows.length){const {data:trackingRows,error:trackingError}=await db.from("order_tracking").select("order_id,status,updated_at,expires_at").in("order_id",rows.map(r=>r.order_id));if(trackingError)console.warn("Courier tracking:",trackingError.message);(trackingRows||[]).forEach(row=>trackingByOrder.set(String(row.order_id),row))}
   if(!rows.length){host.innerHTML='<div class="empty-products"><h3>No tienes repartos asignados</h3><p>Cuando un negocio te asigne una entrega, aparecerá aquí.</p><button type="button" class="btn btn-outline" id="courierRefresh">Actualizar</button></div>';$("#courierRefresh")?.addEventListener("click",render);return}
   const labels={assigned:"Asignado",accepted:"Aceptado",picked_up:"Pedido recogido",delivered:"Entregado",incident:"Incidencia",cancelled:"Cancelado"};
   host.innerHTML='<div class="seller-orders-toolbar"><b>'+rows.length+' asignación(es)</b><button type="button" class="btn btn-outline" id="courierRefresh">Actualizar</button></div>'+rows.map(r=>{
@@ -347,9 +349,12 @@ async function courierPanel(){
    const buttons=next.map(st=>'<button type="button" class="btn '+(st==="incident"?"btn-outline":"btn-primary")+'" data-courier-status="'+st+'" data-assignment="'+esc(r.assignment_id)+'">'+({accepted:"Aceptar reparto",picked_up:"Confirmar recogida",delivered:"Marcar entregado",incident:"Reportar incidencia"}[st])+'</button>').join("");
    const items=Array.isArray(r.items)?r.items.map(x=>'<li>'+esc(x.nombre_producto)+' × '+formatQuantity(x.cantidad,x.unidad_medida)+'</li>').join(""):"";
    const address=[r.direccion_texto,r.colonia,r.municipio,r.departamento].filter(Boolean).join(", ");
-   return '<article class="order-card seller-order-card"><div class="seller-order-top"><b>Entrega '+esc(String(r.order_id).slice(0,8))+'</b><span class="status">'+esc(labels[r.assignment_status]||r.assignment_status)+'</span></div><div class="seller-order-section"><b>Cliente</b><span>'+esc(r.nombre_receptor||"Sin nombre")+'</span>'+(r.telefono_receptor?'<a href="tel:'+esc(r.telefono_receptor)+'">'+esc(r.telefono_receptor)+'</a>':"")+'<span>'+esc(address||"Dirección no disponible")+'</span>'+(r.referencias?'<span>Referencia: '+esc(r.referencias)+'</span>':"")+'</div><div class="seller-order-section"><b>Productos</b><ul>'+items+'</ul></div>'+(r.notas_comprador?'<div class="seller-order-note"><b>Indicaciones</b><p>'+esc(r.notas_comprador)+'</p></div>':"")+(r.assignment_status==="accepted"&&r.order_status!=="en_camino"?'<small>Esperando que el negocio marque el pedido como “En camino”.</small>':"")+(r.assignment_notes?'<div class="seller-order-note"><b>Notas del reparto</b><p>'+esc(r.assignment_notes)+'</p></div>':"")+'<small class="seller-order-date">Asignado: '+esc(new Date(r.assigned_at).toLocaleString("es-SV"))+'</small><div class="business-shortcuts">'+buttons+'</div></article>';
+   const tracking=trackingByOrder.get(String(r.order_id)),trackingActive=tracking?.status==="active"&&new Date(tracking.expires_at).getTime()>Date.now();
+   const trackingButton=r.assignment_status==="picked_up"&&r.order_status==="en_camino"?(trackingActive?'<span class="courier-tracking-active">● Ubicación compartida</span>':'<button type="button" class="btn btn-outline" data-start-delivery-tracking="'+esc(r.order_id)+'">Compartir ubicación</button>'):"";
+   return '<article class="order-card seller-order-card"><div class="seller-order-top"><b>Entrega '+esc(String(r.order_id).slice(0,8))+'</b><span class="status">'+esc(labels[r.assignment_status]||r.assignment_status)+'</span></div><div class="seller-order-section"><b>Cliente</b><span>'+esc(r.nombre_receptor||"Sin nombre")+'</span>'+(r.telefono_receptor?'<a href="tel:'+esc(r.telefono_receptor)+'">'+esc(r.telefono_receptor)+'</a>':"")+'<span>'+esc(address||"Dirección no disponible")+'</span>'+(r.referencias?'<span>Referencia: '+esc(r.referencias)+'</span>':"")+'</div><div class="seller-order-section"><b>Productos</b><ul>'+items+'</ul></div>'+(r.notas_comprador?'<div class="seller-order-note"><b>Indicaciones</b><p>'+esc(r.notas_comprador)+'</p></div>':"")+(r.assignment_status==="accepted"&&r.order_status!=="en_camino"?'<small>Esperando que el negocio marque el pedido como “En camino”.</small>':"")+(r.assignment_notes?'<div class="seller-order-note"><b>Notas del reparto</b><p>'+esc(r.assignment_notes)+'</p></div>':"")+'<small class="seller-order-date">Asignado: '+esc(new Date(r.assigned_at).toLocaleString("es-SV"))+'</small><div class="business-shortcuts">'+buttons+trackingButton+'</div></article>';
   }).join("");
   $("#courierRefresh")?.addEventListener("click",render);
+  host.querySelectorAll("[data-start-delivery-tracking]").forEach(button=>button.addEventListener("click",()=>beginOrderLocationTracking(button.dataset.startDeliveryTracking,"delivery",button,()=>render())));
   host.querySelectorAll("[data-courier-status]").forEach(button=>button.addEventListener("click",async()=>{
    const next=button.dataset.courierStatus;
    let note=null;
@@ -357,6 +362,7 @@ async function courierPanel(){
    button.disabled=true;
    const {error}=await db.rpc("cercasv_update_delivery_assignment",{p_assignment_id:button.dataset.assignment,p_new_status:next,p_notes:note});
    if(error){notify(error.message||"No se pudo actualizar el reparto.");button.disabled=false;return}
+   if(next==="delivered"){const assignment=await db.from("delivery_assignments").select("order_id").eq("id",button.dataset.assignment).maybeSingle();stopOrderLocationWatch(assignment.data?.order_id)}
    notify(({accepted:"Reparto aceptado",picked_up:"Recogida confirmada",delivered:"Entrega completada",incident:"Incidencia registrada"})[next]);
    await render();
   }));
