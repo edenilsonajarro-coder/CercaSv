@@ -4403,3 +4403,14 @@ footer strong span{color:#755314!important}
 @media(prefers-reduced-motion:reduce){
  .featured-store-card,.featured-store-card:hover{transition:none;transform:none}
 }
+
+
+/* Acceso de comprador sin sesión */
+.guest-account-hero{max-width:760px;margin:34px auto;padding:clamp(24px,5vw,48px);border:1px solid #E7E6E1;border-radius:24px;background:linear-gradient(135deg,#FFF9F1 0%,#fff 72%);box-shadow:0 12px 30px rgba(20,45,59,.06)}
+.guest-account-hero .page-icon{display:grid;place-items:center;width:54px;height:54px;margin-bottom:22px;border-radius:17px;background:#FCECE5;color:#142D3B;font-size:26px}
+.guest-account-hero .eyebrow{display:inline-block;color:#A84429;font-size:10px;font-weight:800;letter-spacing:.1em}
+.guest-account-hero h1{max-width:620px;margin:13px 0;font-size:clamp(27px,5vw,40px);line-height:1.1}
+.guest-account-hero p{max-width:560px;color:#667781;line-height:1.65}
+.guest-account-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.guest-account-actions .btn{min-height:46px;padding:0 20px}
+@media(max-width:760px){.guest-account-hero{margin:18px auto;padding:24px 20px;border-radius:19px}.guest-account-actions{display:grid;grid-template-columns:1fr}.nav-actions #loginBtn{font-size:10px}}
