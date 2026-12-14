@@ -303,7 +303,7 @@ async function loadFeaturedStores({force=false}={}){
  const productsByStore=await loadFeaturedStoreProducts(featuredStores,{force});
  if(productsByStore.size)renderFeaturedStoreCards(featuredStores,productsByStore,area,hasGps,shopDistance);
 }
-let catalogLocation={departamento:"Cabañas",municipio:"Ilobasco"};
+let catalogLocation=readStoredJSON("cercasv_location",{departamento:"Cabañas",municipio:"Ilobasco"})||{departamento:"Cabañas",municipio:"Ilobasco"};
 let catalogMinPrice="",catalogMaxPrice="",catalogSort="newest";
 async function loadMoreCatalog(){
  if(catalogLoading||!catalogHasMore)return;
