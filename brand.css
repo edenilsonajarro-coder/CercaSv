@@ -4645,3 +4645,34 @@ footer strong span{color:#755314!important}
   header .nav .nav-actions>#sellerBtn .cs-icon{display:block!important;width:23px!important;height:23px!important;flex:0 0 23px!important}
   header .nav .nav-actions>#cartBtn #cartCount{position:absolute!important;top:2px!important;right:calc(50% - 24px)!important;transform:none!important}
 }
+
+
+/* Ajuste visual del icono de carrito en cabecera móvil */
+@media(max-width:760px){
+  header .nav .nav-actions>#cartBtn{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:0!important;
+    color:var(--cs-ink)!important;
+  }
+  header .nav .nav-actions>#cartBtn>svg.cs-icon{
+    display:block!important;
+    visibility:visible!important;
+    opacity:1!important;
+    width:25px!important;
+    height:25px!important;
+    flex:0 0 25px!important;
+    overflow:visible!important;
+    stroke:currentColor!important;
+    fill:none!important;
+  }
+  header .nav .nav-actions>#cartBtn>#cartCount{
+    position:absolute!important;
+    top:2px!important;
+    right:calc(50% - 24px)!important;
+    transform:none!important;
+    z-index:2!important;
+  }
+}
