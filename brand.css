@@ -4569,3 +4569,26 @@ footer strong span{color:#755314!important}
   header .nav .nav-actions>#cartBtn{position:relative!important}
   header .nav .nav-actions>#cartBtn #cartCount{position:absolute!important;top:3px!important;right:calc(50% - 25px)!important;transform:none!important}
 }
+
+
+/* Cabecera móvil: acciones reconocibles solo mediante iconos */
+@media(max-width:760px){
+  header .nav .nav-actions>button .action-label,
+  header .nav .nav-actions>button #locationLabel{display:none!important}
+  header .nav .nav-actions>button{
+    min-height:54px!important;
+    height:54px!important;
+    padding:8px 4px!important;
+    gap:0!important;
+  }
+  header .nav .nav-actions>button .cs-icon{
+    width:23px!important;
+    height:23px!important;
+    flex:0 0 23px!important;
+  }
+  header .nav .nav-actions>#sellerBtn .cs-icon{width:25px!important;height:25px!important;flex-basis:25px!important}
+  header .nav .nav-actions>#cartBtn #cartCount{
+    top:3px!important;
+    right:calc(50% - 24px)!important;
+  }
+}
