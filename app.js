@@ -73,10 +73,15 @@ async function renderOrderRouteEstimate(element){
  const cached=orderRouteCache.get(orderId);
  if(cached&&Date.now()-cached.time<60000){paintOrderRouteEstimate(element,cached.data,cached.error);return}
  element.querySelector(".tracking-eta")?.replaceChildren(document.createTextNode("Calculando ruta…"));
- const result=await db.functions.invoke("cercasv-route-estimate",{body:{order_id:orderId,tracking_type:trackingType}});
- const data=result.data||null,error=result.error||null;
- orderRouteCache.set(orderId,{time:Date.now(),data,error});
- paintOrderRouteEstimate(element,data,error);
+ try{
+  const result=await db.functions.invoke("cercasv-route-estimate",{body:{order_id:orderId,tracking_type:trackingType}});
+  const data=result.data||null,error=result.error||null;
+  orderRouteCache.set(orderId,{time:Date.now(),data,error});
+  paintOrderRouteEstimate(element,data,error);
+ }catch(error){
+  orderRouteCache.set(orderId,{time:Date.now(),data:null,error});
+  paintOrderRouteEstimate(element,null,error);
+ }
 }
 function paintOrderRouteEstimate(element,data,error){
  const target=element?.querySelector(".tracking-eta");if(!target)return;
