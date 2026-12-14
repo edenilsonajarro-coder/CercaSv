@@ -26,9 +26,8 @@ on public.order_tracking
 for select
 to authenticated
 using (
-  (status = 'active' and expires_at > now()) or status = 'arrived'
-)
-and (
+  ((status = 'active' and expires_at > now()) or status = 'arrived')
+  and (
   public.cercasv_is_admin()
   or private.cercasv_is_assigned_courier(order_tracking.order_id)
   or exists (
@@ -42,6 +41,7 @@ and (
           array['owner','admin','operator','orders']::text[]
         )
       )
+  )
   )
 );
 
