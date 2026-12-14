@@ -915,7 +915,7 @@ function locationModal(){
  };
 }
 function loadMoreCatalogReset(){
- catalogOffset=0;catalogHasMore=false;catalogLoading=false;catalogRequestId++;products=[];loadMoreCatalog();
+ catalogOffset=0;catalogHasMore=true;catalogLoading=false;catalogRequestId++;products=[];loadMoreCatalog();
 }
 const DEFAULT_NOTIFICATION_PREFERENCES={pedidos:true,promociones:false,novedades:true};
 function getNotificationPreferences(){const saved=user?.user_metadata?.preferencias_notificaciones||{};return{pedidos:typeof saved.pedidos==="boolean"?saved.pedidos:DEFAULT_NOTIFICATION_PREFERENCES.pedidos,promociones:typeof saved.promociones==="boolean"?saved.promociones:DEFAULT_NOTIFICATION_PREFERENCES.promociones,novedades:typeof saved.novedades==="boolean"?saved.novedades:DEFAULT_NOTIFICATION_PREFERENCES.novedades}}
