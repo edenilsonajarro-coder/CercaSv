@@ -4212,3 +4212,45 @@ footer strong span{color:#755314!important}
  main.wrap{padding-bottom:16px!important}
 }
 #productos[hidden]{display:none!important}
+
+
+/* Home: vitrinas de negocio a ancho completo con productos integrados */
+.featured-stores-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.featured-store-card{display:flex;flex-direction:column;min-width:0;width:100%;padding:16px;border:1px solid var(--cs-line);border-radius:20px;background:var(--cs-card);box-shadow:0 5px 18px rgba(20,45,59,.055);overflow:hidden}
+.featured-store-card:hover{transform:none}
+.featured-store-heading{display:flex;align-items:center;gap:12px;min-width:0}
+.featured-store-heading .featured-store-logo{flex:0 0 54px;width:54px;height:54px;margin:0;border:1px solid var(--cs-line);border-radius:15px;box-shadow:none}
+.featured-store-title{display:grid;gap:6px;min-width:0;flex:1}
+.featured-store-title h3{margin:0;color:var(--cs-ink);font-size:19px;font-weight:900;line-height:1.15;overflow-wrap:anywhere}
+.featured-store-meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:var(--cs-muted);font-size:11px}
+.featured-store-meta .store-approved-label{padding:4px 7px;font-size:9px}
+.featured-store-description{margin:12px 0 7px;color:var(--cs-text-secondary);font-size:13px;line-height:1.5}
+.featured-store-location{color:var(--cs-muted);font-size:11px}
+.featured-store-products{margin-top:15px;padding-top:13px;border-top:1px solid var(--cs-line)}
+.featured-store-products-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.featured-store-products-head h4{margin:0;color:var(--cs-ink);font-size:13px;font-weight:850}
+.featured-store-products-head>span{color:var(--cs-muted);font-size:10px}
+.featured-products-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.featured-product{position:relative;min-width:0;overflow:hidden;border:1px solid var(--cs-line);border-radius:13px;background:var(--cs-surface-soft)}
+.featured-product-open{display:flex;flex-direction:column;align-items:stretch;width:100%;min-width:0;padding:7px 7px 9px;border:0;background:transparent;color:var(--cs-ink);text-align:left;cursor:pointer}
+.featured-product-image{display:grid;place-items:center;width:100%;height:82px;overflow:hidden;border-radius:9px;background:var(--cs-card);color:var(--cs-muted);font-size:24px}
+.featured-product-image img{width:100%;height:100%;object-fit:contain}
+.featured-product-name{display:-webkit-box;min-height:2.5em;margin-top:7px;overflow:hidden;color:var(--cs-ink);font-size:11px;font-weight:750;line-height:1.25;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.featured-product-open strong{display:block;margin-top:5px;color:var(--cs-primary);font-size:12px;font-weight:900}
+.featured-product-open strong small{color:var(--cs-muted);font-size:9px;font-weight:650}
+.featured-product-add{position:absolute;right:6px;top:6px;display:grid;place-items:center;width:27px;height:27px;border:1px solid var(--cs-line);border-radius:50%;background:var(--cs-card);color:var(--cs-primary);font-size:19px;font-weight:800;box-shadow:0 2px 7px rgba(0,0,0,.09);cursor:pointer}
+.featured-products-empty{margin:0;padding:13px;border-radius:11px;background:var(--cs-surface-soft);color:var(--cs-muted);font-size:11px}
+.featured-store-footer{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin-top:14px;padding:12px 0 0;border-top:1px solid var(--cs-line);background:transparent}
+.featured-store-footer>span{font-size:10px}
+.featured-store-visit{display:flex;align-items:center;gap:7px;margin-left:auto;padding:9px 12px;border:0;border-radius:999px;background:var(--cs-primary);color:#fff;font-size:11px;font-weight:800;cursor:pointer}
+.featured-store-visit span{font-size:16px;line-height:1}
+@media(max-width:420px){
+ .featured-store-card{padding:13px;border-radius:17px}
+ .featured-store-title h3{font-size:17px}
+ .featured-product-image{height:70px}
+ .featured-product-open{padding:6px}
+ .featured-product-name{font-size:10px}
+ .featured-product-open strong{font-size:11px}
+ .featured-store-visit{width:100%;justify-content:center;margin:3px 0 0}
+}
+@media(prefers-reduced-motion:reduce){.featured-store-card{transition:none}}
