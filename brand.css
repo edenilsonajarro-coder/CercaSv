@@ -4428,3 +4428,33 @@ footer strong span{color:#755314!important}
  .nav-actions #sellerBtn{flex:1 1 auto!important;width:auto!important;min-width:112px!important}
 }
 @media(max-width:370px){.brand-row #loginBtn{padding:7px 10px;font-size:11px}}
+
+
+/* CercaSV · carrito comprador: información visual y controles claros */
+.cart-cart-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px;margin-bottom:12px}
+.cart-cart-toolbar .cart-multi-store-note{margin:0}
+.cart-clear-button{border:0;background:transparent;color:#A84429;font-size:11px;font-weight:800;padding:8px 3px;white-space:nowrap}
+.cart-product-info{display:flex;align-items:center;gap:10px;min-width:0}
+.cart-product-thumb{width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center;overflow:hidden;border-radius:11px;background:#F4F2EB;color:#63756B;font-size:21px}
+.cart-product-thumb img{width:100%;height:100%;object-fit:cover}
+.cart-product-copy{display:grid;gap:4px;min-width:0}
+.cart-product-copy b{font-size:12px;line-height:1.3}
+.cart-product-copy small{font-size:10px;color:var(--cs-muted)}
+.cart-stock-warning{color:#A84429!important;font-weight:800}
+.cart-row.is-unavailable{background:#FFF8F5;border-color:#EACFC4}
+.cart-row-controls button:disabled{opacity:.35;cursor:not-allowed}
+.cart-checkout-button{width:100%;min-height:48px;position:sticky;bottom:8px;z-index:2;box-shadow:0 8px 20px rgba(20,45,59,.18)}
+.cart-empty-state{display:grid;justify-items:center;text-align:center;gap:10px;padding:28px 14px 24px}
+.cart-empty-icon{width:76px;height:76px;display:grid;place-items:center;border-radius:24px;background:#EEF4EA;font-size:34px}
+.cart-empty-state h3{margin:4px 0 0;color:var(--cs-ink);font-size:19px}
+.cart-empty-state p{max-width:290px;margin:0;color:var(--cs-muted);font-size:13px;line-height:1.55}
+.cart-empty-state .btn{margin-top:8px;min-height:46px;padding:0 22px}
+@media(max-width:480px){
+ .cart-cart-toolbar{grid-template-columns:1fr auto;gap:6px}
+ .cart-product-thumb{width:48px;height:48px;flex-basis:48px}
+ .cart-store-group .cart-row{grid-template-columns:minmax(0,1fr);gap:8px}
+ .cart-store-group .cart-row-controls{justify-content:flex-end}
+ .cart-line-total{grid-column:1;text-align:right}
+}
+[data-theme="dark"] .cart-product-thumb{background:#263B2F;color:#C3E7A7}
+[data-theme="dark"] .cart-row.is-unavailable{background:#30231F;border-color:#65453B}
