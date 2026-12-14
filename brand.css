@@ -4297,3 +4297,29 @@ footer strong span{color:#755314!important}
  :root:not([data-theme="light"]) .buyer-order-enhanced .buyer-order-explanation{background:#1E3026;color:#BDCCBE}
 }
 @media(prefers-reduced-motion:reduce){.buyer-order-stats>button,.buyer-order-filter{transition:none}}
+
+
+/* Seguimiento GPS temporal de pedidos */
+.order-live-tracking{
+ display:grid;gap:7px;padding:12px 13px;border:1px solid #CFE2D2;border-radius:13px;
+ background:#F0F7EF;color:var(--cs-ink);font-size:12px;line-height:1.45
+}
+.order-live-tracking>div{display:grid;gap:3px}
+.order-live-tracking b{font-size:12px;font-weight:900}
+.order-live-tracking small{color:var(--cs-muted);font-size:10px;line-height:1.4}
+.order-live-tracking .tracking-eta{color:#1D6B43;font-size:19px;font-weight:950;font-variant-numeric:tabular-nums}
+.order-live-tracking .tracking-attribution{font-size:8px;opacity:.75}
+.order-live-tracking.is-waiting{background:var(--cs-surface-soft);border-color:var(--cs-line)}
+.order-live-tracking.is-arrived{background:#EAF3EA;border-color:#BBD8BD}
+.order-live-tracking>.btn{width:100%;min-height:40px;border-radius:10px}
+.courier-tracking-active{display:inline-flex;align-items:center;gap:6px;color:#237247;font-size:11px;font-weight:850}
+[data-theme="dark"] .order-live-tracking{background:#1C3024;border-color:#3C6246;color:#EAF2E7}
+[data-theme="dark"] .order-live-tracking .tracking-eta,[data-theme="dark"] .courier-tracking-active{color:#A9D8A9}
+[data-theme="dark"] .order-live-tracking.is-waiting{background:#1B2822;border-color:#3B4D42}
+[data-theme="dark"] .order-live-tracking.is-arrived{background:#233A2A;border-color:#456C4D}
+@media(prefers-color-scheme:dark){
+ :root:not([data-theme="light"]) .order-live-tracking{background:#1C3024;border-color:#3C6246;color:#EAF2E7}
+ :root:not([data-theme="light"]) .order-live-tracking .tracking-eta,:root:not([data-theme="light"]) .courier-tracking-active{color:#A9D8A9}
+ :root:not([data-theme="light"]) .order-live-tracking.is-waiting{background:#1B2822;border-color:#3B4D42}
+ :root:not([data-theme="light"]) .order-live-tracking.is-arrived{background:#233A2A;border-color:#456C4D}
+}
