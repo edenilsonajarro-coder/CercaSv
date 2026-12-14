@@ -171,6 +171,71 @@ async function loadFeaturedStores(){
  }).join("");
  host.onclick=e=>{const button=e.target.closest("[data-featured-store]");if(button)openStore(button.dataset.featuredStore)};
 }
+
+let catalogLocation={departamento:"Cabañas",municipio:"Ilobasco"};
+let catalogMinPrice="",catalogMaxPrice="",catalogSort="newest";
+async function loadMoreCatalog(){
+ if(catalogLoading||!catalogHasMore)return;
+ const requestId=catalogRequestId;catalogLoading=true;
+ const host=$("#emptyState");if(host)renderCatalogPagination(host);
+ try{
+  const {data,error}=await db.rpc("cercasv_search_public_catalog",{
+   p_query:($("#searchInput")?.value||"").trim(),p_category:activeCategory,
+   p_department:catalogLocation?.departamento||"",p_municipality:catalogLocation?.municipio||"",
+   p_min_price:catalogMinPrice===""?null:Number(catalogMinPrice),
+   p_max_price:catalogMaxPrice===""?null:Number(catalogMaxPrice),
+   p_sort:catalogSort,p_offset:catalogOffset,p_limit:catalogPageSize
+  });
+  if(requestId!==catalogRequestId)return;
+  if(error){console.error("Public catalog search:",error);notify("No se pudo cargar el catálogo. Intenta nuevamente.");return}
+  const page=data||[];products=products.concat(page);catalogOffset+=page.length;
+  catalogHasMore=page.length===catalogPageSize;render(products);renderCatalogActiveFilters();
+ }finally{
+  if(requestId===catalogRequestId){catalogLoading=false;const currentHost=$("#emptyState");if(currentHost)renderCatalogPagination(currentHost)}
+ }
+}
+async function filter(){
+ catalogRequestId++;catalogOffset=0;catalogHasMore=true;catalogLoading=false;products=[];
+ catalogLocation=readStoredJSON("cercasv_location",catalogLocation)||{departamento:"Cabañas",municipio:"Ilobasco"};
+ const query=String($("#searchInput")?.value||"").trim(),section=$("#productos");
+ if(section)section.hidden=!query;
+ const title=section?.querySelector(".section-head h2");if(title)title.textContent=query?"Productos encontrados":"Productos";
+ if(!query){catalogHasMore=false;render([]);renderCatalogActiveFilters();return}
+ const host=$("#emptyState");
+ if(host)host.innerHTML='<div class="store-loading"><span class="store-loader"></span><p>Buscando productos…</p></div>';
+ await loadMoreCatalog();
+}
+function scheduleCatalogFilter(){
+ clearTimeout(catalogSearchTimer);
+ catalogSearchTimer=setTimeout(()=>{filter();loadFeaturedStores()},280);
+}
+function renderCatalogActiveFilters(){
+ const active=$("#catalogActiveFilters");if(!active)return;
+ const tags=[];if(activeCategory!=="Todo")tags.push(activeCategory);
+ if(catalogMinPrice)tags.push("Desde "+money(catalogMinPrice));
+ if(catalogMaxPrice)tags.push("Hasta "+money(catalogMaxPrice));
+ active.innerHTML=tags.map(x=>'<span class="active-filter-tag">'+esc(x)+'</span>').join("")+(tags.length?'<button type="button" id="clearActiveCatalog">Limpiar</button>':"");
+ $("#clearActiveCatalog")?.addEventListener("click",clearCatalogFilters);
+}
+function clearCatalogFilters(){
+ catalogMinPrice="";catalogMaxPrice="";activeCategory="Todo";catalogSort="newest";
+ renderCatalogCategories();const sort=$("#catalogSort");if(sort)sort.value=catalogSort;filter();
+}
+function openCatalogFilters(){
+ modal("Filtrar productos",'<form id="catalogFilterForm" class="form-grid"><p>Encuentra productos dentro del presupuesto que tienes en mente.</p><div class="catalog-price-fields"><label>Precio mínimo (USD)<input name="min" type="number" min="0" step="0.01" placeholder="Ej. 5" value="'+esc(catalogMinPrice)+'"></label><label>Precio máximo (USD)<input name="max" type="number" min="0" step="0.01" placeholder="Ej. 50" value="'+esc(catalogMaxPrice)+'"></label></div><button class="btn btn-primary" type="submit">Aplicar filtros</button><button class="btn btn-outline" type="button" id="resetCatalogFilters">Limpiar filtros</button></form>');
+ $("#catalogFilterForm")?.addEventListener("submit",e=>{
+  e.preventDefault();const fd=new FormData(e.currentTarget),min=String(fd.get("min")||"").trim(),max=String(fd.get("max")||"").trim();
+  if(min&&Number(min)<0||max&&Number(max)<0){notify("Los precios no pueden ser negativos.");return}
+  if(min&&max&&Number(min)>Number(max)){notify("El precio mínimo no puede superar el máximo.");return}
+  catalogMinPrice=min;catalogMaxPrice=max;$("#modal")?.remove();document.body.classList.remove("modal-open");filter();
+ });
+ $("#resetCatalogFilters")?.addEventListener("click",()=>{catalogMinPrice="";catalogMaxPrice="";$("#modal")?.remove();document.body.classList.remove("modal-open");filter()});
+}
+async function load(){
+ storeCache.clear();
+ await Promise.all([loadCatalogCategories(),loadFeaturedStores(),filter()]);
+}
+
 async function registerAccountActivity(){
  if(!user)return true;
  const {data,error}=await db.rpc("registrar_actividad_cuenta");
