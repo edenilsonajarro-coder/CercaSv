@@ -221,6 +221,7 @@ async function loadFeaturedStoreProducts(stores,{force=false}={}){
 }
 function renderFeaturedStoreCards(stores,productsByStore,area,hasGps,shopDistance){
  const host=$("#featuredStores");if(!host)return;
+ host.setAttribute("aria-busy","false");
  host.innerHTML=stores.map(shop=>{
   const location=[shop.municipio,shop.departamento].filter(Boolean).join(", ");
   const methods=shop.metodos_entrega||(shop.modalidad_atencion==="recogida"?["recogida"]:shop.modalidad_atencion==="delivery"?["delivery"]:["delivery","recogida"]);
@@ -229,7 +230,7 @@ function renderFeaturedStoreCards(stores,productsByStore,area,hasGps,shopDistanc
   const km=hasGps?shopDistance(shop):Number.POSITIVE_INFINITY,distance=Number.isFinite(km)?" · "+km.toFixed(1)+" km":"";
   const description=String(shop.descripcion||"").trim()||"Negocio local de "+(location||area)+". Descubre sus productos disponibles.";
   const productsHtml=products.length?'<div class="featured-products-grid">'+products.map(p=>'<article class="featured-product"><button type="button" class="featured-product-open" data-featured-product="'+esc(p.id)+'" aria-label="Ver '+esc(p.nombre)+'"><span class="featured-product-image">'+(p.imagen_url?'<img src="'+esc(p.imagen_url)+'" alt="" loading="lazy" decoding="async" width="120" height="120">':'<span>🛍️</span>')+'</span><span class="featured-product-name">'+esc(p.nombre)+'</span><strong>'+money(p.precio)+' <small>/ '+esc(unitLabel(p.unidad_medida))+'</small></strong></button><button type="button" class="featured-product-add" data-featured-add="'+esc(p.id)+'" aria-label="Agregar '+esc(p.nombre)+' al carrito">＋</button></article>').join("")+'</div>':'<p class="featured-products-empty">'+(productsByStore?'No hay productos disponibles para mostrar todavía.':'Cargando productos de esta tienda…')+'</p>';
-  return '<article class="featured-store-card"><header class="featured-store-heading"><div class="featured-store-logo">'+(image?'<img src="'+esc(image)+'" alt="" loading="lazy" decoding="async">':'<span>'+esc(initial)+'</span>')+'</div><div class="featured-store-title"><h3>'+esc(shop.nombre)+'</h3><div class="featured-store-meta"><span class="store-approved-label"><i></i> Verificada</span><span>'+esc(shop.categoria||"Negocio local")+'</span></div></div></header><p class="featured-store-description">'+esc(description)+'</p><div class="featured-store-location">⌖ '+esc(location||area)+esc(distance)+'</div><section class="featured-store-products"><div class="featured-store-products-head"><h4>Productos que ofrece</h4><span>'+products.length+' destacados</span></div>'+productsHtml+'</section><footer class="featured-store-footer">'+(methods.includes("delivery")?'<span>🚚 Entrega</span>':"")+(methods.includes("recogida")?'<span>⌂ Recogida</span>':"")+'<button type="button" class="featured-store-visit" data-featured-store="'+esc(shop.id)+'">Ver tienda y catálogo completo <span>→</span></button></footer></article>';
+  return '<article class="featured-store-card"><header class="featured-store-heading"><div class="featured-store-logo">'+(image?'<img src="'+esc(image)+'" alt="" loading="lazy" decoding="async">':'<span>'+esc(initial)+'</span>')+'</div><div class="featured-store-title"><h3>'+esc(shop.nombre)+'</h3><div class="featured-store-meta"><span class="store-approved-label"><i></i> Aprobada</span><span>'+esc(shop.categoria||"Negocio local")+'</span></div></div></header><p class="featured-store-description">'+esc(description)+'</p><div class="featured-store-location">⌖ '+esc(location||area)+esc(distance)+'</div><section class="featured-store-products"><div class="featured-store-products-head"><h4>Productos que ofrece</h4><span>'+products.length+' destacados</span></div>'+productsHtml+'</section><footer class="featured-store-footer">'+(methods.includes("delivery")?'<span>🚚 Entrega</span>':"")+(methods.includes("recogida")?'<span>⌂ Recogida</span>':"")+'<button type="button" class="featured-store-visit" data-featured-store="'+esc(shop.id)+'">Ver tienda y catálogo completo <span>→</span></button></footer></article>';
  }).join("");
  host.onclick=e=>{
   const detail=e.target.closest("[data-featured-product]");
@@ -251,11 +252,12 @@ async function loadFeaturedStores({force=false}={}){
  let base=featuredStoresCacheKey===cacheKey&&featuredStoresCache&&Date.now()-featuredStoresCacheAt<120000?featuredStoresCache:null;
  if(force)base=null;
  if(!base){
+  host.setAttribute("aria-busy","true");
   host.innerHTML='<div class="stores-loading"><span class="store-loader"></span><p>Buscando negocios de tu zona…</p></div>';
   let request=db.from("negocios").select("id,nombre,descripcion,municipio,departamento,categoria,logo_url,portada_url,metodos_entrega,modalidad_atencion,latitud,longitud").eq("estado","aprobado");
   if(department)request=request.eq("departamento",department);if(municipality&&!hasGps)request=request.eq("municipio",municipality);
   const {data,error}=await request.limit(48);
-  if(error){console.warn("Featured stores:",error);if(count)count.textContent="";host.innerHTML='<div class="stores-empty"><span>⌂</span><h3>No pudimos cargar los negocios</h3><p>Comprueba tu conexión e inténtalo de nuevo.</p><button type="button" class="btn btn-outline" id="retryFeaturedStores">Reintentar</button></div>';$("#retryFeaturedStores")?.addEventListener("click",()=>loadFeaturedStores({force:true}));return}
+  if(error){host.setAttribute("aria-busy","false");console.warn("Featured stores:",error);if(count)count.textContent="";host.innerHTML='<div class="stores-empty"><span>⌂</span><h3>No pudimos cargar los negocios</h3><p>Comprueba tu conexión e inténtalo de nuevo.</p><button type="button" class="btn btn-outline" id="retryFeaturedStores">Reintentar</button></div>';$("#retryFeaturedStores")?.addEventListener("click",()=>loadFeaturedStores({force:true}));return}
   base=data||[];featuredStoresCache=base;featuredStoresCacheKey=cacheKey;featuredStoresCacheAt=Date.now();
  }
  const query=String($("#searchInput")?.value||"").trim().toLocaleLowerCase("es");
@@ -267,7 +269,7 @@ async function loadFeaturedStores({force=false}={}){
  const heading=$("#storesHeading"),subtitle=$("#storesLocationLabel");
  if(heading)heading.textContent=query?"Tiendas que coinciden":"Tiendas cerca de ti";
  if(subtitle)subtitle.textContent=query?"Negocios que coinciden con “"+query+"” en "+(hasGps?"tu zona":area):hasGps?"Negocios disponibles ordenados por distancia desde tu ubicación":"Negocios en "+area;
- if(!featuredStores.length){host.innerHTML='<div class="stores-empty"><span>⌂</span><h3>'+(query?'No encontramos tiendas para “'+esc(query)+'”':'Aún no hay negocios en '+esc(hasGps?"tu zona":area))+'</h3><p>'+(query?'Prueba con otro nombre, categoría o busca un producto.':'Estamos preparando nuevos negocios locales para esta zona.')+'</p></div>';return}
+ if(!featuredStores.length){host.setAttribute("aria-busy","false");host.innerHTML='<div class="stores-empty"><span>⌂</span><h3>'+(query?'No encontramos tiendas para “'+esc(query)+'”':'Aún no hay negocios en '+esc(hasGps?"tu zona":area))+'</h3><p>'+(query?'Prueba con otro nombre, categoría o busca un producto.':'Estamos preparando nuevos negocios locales para esta zona.')+'</p></div>';return}
  renderFeaturedStoreCards(featuredStores,null,area,hasGps,shopDistance);
  const productsByStore=await loadFeaturedStoreProducts(featuredStores,{force});
  if(productsByStore.size)renderFeaturedStoreCards(featuredStores,productsByStore,area,hasGps,shopDistance);
