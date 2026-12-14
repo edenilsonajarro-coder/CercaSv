@@ -4254,3 +4254,46 @@ footer strong span{color:#755314!important}
  .featured-store-visit{width:100%;justify-content:center;margin:3px 0 0}
 }
 @media(prefers-reduced-motion:reduce){.featured-store-card{transition:none}}
+
+
+/* Pedidos · jerarquía y navegación de estado */
+.buyer-order-stats>button{
+ display:grid;gap:4px;justify-items:center;width:100%;min-width:0;padding:12px 8px;
+ border:1px solid var(--cs-line);border-radius:14px;background:var(--cs-card);
+ color:var(--cs-ink);cursor:pointer;transition:border-color .16s ease,transform .16s ease,background .16s ease
+}
+.buyer-order-stats>button:active{transform:scale(.98)}
+.buyer-order-stats>button[aria-pressed="true"]{border-color:var(--cs-green);background:var(--cs-green-soft, #EAF3EA);box-shadow:inset 0 0 0 1px var(--cs-green)}
+.buyer-order-stats>button strong{font-size:23px;line-height:1.1;font-weight:900;color:var(--cs-ink);font-variant-numeric:tabular-nums}
+.buyer-order-stats>button span{font-size:11px;color:var(--cs-muted);font-weight:750}
+.buyer-orders-count{margin:0 0 9px;color:var(--cs-muted);font-size:11px;font-weight:650}
+.buyer-order-enhanced{gap:10px}
+.buyer-order-enhanced .buyer-order-head{align-items:center;padding-bottom:11px}
+.buyer-order-enhanced .buyer-order-head>div{display:grid;gap:4px;min-width:0}
+.buyer-order-enhanced .buyer-order-head small{color:var(--cs-muted);font-size:10px;font-weight:650}
+.buyer-order-enhanced .buyer-order-head b{color:var(--cs-ink);font-size:13px;font-weight:900;letter-spacing:.01em}
+.buyer-order-enhanced .buyer-order-summary{align-items:center}
+.buyer-order-enhanced .buyer-order-summary>strong{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
+.buyer-order-enhanced .buyer-order-explanation{padding:10px 12px;border-radius:11px;background:var(--cs-surface-soft);font-size:12px;line-height:1.45}
+.buyer-order-enhanced .order-progress{overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin}
+.buyer-order-enhanced .order-progress ol{min-width:300px}
+.buyer-order-enhanced .buyer-order-details{padding-top:2px}
+.buyer-order-enhanced .buyer-order-actions>.btn{min-height:43px;border-radius:12px}
+.buyer-order-filter{transition:background .16s ease,border-color .16s ease,color .16s ease}
+@media(max-width:420px){
+ .buyer-order-stats>button{padding:10px 5px}
+ .buyer-order-stats>button strong{font-size:21px}
+ .buyer-order-enhanced .buyer-order-summary>strong{font-size:18px}
+ .buyer-order-enhanced .order-progress ol{min-width:300px}
+}
+[data-theme="dark"] .buyer-order-stats>button{background:#17251F;border-color:#344A3C;color:#F0F4EA}
+[data-theme="dark"] .buyer-order-stats>button strong{color:#F0F4EA}
+[data-theme="dark"] .buyer-order-stats>button[aria-pressed="true"]{background:#263D2A;border-color:#638A5B}
+[data-theme="dark"] .buyer-order-enhanced .buyer-order-explanation{background:#1E3026;color:#BDCCBE}
+@media(prefers-color-scheme:dark){
+ :root:not([data-theme="light"]) .buyer-order-stats>button{background:#17251F;border-color:#344A3C;color:#F0F4EA}
+ :root:not([data-theme="light"]) .buyer-order-stats>button strong{color:#F0F4EA}
+ :root:not([data-theme="light"]) .buyer-order-stats>button[aria-pressed="true"]{background:#263D2A;border-color:#638A5B}
+ :root:not([data-theme="light"]) .buyer-order-enhanced .buyer-order-explanation{background:#1E3026;color:#BDCCBE}
+}
+@media(prefers-reduced-motion:reduce){.buyer-order-stats>button,.buyer-order-filter{transition:none}}
