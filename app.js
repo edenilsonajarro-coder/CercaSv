@@ -15,6 +15,79 @@ let activeWorkspace="comprador",activeWorkspaceTab="inicio";
 const $=s=>document.querySelector(s); const toast=$("#toast"); let timer,products=[],storeCache=new Map(),cart=readStoredArray("cercasv_cart"),user=null,profile=null,profileLoaded=false,authRefreshVersion=0,activeCategory="Todo";
 let catalogOffset=0,catalogPageSize=24,catalogHasMore=false,catalogLoading=false,catalogRequestId=0,catalogSearchTimer=null;
 function notify(m){toast.textContent=m;toast.style.display="block";clearTimeout(timer);timer=setTimeout(()=>toast.style.display="none",3500)}
+
+const orderTrackingWatches=new Map(),orderRouteCache=new Map();
+let buyerOrderTrackingChannel=null,sellerOrderTrackingChannel=null;
+function trackingDistanceMeters(a,b){const rad=n=>n*Math.PI/180,lat1=rad(a.latitude),lat2=rad(b.latitude),dLat=lat2-lat1,dLon=rad(b.longitude-a.longitude),h=Math.sin(dLat/2)**2+Math.cos(lat1)*Math.cos(lat2)*Math.sin(dLon/2)**2;return 6371000*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h))}
+function stopOrderLocationWatch(orderId){
+ const key=String(orderId),watch=orderTrackingWatches.get(key);if(!watch)return;
+ if(watch.watchId!=null)navigator.geolocation?.clearWatch(watch.watchId);
+ if(watch.heartbeatId)clearInterval(watch.heartbeatId);
+ orderTrackingWatches.delete(key);
+}
+function stopAllOrderLocationWatches(){for(const key of [...orderTrackingWatches.keys()])stopOrderLocationWatch(key)}
+function startOrderLocationWatch(orderId,trackingType,initialPosition){
+ const key=String(orderId);stopOrderLocationWatch(key);
+ let latest=initialPosition,lastSent=Date.now();
+ const send=async()=>{
+  if(!latest)return;
+  const {coords}=latest;
+  const {error}=await db.rpc("cercasv_set_order_tracking",{p_order_id:key,p_tracking_type:trackingType,p_action:"update",p_latitude:coords.latitude,p_longitude:coords.longitude,p_accuracy_m:Number.isFinite(coords.accuracy)?coords.accuracy:null});
+  if(error)console.warn("Order tracking update:",error.message);else lastSent=Date.now();
+ };
+ const watchId=navigator.geolocation.watchPosition(position=>{latest=position;if(Date.now()-lastSent>=25000)send()},error=>console.warn("GPS tracking:",error.message),{enableHighAccuracy:true,maximumAge:10000,timeout:20000});
+ const heartbeatId=setInterval(send,30000);
+ orderTrackingWatches.set(key,{watchId,heartbeatId,trackingType});
+}
+function beginOrderLocationTracking(orderId,trackingType,button,onStarted){
+ if(!navigator.geolocation){notify("Este navegador no permite compartir ubicación.");return}
+ if(button){button.disabled=true;button.textContent="Obteniendo ubicación…"}
+ navigator.geolocation.getCurrentPosition(async position=>{
+  const {coords}=position;
+  const {error}=await db.rpc("cercasv_set_order_tracking",{p_order_id:String(orderId),p_tracking_type:trackingType,p_action:"update",p_latitude:coords.latitude,p_longitude:coords.longitude,p_accuracy_m:Number.isFinite(coords.accuracy)?coords.accuracy:null});
+  if(error){notify(error.message||"No se pudo iniciar el seguimiento.");if(button){button.disabled=false;button.textContent=trackingType==="pickup"?"Voy en camino":"Compartir ubicación"}return}
+  startOrderLocationWatch(orderId,trackingType,position);
+  notify(trackingType==="pickup"?"Compartes tu ubicación con la tienda mientras te acercas.":"Ubicación compartida con el comprador.");
+  if(onStarted)onStarted();
+ },error=>{
+  const message=error.code===1?"No concediste permiso para compartir tu ubicación.":error.code===2?"No pudimos obtener tu ubicación. Comprueba el GPS.":"La ubicación tardó demasiado. Intenta nuevamente.";
+  notify(message);if(button){button.disabled=false;button.textContent=trackingType==="pickup"?"Voy en camino":"Compartir ubicación"}
+ },{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+}
+async function confirmPickupArrival(orderId,button){
+ if(button){button.disabled=true;button.textContent="Confirmando llegada…"}
+ const {error}=await db.rpc("cercasv_set_order_tracking",{p_order_id:String(orderId),p_tracking_type:"pickup",p_action:"arrived"});
+ if(error){notify(error.message||"No se pudo confirmar la llegada.");if(button){button.disabled=false;button.textContent="Ya llegué a la tienda"}return}
+ stopOrderLocationWatch(orderId);notify("La tienda ya puede ver que llegaste.");buyerOrdersPage();
+}
+async function renderOrderRouteEstimate(element){
+ const orderId=String(element?.dataset.routeEstimate||""),trackingType=element?.dataset.trackingType;
+ if(!orderId||!trackingType)return;
+ const cached=orderRouteCache.get(orderId);
+ if(cached&&Date.now()-cached.time<60000){paintOrderRouteEstimate(element,cached.data,cached.error);return}
+ element.querySelector(".tracking-eta")?.replaceChildren(document.createTextNode("Calculando ruta…"));
+ const result=await db.functions.invoke("cercasv-route-estimate",{body:{order_id:orderId,tracking_type:trackingType}});
+ const data=result.data||null,error=result.error||null;
+ orderRouteCache.set(orderId,{time:Date.now(),data,error});
+ paintOrderRouteEstimate(element,data,error);
+}
+function paintOrderRouteEstimate(element,data,error){
+ const target=element?.querySelector(".tracking-eta");if(!target)return;
+ if(data?.duration_min!=null){
+  target.textContent=data.duration_min+" min aprox. · "+(data.distance_m/1000).toFixed(1)+" km";
+  const attribution=element.querySelector(".tracking-attribution");if(attribution)attribution.textContent=data.attribution||"";
+ }else{
+  const message=data?.error||error?.message||"No se pudo calcular la ruta.";
+  target.textContent=message.includes("ORS_API_KEY")?"Estimación de ruta pendiente de configurar.":message;
+ }
+}
+function bindOrderTrackingRealtime(onChange){
+ return db.channel("buyer-order-tracking-"+Math.random().toString(36).slice(2))
+  .on("postgres_changes",{event:"*",schema:"public",table:"order_tracking"},()=>onChange())
+  .subscribe();
+}
+window.addEventListener("pagehide",stopAllOrderLocationWatches);
+
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function money(v){return new Intl.NumberFormat("es-SV",{style:"currency",currency:"USD"}).format(Number(v)||0)}
 function modal(title,html,options={}){const previous=$("#modal");if(previous)previous.remove();document.body.classList.add("modal-open");const fullScreen=options.fullScreen??/solicitar tienda|agregar producto|editar producto|confirmar compra|nueva dirección|editar dirección|mis pedidos|panel vendedor|administración/i.test(String(title));document.body.insertAdjacentHTML("beforeend",'<div class="modal-backdrop '+(fullScreen?'modal-backdrop-full':'')+'" id="modal"><section class="modal '+(fullScreen?'modal-fullscreen':'')+'" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1"><div class="modal-header"><h2 id="modalTitle">'+esc(title)+'</h2><button class="modal-close" aria-label="Cerrar" id="closeModal" type="button">×</button></div><div class="modal-content">'+html+'</div></section></div>');const root=$("#modal"),close=()=>{root?.remove();document.body.classList.remove("modal-open");document.removeEventListener("keydown",onKey)};const onKey=e=>{if(e.key==="Escape")close()};const closeButton=$("#closeModal");if(closeButton)closeButton.onclick=close;if(root)root.addEventListener("click",e=>{if(e.target===root)close()});document.addEventListener("keydown",onKey);requestAnimationFrame(()=>closeButton?.focus())}
