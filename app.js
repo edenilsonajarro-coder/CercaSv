@@ -271,6 +271,7 @@ async function loadFeaturedStores({force=false}={}){
   else{
    const matchedIds=[...new Set((catalogMatches||[]).map(item=>String(item.negocio_id||item.negocios?.id||"")).filter(Boolean))];
    const knownIds=new Set(base.map(shop=>String(shop.id)));
+   productMatchedStores=base.filter(shop=>matchedIds.includes(String(shop.id)));
    const missingIds=matchedIds.filter(id=>!knownIds.has(id));
    if(missingIds.length){
     const {data:matchedShops,error:matchedShopsError}=await db.from("negocios")
