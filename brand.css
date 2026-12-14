@@ -4705,3 +4705,22 @@ footer strong span{color:#755314!important}
   }
   header .nav .nav-actions>#cartBtn .cart-badge{top:-6px!important;right:-6px!important}
 }
+
+
+/* Selector de ubicación y cobertura del piloto */
+.location-picker-form{gap:14px}
+.location-current-card{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #dce8df;border-radius:15px;background:#f0f6ef}
+.location-current-icon{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border-radius:13px;background:#dcebe0;color:#20513d}
+.location-current-card>div{display:grid;gap:3px}
+.location-current-card small,.location-current-card span{font-size:12px;color:#68766d}
+.location-current-card strong{font-size:16px;color:#214d3b}
+.location-picker-form select,.location-picker-form input:not([type=checkbox]){width:100%;min-height:45px;padding:11px 12px;border:1px solid #dce5df;border-radius:11px;background:#fff;color:#214d3b;font:inherit}
+.location-future-note{padding:13px 14px;border:1px dashed #d6dfd8;border-radius:12px;background:#fafbf8}
+.location-future-note b{color:#214d3b;font-size:13px}
+.location-future-note p{margin:5px 0 0;color:#647168;font-size:12px;line-height:1.5}
+.location-gps-panel{display:grid;gap:10px;padding:13px;border:1px solid #e2e8e3;border-radius:12px}
+.location-gps-panel>.btn{display:flex;align-items:center;justify-content:center;gap:8px}
+.location-gps-panel>.btn .cs-icon{width:18px;height:18px}
+.location-gps-confirm{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#344b3d}
+.location-gps-confirm input{width:17px;height:17px;accent-color:#20513d}
+.location-gps-panel>small{color:#68766d;font-size:11px;line-height:1.45}
