@@ -65,7 +65,7 @@ Deno.serve(async (req: Request) => {
       return json({ error: "El pedido ya no está en una etapa de seguimiento." }, 409);
     }
 
-    if (!orsKey) return json({ error: "Falta configurar la clave de rutas ORS_API_KEY en Supabase.", code: "route_provider_not_configured" }, 503);
+    if (!orsKey) return json({ error: "Falta configurar la clave de rutas ORS_API_KEY en Supabase.", code: "route_provider_not_configured" }, 200);
 
     const origin: [number, number] = [Number(tracking.longitude), Number(tracking.latitude)];
     const controller = new AbortController();
