@@ -287,7 +287,7 @@ async function loadFeaturedStores({force=false}={}){
  if(hasGps)featuredStores.sort((a,b)=>shopDistance(a)-shopDistance(b)||String(a.nombre||"").localeCompare(String(b.nombre||""),"es"));else featuredStores.sort((a,b)=>String(a.nombre||"").localeCompare(String(b.nombre||""),"es"));
  if(count)count.textContent=featuredStores.length+(featuredStores.length===48?"+":"")+" negocio"+(featuredStores.length===1?"":"s");
  const area=[municipality,department].filter(Boolean).join(", ")||"tu zona",headerLocation=$("#locationLabel");
- if(headerLocation)headerLocation.textContent=hasGps?"Cerca de mí":department+(municipality?" · "+municipality:"");
+ if(headerLocation)headerLocation.textContent=hasGps?"Cerca de mí":municipality||department;
  const heading=$("#storesHeading"),subtitle=$("#storesLocationLabel");
  if(heading)heading.textContent=query?"Tiendas que coinciden":"Tiendas cerca de ti";
  if(subtitle)subtitle.textContent=query?"Negocios que coinciden con “"+query+"” en "+(hasGps?"tu zona":area):hasGps?"Negocios disponibles ordenados por distancia desde tu ubicación":"Negocios en "+area;
@@ -461,7 +461,7 @@ function updateNav(){
  const login=$("#loginBtn");if(login){login.hidden=!!user;login.onclick=()=>user?accountMenu():authModal("login")}
  const seller=$("#sellerBtn");
  if(seller){
-  seller.textContent="＋ Vender";
+  seller.innerHTML='<svg class="cs-icon" aria-hidden="true"><use href="#cs-store"/></svg><span class="action-label">Vender</span>';
   seller.title="Crear o administrar un negocio";
   seller.hidden=!!user;
   seller.onclick=()=>authModal("registro");
