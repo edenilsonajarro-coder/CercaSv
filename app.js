@@ -146,6 +146,7 @@ async function loadFeaturedStores(){
  featuredStores=data||[];
  if(count)count.textContent=featuredStores.length+(featuredStores.length===48?"+":"")+" negocio"+(featuredStores.length===1?"":"s");
  const area=[municipality,department].filter(Boolean).join(", ")||"tu zona";
+ const headerLocation=$("#locationLabel");if(headerLocation)headerLocation.textContent=department+(municipality?" · "+municipality:"");
  const heading=$("#storesHeading"),subtitle=$("#storesLocationLabel");
  if(heading)heading.textContent=query?"Tiendas que coinciden":"Tiendas cerca de ti";
  if(subtitle)subtitle.textContent=query?"Negocios que coinciden con “"+query+"” en "+area:"Negocios en "+area;
