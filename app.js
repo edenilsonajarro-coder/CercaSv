@@ -653,7 +653,7 @@ async function checkout(){
  root.querySelectorAll("[data-pickup-arrived]").forEach(button=>button.addEventListener("click",()=>confirmPickupArrival(button.dataset.pickupArrived,button)));
  root.querySelectorAll("[data-route-estimate]").forEach(element=>renderOrderRouteEstimate(element));
  if(buyerOrderTrackingChannel)db.removeChannel(buyerOrderTrackingChannel);
- buyerOrderTrackingChannel=bindOrderTrackingRealtime(()=>{if($("#pageScreen")&&!$("#pageScreen").hidden&&activeWorkspace==="comprador")buyerOrdersPage()});
+ buyerOrderTrackingChannel=bindOrderTrackingRealtime(()=>{if($("#buyerOrdersList")&&activeWorkspace==="comprador")buyerOrdersPage()});
  applyOrderFilters();
  root.querySelectorAll("[data-cancel]").forEach(b=>b.onclick=async()=>{
   if(!confirm("¿Cancelar este pedido y devolver el stock?"))return;
@@ -794,7 +794,7 @@ async function sellerOrders(shop,options={}){
  $("#refreshSellerOrders")?.addEventListener("click",()=>sellerOrders(shop));
  $("#modal").querySelectorAll("[data-route-estimate]").forEach(element=>renderOrderRouteEstimate(element));
  if(sellerOrderTrackingChannel)db.removeChannel(sellerOrderTrackingChannel);
- sellerOrderTrackingChannel=db.channel("seller-order-tracking-"+String(shop.id)).on("postgres_changes",{event:"*",schema:"public",table:"order_tracking"},payload=>{const orderId=String(payload.new?.order_id||payload.old?.order_id||"");if(orders.some(o=>String(o.id)===orderId))sellerOrders(shop,options)}).subscribe();
+ sellerOrderTrackingChannel=db.channel("seller-order-tracking-"+String(shop.id)).on("postgres_changes",{event:"*",schema:"public",table:"order_tracking"},payload=>{const orderId=String(payload.new?.order_id||payload.old?.order_id||"");if($("#modal #refreshSellerOrders")&&orders.some(o=>String(o.id)===orderId))sellerOrders(shop,options)}).subscribe();
  $("#modal").querySelectorAll("[data-parcel-quote]").forEach(form=>form.onsubmit=async e=>{e.preventDefault();const btn=form.querySelector("button"),fd=new FormData(form);btn.disabled=true;btn.textContent="Enviando…";const {error}=await db.rpc("cotizar_encomienda",{p_pedido_id:form.dataset.parcelQuote,p_empresa:String(fd.get("empresa")).trim(),p_costo:Number(fd.get("costo"))});if(error){notify(error.message||"No se pudo guardar la cotización.");btn.disabled=false;btn.textContent="Enviar propuesta de costo"}else{notify("Propuesta enviada al comprador.");sellerOrders(shop)}});
  $("#modal").querySelectorAll("[data-assign-courier]").forEach(form=>form.onsubmit=async e=>{e.preventDefault();const button=form.querySelector("button"),email=String(new FormData(form).get("courier_email")||"").trim();button.disabled=true;button.textContent="Asignando…";const {error}=await db.rpc("cercasv_assign_delivery",{p_order_id:form.dataset.assignCourier,p_courier_email:email});if(error){notify(error.message||"No se pudo asignar el repartidor.");button.disabled=false;button.textContent="Asignar repartidor";return}notify("Repartidor asignado correctamente.");sellerOrders(shop,options)});
  $("#modal").querySelectorAll("[data-status]").forEach(select=>select.onchange=async()=>{const currentOrder=orders.find(o=>o.id===select.dataset.status),oldStatus=currentOrder?.estado;select.disabled=true;const {error}=await db.rpc("actualizar_estado_pedido",{p_pedido_id:select.dataset.status,p_nuevo_estado:select.value});if(error){notify(error.message||"No se pudo actualizar el pedido.");select.disabled=false;select.value=oldStatus||select.value}else{notify("Estado del pedido actualizado.");sellerOrders(shop)}});
