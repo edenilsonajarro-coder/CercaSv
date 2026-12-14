@@ -667,7 +667,7 @@ function locationModal(){
   navigator.geolocation.getCurrentPosition(position=>{
    const next={departamento:"Cabañas",municipio:"",latitud:position.coords.latitude,longitud:position.coords.longitude,mode:"gps"};
    saveStoredJSON("cercasv_location",next);
-   $("#modal")?.remove();filter();loadFeaturedStores();notify("Ubicación activada. Negocios ordenados por distancia.");
+   $("#modal")?.remove();document.body.classList.remove("modal-open");filter();loadFeaturedStores();notify("Ubicación activada. Negocios ordenados por distancia.");
   },error=>{
    if(button){button.disabled=false;button.textContent="⌖ Usar mi ubicación actual"}
    if(status)status.textContent=error.code===1?"No diste permiso. Puedes elegir tu municipio manualmente.":"No pudimos obtener tu ubicación. Comprueba el GPS e inténtalo de nuevo.";
@@ -677,7 +677,7 @@ function locationModal(){
   e.preventDefault();const f=new FormData(form),departamento="Cabañas",municipio=String(f.get("municipio")||"").trim();
   saveStoredJSON("cercasv_location",{departamento,municipio,mode:"manual"});
   const label=$("#locationLabel");if(label)label.textContent=departamento+(municipio?" · "+municipio:"");
-  $("#modal")?.remove();filter();loadFeaturedStores();notify("Ubicación actualizada");
+  $("#modal")?.remove();document.body.classList.remove("modal-open");filter();loadFeaturedStores();notify("Ubicación actualizada");
  };
 }
 const DEFAULT_NOTIFICATION_PREFERENCES={pedidos:true,promociones:false,novedades:true};
