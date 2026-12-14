@@ -54,6 +54,13 @@ function beginOrderLocationTracking(orderId,trackingType,button,onStarted){
   notify(message);if(button){button.disabled=false;button.textContent=trackingType==="pickup"?"Voy en camino":"Compartir ubicación"}
  },{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
 }
+async function endOrderLocationTracking(orderId,trackingType,button,onEnded){
+ if(button){button.disabled=true;button.textContent="Deteniendo…"}
+ const {error}=await db.rpc("cercasv_set_order_tracking",{p_order_id:String(orderId),p_tracking_type:trackingType,p_action:"stop"});
+ if(error){notify(error.message||"No se pudo detener el seguimiento.");if(button){button.disabled=false;button.textContent="Dejar de compartir ubicación"}return}
+ stopOrderLocationWatch(orderId);notify("Dejaste de compartir tu ubicación.");
+ if(onEnded)onEnded();
+}
 async function confirmPickupArrival(orderId,button){
  if(button){button.disabled=true;button.textContent="Confirmando llegada…"}
  const {error}=await db.rpc("cercasv_set_order_tracking",{p_order_id:String(orderId),p_tracking_type:"pickup",p_action:"arrived"});
@@ -607,7 +614,7 @@ async function checkout(){
   if(method.title==="Delivery"&&status==="en_camino"){
    trackingPanel=trackingFresh?'<section class="order-live-tracking" data-route-estimate="'+esc(o.id)+'" data-tracking-type="delivery"><div><b>Repartidor en camino</b><small>Ubicación compartida temporalmente</small></div><strong class="tracking-eta">Calculando ruta…</strong><small class="tracking-attribution">© openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors</small></section>':'<section class="order-live-tracking is-waiting"><b>Tu pedido va en camino</b><small>El repartidor aún no ha activado la ubicación compartida. El tiempo estimado aparecerá cuando esté disponible.</small></section>';
   }else if(method.title==="Recogida en local"&&status==="listo_recoger"){
-   trackingPanel=tracking?.status==="arrived"?'<section class="order-live-tracking is-arrived"><b>Ya llegaste a la tienda</b><small>La tienda ya puede ver que estás en el establecimiento.</small></section>':trackingFresh?'<section class="order-live-tracking" data-route-estimate="'+esc(o.id)+'" data-tracking-type="pickup"><div><b>Vas en camino a la tienda</b><small>Tu ubicación se comparte temporalmente con el negocio.</small></div><strong class="tracking-eta">Calculando ruta…</strong><small class="tracking-attribution">© openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors</small>'+ (orderTrackingWatches.has(String(o.id))?"":'<button type="button" class="btn btn-outline" data-start-pickup-tracking="'+esc(o.id)+'">Reanudar ubicación</button>')+'<button type="button" class="btn btn-outline" data-pickup-arrived="'+esc(o.id)+'">Ya llegué a la tienda</button></section>':'<section class="order-live-tracking is-waiting"><b>Tu pedido está listo para recoger</b><small>Indica cuándo salgas para que la tienda pueda estimar tu llegada.</small><button type="button" class="btn btn-primary" data-start-pickup-tracking="'+esc(o.id)+'">Voy en camino</button></section>';
+   trackingPanel=tracking?.status==="arrived"?'<section class="order-live-tracking is-arrived"><b>Ya llegaste a la tienda</b><small>La tienda ya puede ver que estás en el establecimiento.</small></section>':trackingFresh?'<section class="order-live-tracking" data-route-estimate="'+esc(o.id)+'" data-tracking-type="pickup"><div><b>Vas en camino a la tienda</b><small>Tu ubicación se comparte temporalmente con el negocio.</small></div><strong class="tracking-eta">Calculando ruta…</strong><small class="tracking-attribution">© openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors</small>'+(orderTrackingWatches.has(String(o.id))?'<button type="button" class="btn btn-outline" data-stop-pickup-tracking="'+esc(o.id)+'">Dejar de compartir ubicación</button>':'<button type="button" class="btn btn-outline" data-start-pickup-tracking="'+esc(o.id)+'">Reanudar ubicación</button>')+'<button type="button" class="btn btn-outline" data-pickup-arrived="'+esc(o.id)+'">Ya llegué a la tienda</button></section>':'<section class="order-live-tracking is-waiting"><b>Tu pedido está listo para recoger</b><small>Indica cuándo salgas para que la tienda pueda estimar tu llegada.</small><button type="button" class="btn btn-primary" data-start-pickup-tracking="'+esc(o.id)+'">Voy en camino</button></section>';
   }
   const progress=status==="cancelado"?'<div class="order-progress cancelled"><span>Pedido cancelado</span></div>':'<div class="order-progress"><ol>'+method.steps.map((step,i)=>'<li class="'+(i<idx?"done":i===idx?"current":"")+'"><span>'+(i<idx?"✓":i+1)+'</span><small>'+method.labels[step]+'</small></li>').join("")+'</ol></div>';
   const parcelInfo=o.metodo_entrega==="encomienda"?'<div class="buyer-parcel-meta">'+(o.empresa_encomienda?'<span>Empresa: '+esc(o.empresa_encomienda)+'</span>':"")+'<span>Envío: '+money(o.costo_envio)+'</span></div>':"";
@@ -651,6 +658,7 @@ async function checkout(){
  $("#buyerOrdersSearch")?.addEventListener("input",applyOrderFilters);
  root.querySelectorAll("[data-start-pickup-tracking]").forEach(button=>button.addEventListener("click",()=>beginOrderLocationTracking(button.dataset.startPickupTracking,"pickup",button,()=>buyerOrdersPage())));
  root.querySelectorAll("[data-pickup-arrived]").forEach(button=>button.addEventListener("click",()=>confirmPickupArrival(button.dataset.pickupArrived,button)));
+  root.querySelectorAll("[data-stop-pickup-tracking]").forEach(button=>button.addEventListener("click",()=>endOrderLocationTracking(button.dataset.stopPickupTracking,"pickup",button,()=>buyerOrdersPage())));
  root.querySelectorAll("[data-route-estimate]").forEach(element=>renderOrderRouteEstimate(element));
  if(buyerOrderTrackingChannel)db.removeChannel(buyerOrderTrackingChannel);
  buyerOrderTrackingChannel=bindOrderTrackingRealtime(()=>{if($("#buyerOrdersList")&&activeWorkspace==="comprador")buyerOrdersPage()});
