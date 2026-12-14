@@ -4676,3 +4676,32 @@ footer strong span{color:#755314!important}
     z-index:2!important;
   }
 }
+
+
+/* Carrito: mismo badge flotante que notificaciones, icono oscuro legible */
+#cartBtn{position:relative!important}
+#cartBtn>.cs-icon{
+  color:var(--cs-forest,#214D3B)!important;
+  stroke:currentColor!important;
+  fill:none!important;
+  stroke-width:2!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+#cartBtn .cart-badge{
+  top:-6px!important;
+  right:-6px!important;
+  border-color:#fff!important;
+}
+@media(max-width:760px){
+  header .nav .nav-actions>#cartBtn>.cs-icon{
+    display:block!important;
+    width:25px!important;
+    height:25px!important;
+    flex:0 0 25px!important;
+    color:var(--cs-forest,#214D3B)!important;
+    stroke:currentColor!important;
+    fill:none!important;
+  }
+  header .nav .nav-actions>#cartBtn .cart-badge{top:-6px!important;right:-6px!important}
+}
