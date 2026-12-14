@@ -4342,3 +4342,64 @@ footer strong span{color:#755314!important}
 .product-detail-subtotal small{color:var(--cs-muted);font-size:10px}
 .product-detail-subtotal strong{color:var(--cs-orange);font-size:17px;font-weight:900}
 @media(max-width:380px){.product-detail-purchase{grid-template-columns:1fr}.product-detail-subtotal{text-align:left}}
+
+
+/* Home discovery v1 · jerarquía compacta, catálogo legible y estados honestos */
+.seller-discovery-hero{
+  min-height:218px;
+  grid-template-columns:minmax(0,1.25fr) minmax(190px,.75fr);
+  gap:18px;
+  padding-inline:clamp(18px,3vw,30px);
+  border-radius:22px;
+}
+.seller-discovery-hero .hero-copy{padding:23px 0}
+.seller-discovery-hero h1{font-size:clamp(27px,3.3vw,39px);letter-spacing:-1.1px}
+.seller-discovery-hero .hero-copy>p{font-size:13px;line-height:1.55}
+.seller-discovery-hero .seller-hero-art{min-height:170px;padding:12px}
+.seller-hero-card{width:min(100%,290px);gap:11px;padding:18px;border-radius:18px}
+.seller-hero-card>strong{font-size:18px;line-height:1.25}
+.featured-stores-section{padding-top:clamp(18px,3vw,28px)}
+.featured-stores-section .section-head{gap:12px;margin-bottom:13px}
+.featured-stores-section .section-head h2{font-size:clamp(20px,2.5vw,26px);letter-spacing:-.45px}
+.featured-stores-section .section-head p{margin-top:4px;font-size:12px}
+.featured-store-card{border-radius:17px}
+.featured-store-heading .featured-store-logo{border-radius:13px}
+.featured-store-meta .store-approved-label{background:#EAF3E8;border-color:#D7E7D2;color:#315D3B}
+.featured-store-meta .store-approved-label i{background:#4D8A49}
+.featured-product{background:var(--cs-card)}
+.featured-product-image{height:88px;background:var(--cs-surface-soft)}
+.featured-product-open strong{font-variant-numeric:tabular-nums}
+.featured-product-add{width:30px;height:30px}
+.featured-store-visit{min-height:39px}
+.featured-stores-grid[aria-busy="true"]{opacity:.78}
+@media(max-width:760px){
+ .seller-discovery-hero{grid-template-columns:minmax(0,1fr);gap:0;padding:0 17px;min-height:0;border-radius:17px}
+ .seller-discovery-hero .hero-copy{padding:18px 0 17px}
+ .seller-discovery-hero h1{max-width:520px;font-size:clamp(25px,7vw,32px);line-height:1.08;letter-spacing:-.8px}
+ .seller-discovery-hero .hero-copy>p{max-width:520px;margin-top:9px;font-size:12px;line-height:1.45}
+ .seller-discovery-hero .hero-buttons{margin-top:12px}
+ .seller-discovery-hero .hero-buttons .btn{width:auto;min-height:42px;padding-inline:15px;font-size:12px}
+ .seller-discovery-hero .seller-hero-art{display:none}
+ .seller-hero-note{margin-top:8px;font-size:9px}
+ .featured-stores-section{padding-top:19px}
+ .featured-store-card{padding:12px;border-radius:15px}
+ .featured-store-heading{gap:9px}
+ .featured-store-heading .featured-store-logo{flex-basis:45px;width:45px;height:45px}
+ .featured-store-title h3{font-size:16px}
+ .featured-store-description{margin-top:9px;font-size:12px}
+ .featured-products-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .featured-product-image{height:66px}
+ .featured-product-open{padding:5px}
+ .featured-product-name{font-size:10px}
+ .featured-product-open strong{font-size:10px}
+ .featured-product-add{right:4px;top:4px;width:25px;height:25px}
+ .featured-store-footer{gap:7px}
+ .featured-store-visit{width:100%;justify-content:center;margin:2px 0 0}
+}
+@media(max-width:360px){
+ .featured-products-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .featured-product-image{height:78px}
+}
+@media(prefers-reduced-motion:reduce){
+ .featured-store-card,.featured-store-card:hover{transition:none;transform:none}
+}
