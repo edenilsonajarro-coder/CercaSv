@@ -74,7 +74,7 @@ async function renderOrderRouteEstimate(element){
 function paintOrderRouteEstimate(element,data,error){
  const target=element?.querySelector(".tracking-eta");if(!target)return;
  if(data?.duration_min!=null){
-  target.textContent=data.duration_min+" min aprox. · "+(data.distance_m/1000).toFixed(1)+" km";
+  target.textContent=data.duration_min+" min aprox. · "+(data.distance_m/1000).toFixed(1)+" km por carretera";
   const attribution=element.querySelector(".tracking-attribution");if(attribution)attribution.textContent=data.attribution||"";
  }else{
   const message=data?.error||error?.message||"No se pudo calcular la ruta.";
