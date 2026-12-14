@@ -4118,3 +4118,59 @@ footer strong span{color:#755314!important}
  :root:not([data-theme="light"]) .buyer-order-explanation,
  :root:not([data-theme="light"]) .buyer-order-costs{background:#1E3026;color:#BDCCBE}
 }
+
+
+/* CercaSV · Home centrado en descubrir negocios y atraer vendedores */
+#productos[hidden]{display:none!important}
+.seller-discovery-hero{
+ display:grid;grid-template-columns:minmax(0,1.2fr) minmax(220px,.8fr);
+ align-items:center;gap:22px;padding:0 30px;min-height:260px;
+ background:linear-gradient(115deg,#EAF0E4 0%,#F7F5EC 62%,#F4EBDD 100%);
+ border-color:#DCE5D7;
+}
+.seller-discovery-hero .hero-copy{padding:30px 0}
+.seller-discovery-hero h1{max-width:680px;font-size:clamp(30px,4vw,46px);line-height:1.06}
+.seller-discovery-hero h1 em{color:#805B19}
+.seller-discovery-hero .hero-copy>p{max-width:560px}
+.seller-discovery-hero .hero-buttons{margin-top:20px}
+.seller-discovery-hero .hero-buttons .btn{min-height:48px}
+.seller-hero-note{display:block;margin-top:11px;color:var(--cs-muted);font-size:10px;line-height:1.45}
+.seller-discovery-hero .seller-hero-art{display:grid;place-items:center;min-height:210px;padding:20px}
+.seller-hero-card{
+ display:grid;gap:15px;width:min(100%,330px);padding:23px;
+ border:1px solid #D9E3D4;border-radius:22px;
+ background:linear-gradient(145deg,#FFFFFFE8,#F5F8F0);
+ box-shadow:0 18px 38px rgba(27,59,43,.10);
+ transform:rotate(1.5deg);
+}
+.seller-hero-card>span{color:#63804D;font-size:9px;font-weight:900;letter-spacing:1.2px}
+.seller-hero-card>strong{color:#194B37;font-size:23px;line-height:1.15;letter-spacing:-.6px}
+.seller-hero-pills{display:flex;flex-wrap:wrap;gap:7px}
+.seller-hero-pills i{padding:7px 10px;border:1px solid #DFE8D9;border-radius:999px;background:#EEF4E9;color:#315D3B;font-size:10px;font-style:normal;font-weight:800}
+.featured-stores-section{scroll-margin-top:18px}
+.featured-stores-section .section-head{align-items:flex-end}
+.search-products-section{scroll-margin-top:18px}
+@media(max-width:760px){
+ .seller-discovery-hero{grid-template-columns:minmax(0,1fr);gap:0;padding:0 20px;min-height:0}
+ .seller-discovery-hero .hero-copy{padding:25px 0 4px}
+ .seller-discovery-hero h1{font-size:clamp(29px,8vw,38px);letter-spacing:-1.4px}
+ .seller-discovery-hero .hero-copy>p{font-size:14px;line-height:1.55}
+ .seller-discovery-hero .hero-buttons{margin-top:15px}
+ .seller-discovery-hero .hero-buttons .btn{width:100%;justify-content:center}
+ .seller-discovery-hero .seller-hero-art{min-height:0;padding:14px 0 22px}
+ .seller-hero-card{width:100%;max-width:none;padding:17px;gap:11px;transform:none}
+ .seller-hero-card>strong{font-size:19px}
+ .seller-hero-pills i{padding:6px 9px}
+}
+@media(prefers-color-scheme:dark){
+ :root:not([data-theme="light"]) .seller-discovery-hero{background:linear-gradient(115deg,#1C3024 0%,#17251F 65%,#243A2A 100%);border-color:#344A3C}
+ :root:not([data-theme="light"]) .seller-hero-card{background:linear-gradient(145deg,#203D2D,#17251F);border-color:#385746;box-shadow:0 18px 38px rgba(0,0,0,.2)}
+ :root:not([data-theme="light"]) .seller-hero-card>span{color:#C3E7A7}
+ :root:not([data-theme="light"]) .seller-hero-card>strong{color:#F0F4EA}
+ :root:not([data-theme="light"]) .seller-hero-pills i{background:#263B2F;border-color:#49614F;color:#DCE8D8}
+}
+[data-theme="dark"] .seller-discovery-hero{background:linear-gradient(115deg,#1C3024 0%,#17251F 65%,#243A2A 100%);border-color:#344A3C}
+[data-theme="dark"] .seller-hero-card{background:linear-gradient(145deg,#203D2D,#17251F);border-color:#385746}
+[data-theme="dark"] .seller-hero-card>span{color:#C3E7A7}
+[data-theme="dark"] .seller-hero-card>strong{color:#F0F4EA}
+[data-theme="dark"] .seller-hero-pills i{background:#263B2F;border-color:#49614F;color:#DCE8D8}
