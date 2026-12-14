@@ -4199,3 +4199,16 @@ footer strong span{color:#755314!important}
 @media(prefers-color-scheme:dark){
  :root:not([data-theme="light"]) .storefront-back{background:#17251F;border-color:#344A3C;color:#E5EEDF}
 }
+
+
+/* Navegación final: cuatro accesos para comprador y espacio para el contenido */
+@media(max-width:760px){
+ #bottomNav.cs-bottom-nav{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ #bottomNav.cs-bottom-nav[data-workspace="vendedor"],
+ #bottomNav.cs-bottom-nav[data-workspace="admin"]{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ #bottomNav.cs-bottom-nav[data-workspace="repartidor"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+ html{scroll-padding-bottom:calc(108px + env(safe-area-inset-bottom))}
+ main.wrap{padding-bottom:16px!important}
+}
+#productos[hidden]{display:none!important}
