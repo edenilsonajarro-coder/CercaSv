@@ -136,7 +136,7 @@ async function loadFeaturedStores({force=false}={}){
  if(force)base=null;
  if(!base){
   host.innerHTML='<div class="stores-loading"><span class="store-loader"></span><p>Buscando negocios de tu zona…</p></div>';
-  let request=db.from("negocios").select("id,nombre,municipio,departamento,categoria,logo_url,portada_url,metodos_entrega,modalidad_atencion,latitud,longitud").eq("estado","aprobado");
+  let request=db.from("negocios").select("id,nombre,descripcion,municipio,departamento,categoria,logo_url,portada_url,metodos_entrega,modalidad_atencion,latitud,longitud").eq("estado","aprobado");
   if(department)request=request.eq("departamento",department);
   if(municipality&&!hasGps)request=request.eq("municipio",municipality);
   const {data,error}=await request.limit(48);
