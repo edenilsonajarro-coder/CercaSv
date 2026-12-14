@@ -4519,3 +4519,53 @@ footer strong span{color:#755314!important}
   .nav-actions .btn{min-height:55px}
   .nav-actions .action-label{font-size:9px}
 }
+
+
+/* Hotfix: evitar que estilos heredados estrechen las acciones de cabecera */
+@media(max-width:760px){
+  header .nav .nav-actions{
+    display:grid!important;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    align-items:stretch!important;
+    gap:7px!important;
+    width:100%!important;
+  }
+  header .nav .nav-actions>button{
+    display:flex!important;
+    flex:initial!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    height:auto!important;
+    min-height:62px!important;
+    padding:7px 2px!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:5px!important;
+    overflow:hidden!important;
+    white-space:nowrap!important;
+    border-radius:13px!important;
+  }
+  header .nav .nav-actions>button .action-label,
+  header .nav .nav-actions>button #locationLabel{
+    display:block!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+    white-space:nowrap!important;
+    writing-mode:horizontal-tb!important;
+    word-break:normal!important;
+    overflow-wrap:normal!important;
+    text-align:center!important;
+    font-size:10px!important;
+    line-height:1.15!important;
+  }
+  header .nav .nav-actions>button .cs-icon{display:block!important;flex:0 0 19px!important}
+  header .nav .nav-actions>#notificationBtn{width:100%!important;height:auto!important;flex:initial!important;border-radius:13px!important}
+  header .nav .nav-actions>#sellerBtn{background:var(--cs-ink)!important;color:#fff!important;border-color:var(--cs-ink)!important}
+  header .nav .nav-actions>#cartBtn{position:relative!important}
+  header .nav .nav-actions>#cartBtn #cartCount{position:absolute!important;top:3px!important;right:calc(50% - 25px)!important;transform:none!important}
+}
