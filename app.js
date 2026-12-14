@@ -121,34 +121,36 @@ function renderCatalogCategories(){
  const categories=["Todo",...catalogCategories.map(x=>x.nombre)];
  host.innerHTML=categories.map(name=>'<button type="button" class="category-pill '+(activeCategory===name?"active":"")+'" data-category="'+esc(name)+'" aria-pressed="'+(activeCategory===name?"true":"false")+'">'+esc(name)+'</button>').join("");
 }
-let featuredStores=[];
-async function loadFeaturedStores(){
+let featuredStores=[],featuredStoresCache=null,featuredStoresCacheKey="",featuredStoresCacheAt=0;
+async function loadFeaturedStores({force=false}={}){
  const host=$("#featuredStores"),count=$("#storesCount");if(!host)return;
- host.innerHTML='<div class="stores-loading"><span class="store-loader"></span><p>Buscando negocios de tu zona…</p></div>';
  const location=readStoredJSON("cercasv_location",catalogLocation)||catalogLocation;
  const department=String(location?.departamento||"Cabañas").trim();
  const municipality=String(location?.municipio||"").trim();
  const hasGps=location?.mode==="gps"&&location.latitud!=null&&location.longitud!=null&&Number.isFinite(Number(location.latitud))&&Number.isFinite(Number(location.longitud));
  const userLat=hasGps?Number(location.latitud):null,userLon=hasGps?Number(location.longitud):null;
- const query=String($("#searchInput")?.value||"").trim().replace(/[^\p{L}\p{N}\s_-]/gu," ").replace(/\s+/g," ").slice(0,80);
+ const cacheKey=[department,municipality,hasGps?userLat.toFixed(3):"",hasGps?userLon.toFixed(3):""].join("|");
  const distanceKm=(lat1,lon1,lat2,lon2)=>{const rad=n=>n*Math.PI/180,dLat=rad(lat2-lat1),dLon=rad(lon2-lon1),a=Math.sin(dLat/2)**2+Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(dLon/2)**2;return 6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a))};
  const shopDistance=shop=>Number.isFinite(Number(shop.latitud))&&Number.isFinite(Number(shop.longitud))?distanceKm(userLat,userLon,Number(shop.latitud),Number(shop.longitud)):Number.POSITIVE_INFINITY;
- let request=db.from("negocios")
-  .select("id,nombre,descripcion,municipio,departamento,categoria,logo_url,portada_url,metodos_entrega,modalidad_atencion,estado,latitud,longitud")
-  .eq("estado","aprobado");
- if(department)request=request.eq("departamento",department);
- if(municipality&&!hasGps)request=request.eq("municipio",municipality);
- if(query)request=request.or("nombre.ilike.%"+query+"%,descripcion.ilike.%"+query+"%,categoria.ilike.%"+query+"%");
- const {data,error}=await request.order("nombre",{ascending:true}).limit(48);
- if(error){
-  console.warn("Featured stores:",error);
-  if(count)count.textContent="";
-  host.innerHTML='<div class="stores-empty"><span>⌂</span><h3>No pudimos cargar los negocios</h3><p>Comprueba tu conexión e inténtalo de nuevo.</p><button type="button" class="btn btn-outline" id="retryFeaturedStores">Reintentar</button></div>';
-  $("#retryFeaturedStores")?.addEventListener("click",loadFeaturedStores);
-  return;
+ let base=featuredStoresCacheKey===cacheKey&&featuredStoresCache&&Date.now()-featuredStoresCacheAt<120000?featuredStoresCache:null;
+ if(force)base=null;
+ if(!base){
+  host.innerHTML='<div class="stores-loading"><span class="store-loader"></span><p>Buscando negocios de tu zona…</p></div>';
+  let request=db.from("negocios").select("id,nombre,municipio,departamento,categoria,logo_url,portada_url,metodos_entrega,modalidad_atencion,latitud,longitud").eq("estado","aprobado");
+  if(department)request=request.eq("departamento",department);
+  if(municipality&&!hasGps)request=request.eq("municipio",municipality);
+  const {data,error}=await request.limit(48);
+  if(error){
+   console.warn("Featured stores:",error);if(count)count.textContent="";
+   host.innerHTML='<div class="stores-empty"><span>⌂</span><h3>No pudimos cargar los negocios</h3><p>Comprueba tu conexión e inténtalo de nuevo.</p><button type="button" class="btn btn-outline" id="retryFeaturedStores">Reintentar</button></div>';
+   $("#retryFeaturedStores")?.addEventListener("click",()=>loadFeaturedStores({force:true}));return;
+  }
+  base=data||[];featuredStoresCache=base;featuredStoresCacheKey=cacheKey;featuredStoresCacheAt=Date.now();
  }
- featuredStores=(data||[]).slice();
+ const query=String($("#searchInput")?.value||"").trim().toLocaleLowerCase("es");
+ featuredStores=base.filter(shop=>!query||[shop.nombre,shop.categoria,shop.descripcion].some(value=>String(value||"").toLocaleLowerCase("es").includes(query)));
  if(hasGps)featuredStores.sort((a,b)=>shopDistance(a)-shopDistance(b)||String(a.nombre||"").localeCompare(String(b.nombre||""),"es"));
+ else featuredStores.sort((a,b)=>String(a.nombre||"").localeCompare(String(b.nombre||""),"es"));
  if(count)count.textContent=featuredStores.length+(featuredStores.length===48?"+":"")+" negocio"+(featuredStores.length===1?"":"s");
  const area=[municipality,department].filter(Boolean).join(", ")||"tu zona";
  const headerLocation=$("#locationLabel");if(headerLocation)headerLocation.textContent=hasGps?"Cerca de mí":department+(municipality?" · "+municipality:"");
@@ -156,86 +158,18 @@ async function loadFeaturedStores(){
  if(heading)heading.textContent=query?"Tiendas que coinciden":"Tiendas cerca de ti";
  if(subtitle)subtitle.textContent=query?"Negocios que coinciden con “"+query+"” en "+(hasGps?"tu zona":area):hasGps?"Negocios disponibles ordenados por distancia desde tu ubicación":"Negocios en "+area;
  if(!featuredStores.length){
-  host.innerHTML='<div class="stores-empty"><span>⌂</span><h3>'+(query?'No encontramos tiendas para “'+esc(query)+'”':'Aún no hay negocios en '+esc(hasGps?"tu zona":area))+'</h3><p>'+(query?'Prueba con otro nombre, categoría o busca un producto.':'Estamos preparando nuevos negocios locales para esta zona.')+'</p></div>';
-  return;
+  host.innerHTML='<div class="stores-empty"><span>⌂</span><h3>'+(query?'No encontramos tiendas para “'+esc(query)+'”':'Aún no hay negocios en '+esc(hasGps?"tu zona":area))+'</h3><p>'+(query?'Prueba con otro nombre, categoría o busca un producto.':'Estamos preparando nuevos negocios locales para esta zona.')+'</p></div>';return;
  }
  host.innerHTML=featuredStores.map(shop=>{
   const location=[shop.municipio,shop.departamento].filter(Boolean).join(", ");
   const methods=shop.metodos_entrega||(shop.modalidad_atencion==="recogida"?["recogida"]:shop.modalidad_atencion==="delivery"?["delivery"]:["delivery","recogida"]);
-  const delivery=methods.includes("delivery"),pickup=methods.includes("recogida");
-  const image=shop.logo_url||"";
-  const initial=String(shop.nombre||"T").trim().charAt(0).toUpperCase();
-  const km=hasGps?shopDistance(shop):Number.POSITIVE_INFINITY;
+  const delivery=methods.includes("delivery"),pickup=methods.includes("recogida"),image=shop.logo_url||"";
+  const initial=String(shop.nombre||"T").trim().charAt(0).toUpperCase(),km=hasGps?shopDistance(shop):Number.POSITIVE_INFINITY;
   const distanceLabel=Number.isFinite(km)?" · "+km.toFixed(1)+" km":"";
   return '<article class="featured-store-card"><button type="button" class="featured-store-open" data-featured-store="'+esc(shop.id)+'" aria-label="Ver tienda '+esc(shop.nombre)+'"><div class="featured-store-cover" '+(shop.portada_url?'style="background-image:linear-gradient(180deg,transparent 35%,rgba(12,28,23,.58)),url(&quot;'+esc(shop.portada_url)+'&quot;)"':'')+'><span class="store-approved-label"><i></i> Tienda verificada</span></div><div class="featured-store-main"><div class="featured-store-logo">'+(image?'<img src="'+esc(image)+'" alt="" loading="lazy" decoding="async">':'<span>'+esc(initial)+'</span>')+'</div><div class="featured-store-info"><h3>'+esc(shop.nombre)+'</h3><p>'+esc(shop.categoria||"Negocio local")+'</p><small>⌖ '+esc(location||area)+esc(distanceLabel)+'</small></div><span class="featured-store-arrow" aria-hidden="true">↗</span></div></button><div class="featured-store-footer">'+(delivery?'<span>🚚 Entrega</span>':"")+(pickup?'<span>⌂ Recogida</span>':"")+'</div></article>';
  }).join("");
  host.onclick=e=>{const button=e.target.closest("[data-featured-store]");if(button)openStore(button.dataset.featuredStore)};
 }
-
-let catalogLocation={departamento:"Cabañas",municipio:"Ilobasco"};
-let catalogMinPrice="",catalogMaxPrice="",catalogSort="newest";
-async function loadMoreCatalog(){
- if(catalogLoading||!catalogHasMore)return;
- const requestId=catalogRequestId;catalogLoading=true;
- const host=$("#emptyState");if(host)renderCatalogPagination(host);
- try{
-  const {data,error}=await db.rpc("cercasv_search_public_catalog",{
-   p_query:($("#searchInput")?.value||"").trim(),p_category:activeCategory,
-   p_department:catalogLocation?.departamento||"",p_municipality:catalogLocation?.municipio||"",
-   p_min_price:catalogMinPrice===""?null:Number(catalogMinPrice),
-   p_max_price:catalogMaxPrice===""?null:Number(catalogMaxPrice),
-   p_sort:catalogSort,p_offset:catalogOffset,p_limit:catalogPageSize
-  });
-  if(requestId!==catalogRequestId)return;
-  if(error){console.error("Public catalog search:",error);notify("No se pudo cargar el catálogo. Intenta nuevamente.");return}
-  const page=data||[];products=products.concat(page);catalogOffset+=page.length;
-  catalogHasMore=page.length===catalogPageSize;render(products);renderCatalogActiveFilters();
- }finally{
-  if(requestId===catalogRequestId){catalogLoading=false;const currentHost=$("#emptyState");if(currentHost)renderCatalogPagination(currentHost)}
- }
-}
-async function filter(){
- catalogRequestId++;catalogOffset=0;catalogHasMore=true;catalogLoading=false;products=[];
- catalogLocation=readStoredJSON("cercasv_location",catalogLocation)||{departamento:"Cabañas",municipio:"Ilobasco"};
- const query=String($("#searchInput")?.value||"").trim(),section=$("#productos");
- if(section)section.hidden=!query;
- const title=section?.querySelector(".section-head h2");if(title)title.textContent=query?"Productos encontrados":"Productos";
- if(!query){catalogHasMore=false;render([]);renderCatalogActiveFilters();return}
- const host=$("#emptyState");
- if(host)host.innerHTML='<div class="store-loading"><span class="store-loader"></span><p>Buscando productos…</p></div>';
- await loadMoreCatalog();
-}
-function scheduleCatalogFilter(){
- clearTimeout(catalogSearchTimer);
- catalogSearchTimer=setTimeout(()=>{const query=String($("#searchInput")?.value||"").trim();if(query)loadCatalogCategories();filter();loadFeaturedStores()},220);
-}
-function renderCatalogActiveFilters(){
- const active=$("#catalogActiveFilters");if(!active)return;
- const tags=[];if(activeCategory!=="Todo")tags.push(activeCategory);
- if(catalogMinPrice)tags.push("Desde "+money(catalogMinPrice));
- if(catalogMaxPrice)tags.push("Hasta "+money(catalogMaxPrice));
- active.innerHTML=tags.map(x=>'<span class="active-filter-tag">'+esc(x)+'</span>').join("")+(tags.length?'<button type="button" id="clearActiveCatalog">Limpiar</button>':"");
- $("#clearActiveCatalog")?.addEventListener("click",clearCatalogFilters);
-}
-function clearCatalogFilters(){
- catalogMinPrice="";catalogMaxPrice="";activeCategory="Todo";catalogSort="newest";
- renderCatalogCategories();const sort=$("#catalogSort");if(sort)sort.value=catalogSort;filter();
-}
-function openCatalogFilters(){
- modal("Filtrar productos",'<form id="catalogFilterForm" class="form-grid"><p>Encuentra productos dentro del presupuesto que tienes en mente.</p><div class="catalog-price-fields"><label>Precio mínimo (USD)<input name="min" type="number" min="0" step="0.01" placeholder="Ej. 5" value="'+esc(catalogMinPrice)+'"></label><label>Precio máximo (USD)<input name="max" type="number" min="0" step="0.01" placeholder="Ej. 50" value="'+esc(catalogMaxPrice)+'"></label></div><button class="btn btn-primary" type="submit">Aplicar filtros</button><button class="btn btn-outline" type="button" id="resetCatalogFilters">Limpiar filtros</button></form>');
- $("#catalogFilterForm")?.addEventListener("submit",e=>{
-  e.preventDefault();const fd=new FormData(e.currentTarget),min=String(fd.get("min")||"").trim(),max=String(fd.get("max")||"").trim();
-  if(min&&Number(min)<0||max&&Number(max)<0){notify("Los precios no pueden ser negativos.");return}
-  if(min&&max&&Number(min)>Number(max)){notify("El precio mínimo no puede superar el máximo.");return}
-  catalogMinPrice=min;catalogMaxPrice=max;$("#modal")?.remove();document.body.classList.remove("modal-open");filter();
- });
- $("#resetCatalogFilters")?.addEventListener("click",()=>{catalogMinPrice="";catalogMaxPrice="";$("#modal")?.remove();document.body.classList.remove("modal-open");filter()});
-}
-async function load(){
- storeCache.clear();
- await loadFeaturedStores();
-}
-
 async function registerAccountActivity(){
  if(!user)return true;
  const {data,error}=await db.rpc("registrar_actividad_cuenta");
