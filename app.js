@@ -46,7 +46,7 @@ function beginOrderLocationTracking(orderId,trackingType,button,onStarted){
   const {coords}=position;
   const {error}=await db.rpc("cercasv_set_order_tracking",{p_order_id:String(orderId),p_tracking_type:trackingType,p_action:"update",p_latitude:coords.latitude,p_longitude:coords.longitude,p_accuracy_m:Number.isFinite(coords.accuracy)?coords.accuracy:null});
   if(error){notify(error.message||"No se pudo iniciar el seguimiento.");if(button){button.disabled=false;button.textContent=trackingType==="pickup"?"Voy en camino":"Compartir ubicación"}return}
-  startOrderLocationWatch(orderId,trackingType,position);
+  startOrderLocationWatch(orderId,trackingType,position);orderRouteCache.delete(String(orderId));
   notify(trackingType==="pickup"?"Compartes tu ubicación con la tienda mientras te acercas.":"Ubicación compartida con el comprador.");
   if(onStarted)onStarted();
  },error=>{
@@ -58,14 +58,14 @@ async function endOrderLocationTracking(orderId,trackingType,button,onEnded){
  if(button){button.disabled=true;button.textContent="Deteniendo…"}
  const {error}=await db.rpc("cercasv_set_order_tracking",{p_order_id:String(orderId),p_tracking_type:trackingType,p_action:"stop"});
  if(error){notify(error.message||"No se pudo detener el seguimiento.");if(button){button.disabled=false;button.textContent="Dejar de compartir ubicación"}return}
- stopOrderLocationWatch(orderId);notify("Dejaste de compartir tu ubicación.");
+ stopOrderLocationWatch(orderId);orderRouteCache.delete(String(orderId));notify("Dejaste de compartir tu ubicación.");
  if(onEnded)onEnded();
 }
 async function confirmPickupArrival(orderId,button){
  if(button){button.disabled=true;button.textContent="Confirmando llegada…"}
  const {error}=await db.rpc("cercasv_set_order_tracking",{p_order_id:String(orderId),p_tracking_type:"pickup",p_action:"arrived"});
  if(error){notify(error.message||"No se pudo confirmar la llegada.");if(button){button.disabled=false;button.textContent="Ya llegué a la tienda"}return}
- stopOrderLocationWatch(orderId);notify("La tienda ya puede ver que llegaste.");buyerOrdersPage();
+ stopOrderLocationWatch(orderId);orderRouteCache.delete(String(orderId));notify("La tienda ya puede ver que llegaste.");buyerOrdersPage();
 }
 async function renderOrderRouteEstimate(element){
  const orderId=String(element?.dataset.routeEstimate||""),trackingType=element?.dataset.trackingType;
