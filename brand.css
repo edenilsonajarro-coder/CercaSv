@@ -4174,3 +4174,28 @@ footer strong span{color:#755314!important}
 [data-theme="dark"] .seller-hero-card>span{color:#C3E7A7}
 [data-theme="dark"] .seller-hero-card>strong{color:#F0F4EA}
 [data-theme="dark"] .seller-hero-pills i{background:#263B2F;border-color:#49614F;color:#DCE8D8}
+
+
+/* CercaSV · perfil de negocio como pantalla nativa */
+.storefront-back{
+ display:inline-flex;align-items:center;gap:8px;min-height:42px;margin:0 0 14px;padding:0 14px;
+ border:1px solid var(--cs-line);border-radius:12px;background:var(--cs-card);
+ color:var(--cs-ink);font:inherit;font-size:12px;font-weight:800;cursor:pointer;
+}
+.storefront-back:hover{border-color:var(--cs-orange);color:var(--cs-orange)}
+#pageScreen>.storefront{max-width:980px;margin:0 auto}
+#pageScreen>.storefront-back{max-width:980px}
+#pageScreen .storefront{overflow:hidden;border:1px solid var(--cs-line);border-radius:20px;background:var(--cs-card)}
+#pageScreen .store-cover{min-height:190px}
+#pageScreen .store-product-grid{padding:0 16px 18px}
+#pageScreen .store-catalog-head,#pageScreen .store-category-tabs{margin-inline:16px}
+@media(max-width:760px){
+ .storefront-back{width:100%;margin-bottom:11px}
+ #pageScreen .store-cover{min-height:145px}
+ #pageScreen .store-product-grid{padding:0 11px 14px}
+ #pageScreen .store-catalog-head,#pageScreen .store-category-tabs{margin-inline:11px}
+}
+[data-theme="dark"] .storefront-back{background:#17251F;border-color:#344A3C;color:#E5EEDF}
+@media(prefers-color-scheme:dark){
+ :root:not([data-theme="light"]) .storefront-back{background:#17251F;border-color:#344A3C;color:#E5EEDF}
+}
