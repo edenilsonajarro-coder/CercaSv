@@ -565,6 +565,9 @@ async function checkout(){
  const {data,error}=await db.from("pedidos").select("*,negocios(nombre),detalle_pedido(*)").eq("comprador_id",user.id).order("creado_en",{ascending:false});
  if(error){notify("No se pudieron cargar tus pedidos: "+error.message);return}
  const orders=data||[];
+ const trackableOrders=orders.filter(o=>(o.metodo_entrega==="delivery"&&o.estado==="en_camino")||(o.metodo_entrega==="recogida"&&o.estado==="listo_recoger"));
+ const trackingByOrder=new Map();
+ if(trackableOrders.length){const {data:trackingRows,error:trackingError}=await db.from("order_tracking").select("order_id,tracking_type,latitude,longitude,status,updated_at,expires_at").in("order_id",trackableOrders.map(o=>o.id));if(trackingError)console.warn("Buyer order tracking:",trackingError.message);(trackingRows||[]).forEach(row=>trackingByOrder.set(String(row.order_id),row))}
  const methods={
   delivery:{title:"Delivery",steps:["recibido","aceptado","preparando","en_camino","entregado"],labels:{recibido:"Recibido",aceptado:"Aceptado",preparando:"Preparando",en_camino:"En camino",entregado:"Entregado"}},
   recogida:{title:"Recogida en local",steps:["recibido","aceptado","preparando","listo_recoger","recogido"],labels:{recibido:"Recibido",aceptado:"Aceptado",preparando:"Preparando",listo_recoger:"Listo para recoger",recogido:"Recogido"}},
