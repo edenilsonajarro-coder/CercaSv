@@ -107,13 +107,13 @@ async function productDetail(p){
  });
 }
 
-let catalogCategories=[];
+let catalogCategories=[],catalogCategoriesLoaded=false;
 async function loadCatalogCategories(){
- const host=$("#catalogCategories");if(!host)return;
+ const host=$("#catalogCategories");if(!host||catalogCategoriesLoaded)return;
  host.innerHTML='<button type="button" class="category-pill active" data-category="Todo">Todo</button>';
  const {data,error}=await db.from("categorias").select("id,nombre").eq("activa",true).order("nombre",{ascending:true});
  if(error){console.warn("Catalog categories:",error);return}
- catalogCategories=(data||[]).filter(x=>x.nombre);
+ catalogCategoriesLoaded=true;catalogCategories=(data||[]).filter(x=>x.nombre);
  renderCatalogCategories();
 }
 function renderCatalogCategories(){
@@ -207,7 +207,7 @@ async function filter(){
 }
 function scheduleCatalogFilter(){
  clearTimeout(catalogSearchTimer);
- catalogSearchTimer=setTimeout(()=>{filter();loadFeaturedStores()},280);
+ catalogSearchTimer=setTimeout(()=>{const query=String($("#searchInput")?.value||"").trim();if(query)loadCatalogCategories();filter();loadFeaturedStores()},220);
 }
 function renderCatalogActiveFilters(){
  const active=$("#catalogActiveFilters");if(!active)return;
@@ -233,7 +233,7 @@ function openCatalogFilters(){
 }
 async function load(){
  storeCache.clear();
- await Promise.all([loadCatalogCategories(),loadFeaturedStores(),filter()]);
+ await loadFeaturedStores();
 }
 
 async function registerAccountActivity(){
@@ -333,7 +333,6 @@ function renderWorkspaceNav(){
    ["pedidos","Pedidos","▣",()=>showPage("orders")],
    ["favoritos","Favoritos","♡",()=>favoritesModal()],
    ["cuenta","Cuenta","♙",()=>showPage("account")],
-   ["espacios","Espacios","⋯",()=>workspaceSelector()]
   ],
   vendedor:[
    ["resumen","Resumen","▦",()=>showPage("business")],
@@ -344,15 +343,14 @@ function renderWorkspaceNav(){
   ],
   repartidor:[
    ["repartos","Mis repartos","🚚",()=>courierPanel()],
-   ["cuenta","Cuenta","♙",()=>showPage("account")],
-   ["espacios","Espacios","⋯",()=>workspaceSelector()]
+   ["cuenta","Cuenta","♙",()=>showPage("account")]
   ],
   admin:[
    ["productos","Productos","▤",()=>adminPanel("products")],
    ["negocios","Negocios","⌂",()=>adminPanel("shops")],
    ["pedidos","Pedidos","▣",()=>adminPanel("orders")],
    ["usuarios","Usuarios","♙",()=>adminPanel("users")],
-   ["espacios","Espacios","⋯",()=>workspaceSelector()]
+   ["cuenta","Cuenta","♙",()=>showPage("account")]
   ]
  };
  const config=configs[activeWorkspace]||configs.comprador;
@@ -367,9 +365,10 @@ function renderWorkspaceNav(){
 function updateNav(){
  const seller=$("#sellerBtn");
  if(seller){
-  seller.textContent=user?"Mis espacios":"＋ Vender";
-  seller.title=user?"Cambiar de espacio":"Crear o administrar un negocio";
-  seller.onclick=()=>user?workspaceSelector():authModal("registro");
+  seller.textContent="＋ Vender";
+  seller.title="Crear o administrar un negocio";
+  seller.hidden=!!user;
+  seller.onclick=()=>authModal("registro");
  }
  const cartButton=$("#cartBtn");if(cartButton)cartButton.onclick=cartModal;
  if(!user){activeWorkspace="comprador";activeWorkspaceTab="inicio"}
