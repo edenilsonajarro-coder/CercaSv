@@ -559,12 +559,12 @@ function cartModal(){
   if(p){item.negocio_id=businessId;item.business=group.name;item.stock=Number(p.stock);item.unit=p.unidad_medida||item.unit;item.image=p.imagen_url||item.image||null}
   group.items.push(item);
  });
- const groupedHtml=[...groups.values()].map(group=>'<section class="cart-store-group"><header><span>🏪</span><div><b>'+esc(group.name)+'</b><small>'+group.items.length+' producto'+(group.items.length===1?"":"s")+' · Pedido independiente</small></div></header>'+group.items.map(x=>{
+ const groupedHtml=[...groups.values()].map(group=>'<section class="cart-store-group" data-cart-store="'+esc(group.items[0]?.negocio_id||"unknown:"+group.name)+'"><header><span>🏪</span><div><b>'+esc(group.name)+'</b><small>'+group.items.length+' producto'+(group.items.length===1?"":"s")+' · Pedido independiente</small></div></header>'+group.items.map(x=>{
   const available=Number(x.stock),limited=Number.isFinite(available)&&available>=0&&Number(x.qty)>available;
   const unavailable=Number.isFinite(available)&&available<=0;
   const image=x.image?'<img src="'+esc(x.image)+'" alt="" loading="lazy" decoding="async">':'<span aria-hidden="true">🛍️</span>';
-  return '<div class="cart-row '+(unavailable?'is-unavailable':'')+'"><div class="cart-product-info"><div class="cart-product-thumb">'+image+'</div><div class="cart-product-copy"><b>'+esc(x.name)+'</b><small>'+money(x.price)+' / '+unitLabel(x.unit)+'</small>'+(unavailable?'<small class="cart-stock-warning">Agotado</small>':limited?'<small class="cart-stock-warning">Disponibles: '+formatQuantity(available,x.unit)+'</small>':'')+'</div></div><div class="cart-row-controls"><button type="button" data-minus="'+esc(x.id)+'" aria-label="Quitar una cantidad">−</button><span>'+formatQuantity(x.qty,x.unit)+'</span><button type="button" data-plus="'+esc(x.id)+'" aria-label="Agregar una cantidad" '+(unavailable||limited?'disabled':'')+'>+</button><button type="button" data-remove="'+esc(x.id)+'" aria-label="Eliminar producto">×</button></div><strong class="cart-line-total">'+money(Number(x.price)*Number(x.qty))+'</strong></div>';
- }).join("")+'<div class="cart-store-subtotal"><span>Subtotal de esta tienda</span><b>'+money(group.items.reduce((n,x)=>n+Number(x.price)*Number(x.qty),0))+'</b></div></section>').join("");
+  return '<div class="cart-row '+(unavailable?'is-unavailable':'')+'" data-cart-item="'+esc(x.id)+'"><div class="cart-product-info"><div class="cart-product-thumb">'+image+'</div><div class="cart-product-copy"><b>'+esc(x.name)+'</b><small>'+money(x.price)+' / '+unitLabel(x.unit)+'</small>'+(unavailable?'<small class="cart-stock-warning">Agotado</small>':limited?'<small class="cart-stock-warning">Disponibles: '+formatQuantity(available,x.unit)+'</small>':'')+'</div></div><div class="cart-row-controls"><button type="button" data-minus="'+esc(x.id)+'" aria-label="Quitar una cantidad">−</button><span data-cart-quantity>'+formatQuantity(x.qty,x.unit)+'</span><button type="button" data-plus="'+esc(x.id)+'" aria-label="Agregar una cantidad" '+(unavailable||limited?'disabled':'')+'>+</button><button type="button" data-remove="'+esc(x.id)+'" aria-label="Eliminar producto">×</button></div><strong class="cart-line-total" data-cart-line-total>'+money(Number(x.price)*Number(x.qty))+'</strong></div>';
+ }).join("")+'<div class="cart-store-subtotal"><span>Subtotal de esta tienda</span><b data-cart-store-total>'+money(group.items.reduce((n,x)=>n+Number(x.price)*Number(x.qty),0))+'</b></div></section>').join("");
  const total=cart.reduce((n,x)=>n+Number(x.price)*Number(x.qty),0);
  modal("Tu carrito",'<div class="cart-cart-toolbar"><div class="cart-multi-store-note">Tu carrito reúne productos de '+groups.size+' tienda'+(groups.size===1?"":"s")+'. Cada tienda recibirá un pedido independiente.</div><button type="button" class="cart-clear-button" id="clearCart">Vaciar carrito</button></div><div id="cartRows">'+groupedHtml+'</div><div class="cart-grand-total"><span>Total de productos</span><b>'+money(total)+'</b><small>Los costos de entrega se calculan por tienda al confirmar. El total final se mostrará antes de registrar el pedido.</small></div><button class="btn btn-primary cart-checkout-button" id="checkout">Continuar compra</button>');
  $("#cartRows").querySelectorAll("[data-minus]").forEach(b=>b.onclick=()=>qty(b.dataset.minus,-1));
@@ -575,36 +575,24 @@ function cartModal(){
 }
 function qty(id,d){
   const index=cart.findIndex(x=>String(x.id)===String(id));if(index<0)return;
-  const modalContent=$("#modal .modal-content"),scrollTop=modalContent?.scrollTop||0;
   const item=cart[index],step=unitStep({unit:item.unit}),stock=Number(item.stock);
   if(!Number.isFinite(stock)||stock<=0){cart.splice(index,1);saveCart();notify("Este producto ya no está disponible y se retiró del carrito.");cartModal();return}
   const next=Number((Number(item.qty)+d*step).toFixed(3));
   if(next<=0){cart.splice(index,1);saveCart();cartModal();return}
-  if(next>stock+1e-8){item.qty=Number(stock.toFixed(3));saveCart();notify("Solo hay "+formatQuantity(stock,item.unit)+" disponibles.");cartModal();requestAnimationFrame(()=>{const content=$("#modal .modal-content");if(content)content.scrollTop=scrollTop});return}
-  item.qty=next;saveCart();cartModal();
-  requestAnimationFrame(()=>{const content=$("#modal .modal-content");if(content)content.scrollTop=scrollTop});
+  if(next>stock+1e-8){notify("Solo hay "+formatQuantity(stock,item.unit)+" disponibles.");return}
+  item.qty=next;saveCart();
+  const row=[...document.querySelectorAll("#cartRows [data-cart-item]")].find(el=>el.dataset.cartItem===String(id));
+  if(!row){cartModal();return}
+  const quantity=row.querySelector("[data-cart-quantity]"),lineTotal=row.querySelector("[data-cart-line-total]"),plus=row.querySelector("[data-plus]");
+  if(quantity)quantity.textContent=formatQuantity(item.qty,item.unit);
+  if(lineTotal)lineTotal.textContent=money(Number(item.price)*Number(item.qty));
+  if(plus)plus.disabled=item.qty>=stock;
+  const businessId=String(item.negocio_id||"unknown:"+(item.business||"Tienda local"));
+  const store=[...document.querySelectorAll("#cartRows [data-cart-store]")].find(el=>el.dataset.cartStore===businessId);
+  if(store){const subtotal=cart.filter(x=>String(x.negocio_id||"unknown:"+(x.business||"Tienda local"))===businessId).reduce((sum,x)=>sum+Number(x.price)*Number(x.qty),0);const target=store.querySelector("[data-cart-store-total]");if(target)target.textContent=money(subtotal)}
+  const grand=document.querySelector("[data-cart-grand-total]");
+  if(grand)grand.textContent=money(cart.reduce((sum,x)=>sum+Number(x.price)*Number(x.qty),0));
 }
-async function addressPanel(){if(!user){authModal();return}const {data,error}=await db.from("direcciones_entrega").select("*").eq("usuario_id",user.id).order("predeterminada",{ascending:false});if(error){notify("No se pudieron cargar direcciones: "+error.message);return}modal("Mis direcciones",'<div id="addresses">'+(data||[]).map(a=>'<article class="address-card"><b>'+esc(a.etiqueta)+'</b> '+(a.predeterminada?'· Predeterminada':'')+'<p>'+esc(a.departamento)+', '+esc(a.municipio)+' · '+esc(a.colonia||"")+'</p><p>'+esc(a.direccion)+'</p><button data-edit="'+a.id+'">Editar</button> <button data-del="'+a.id+'">Eliminar</button></article>').join("")+'</div><button class="btn btn-primary" id="newAddress">＋ Agregar dirección</button>');if($("#newAddress"))$("#newAddress").onclick=()=>addressForm();$("#addresses").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>addressForm((data||[]).find(a=>a.id===b.dataset.edit)));$("#addresses").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{const {error}=await db.from("direcciones_entrega").delete().eq("id",b.dataset.del).eq("usuario_id",user.id);if(error)notify(error.message);else addressPanel()})}
-function addressForm(a={}){modal(a.id?"Editar dirección":"Nueva dirección",'<form id="addressForm" class="form-grid"><label>Etiqueta<input name="etiqueta" value="'+esc(a.etiqueta||"Casa")+'" required></label><label>Departamento<input name="departamento" value="'+esc(a.departamento||"Cabañas")+'" required></label><label>Municipio<input name="municipio" value="'+esc(a.municipio||"Ilobasco")+'" required></label><label>Colonia<input name="colonia" value="'+esc(a.colonia||"")+'"></label><label>Dirección<input name="direccion" value="'+esc(a.direccion||"")+'" required></label><label>Referencias<textarea name="referencias">'+esc(a.referencias||"")+'</textarea></label><div id="map" class="map-box"></div><p>Selecciona el punto en el mapa o usa tu ubicación. Se guardan coordenadas solo si las eliges.</p><button type="button" id="locate" class="btn btn-outline">Usar mi ubicación</button><label><input type="checkbox" name="predeterminada" '+(a.predeterminada?"checked":"")+'> Dirección predeterminada</label><button class="btn btn-primary">Guardar dirección</button></form>');
-let lat=a.latitud||13.8417,lng=a.longitud||-89.36,marker;const map=L.map("map").setView([lat,lng],13);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(map);function place(x,y){lat=x;lng=y;if(marker)marker.setLatLng([x,y]);else marker=L.marker([x,y]).addTo(map)}if(a.latitud&&a.longitud)place(lat,lng);map.on("click",e=>place(e.latlng.lat,e.latlng.lng));if($("#locate"))$("#locate").onclick=()=>navigator.geolocation?.getCurrentPosition(pos=>{lat=pos.coords.latitude;lng=pos.coords.longitude;map.setView([lat,lng],16);place(lat,lng)},()=>notify("No se pudo obtener ubicación. Revisa el permiso del navegador."));$("#addressForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),payload={usuario_id:user.id,etiqueta:f.get("etiqueta"),departamento:f.get("departamento"),municipio:f.get("municipio"),colonia:f.get("colonia"),direccion:f.get("direccion"),referencias:f.get("referencias"),predeterminada:f.has("predeterminada"),latitud:marker?lat:null,longitud:marker?lng:null};if(payload.predeterminada)await db.from("direcciones_entrega").update({predeterminada:false}).eq("usuario_id",user.id);let res=a.id?await db.from("direcciones_entrega").update(payload).eq("id",a.id).eq("usuario_id",user.id):await db.from("direcciones_entrega").insert(payload);if(res.error){notify(res.error.message);return}$("#modal").remove();notify("Dirección guardada")}}
-async function checkout(){
- if(!user){authModal();return}
- if(!cart.length){notify("Tu carrito está vacío.");cartModal();return}
- const {data:loadedAddresses,error:addressError}=await db.from("direcciones_entrega").select("*").eq("usuario_id",user.id).order("predeterminada",{ascending:false});
- const addresses=addressError?[]:(loadedAddresses||[]);
- const ids=cart.map(x=>x.id);
- const {data:liveProducts,error:productError}=await db.from("productos").select("id,negocio_id,nombre,precio,stock,activo,unidad_medida").in("id",ids);
- if(productError){notify("No se pudo validar el catálogo. Intenta nuevamente.");return}
- const live=new Map((liveProducts||[]).map(p=>[String(p.id),p]));
- let changed=false;
- const nextCart=[];
- for(const item of cart){
-  const p=live.get(String(item.id));
-  if(!p||!p.activo||Number(p.stock)<=0){changed=true;continue}
-  const qty=Math.min(Number(item.qty)||1,Number(p.stock));
-  if(qty!==item.qty||Number(item.price)!==Number(p.precio)||item.name!==p.nombre||Number(item.stock)!==Number(p.stock)||item.unit!==(p.unidad_medida||"unidad"))changed=true;
-  nextCart.push({...item,qty,name:p.nombre,price:Number(p.precio),stock:Number(p.stock),unit:p.unidad_medida||"unidad",negocio_id:p.negocio_id});
- }
  if(changed){
   cart=nextCart;saveCart();
   notify("El catálogo cambió. Revisa las cantidades y precios actualizados antes de continuar.");
