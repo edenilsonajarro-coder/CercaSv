@@ -260,8 +260,29 @@ async function loadFeaturedStores({force=false}={}){
   if(error){host.setAttribute("aria-busy","false");console.warn("Featured stores:",error);if(count)count.textContent="";host.innerHTML='<div class="stores-empty"><span>⌂</span><h3>No pudimos cargar los negocios</h3><p>Comprueba tu conexión e inténtalo de nuevo.</p><button type="button" class="btn btn-outline" id="retryFeaturedStores">Reintentar</button></div>';$("#retryFeaturedStores")?.addEventListener("click",()=>loadFeaturedStores({force:true}));return}
   base=data||[];featuredStoresCache=base;featuredStoresCacheKey=cacheKey;featuredStoresCacheAt=Date.now();
  }
- const query=String($("#searchInput")?.value||"").trim().toLocaleLowerCase("es");
- featuredStores=base.filter(shop=>!query||[shop.nombre,shop.categoria,shop.descripcion].some(value=>String(value||"").toLocaleLowerCase("es").includes(query)));
+ const query=String($("#searchInput")?.value||"").trim();
+ let productMatchedStores=[];
+ if(query){
+  const {data:catalogMatches,error:catalogError}=await db.rpc("cercasv_search_public_catalog",{
+   p_query:query,p_category:"Todo",p_department:department,p_municipality:municipality,
+   p_min_price:null,p_max_price:null,p_sort:"newest",p_offset:0,p_limit:48
+  });
+  if(catalogError)console.warn("Product discovery search:",catalogError);
+  else{
+   const matchedIds=[...new Set((catalogMatches||[]).map(item=>String(item.negocio_id||item.negocios?.id||"")).filter(Boolean))];
+   const knownIds=new Set(base.map(shop=>String(shop.id)));
+   const missingIds=matchedIds.filter(id=>!knownIds.has(id));
+   if(missingIds.length){
+    const {data:matchedShops,error:matchedShopsError}=await db.from("negocios")
+     .select("id,nombre,descripcion,municipio,departamento,categoria,logo_url,portada_url,metodos_entrega,modalidad_atencion,latitud,longitud")
+     .eq("estado","aprobado").in("id",missingIds);
+    if(matchedShopsError)console.warn("Product-matched stores:",matchedShopsError);
+    else productMatchedStores=matchedShops||[];
+   }
+  }
+ }
+ const searchableStores=[...base,...productMatchedStores];
+ featuredStores=searchableStores.filter(shop=>!query||[shop.nombre,shop.categoria,shop.descripcion].some(value=>String(value||"").toLocaleLowerCase("es").includes(query))||productMatchedStores.some(match=>String(match.id)===String(shop.id)));
  if(hasGps)featuredStores.sort((a,b)=>shopDistance(a)-shopDistance(b)||String(a.nombre||"").localeCompare(String(b.nombre||""),"es"));else featuredStores.sort((a,b)=>String(a.nombre||"").localeCompare(String(b.nombre||""),"es"));
  if(count)count.textContent=featuredStores.length+(featuredStores.length===48?"+":"")+" negocio"+(featuredStores.length===1?"":"s");
  const area=[municipality,department].filter(Boolean).join(", ")||"tu zona",headerLocation=$("#locationLabel");
