@@ -206,7 +206,7 @@ function openCatalogFilters(){
  $("#catalogFilterForm")?.addEventListener("submit",e=>{e.preventDefault();const fd=new FormData(e.currentTarget),min=String(fd.get("min")||"").trim(),max=String(fd.get("max")||"").trim();if(min&&Number(min)<0||max&&Number(max)<0){notify("Los precios no pueden ser negativos.");return}if(min&&max&&Number(min)>Number(max)){notify("El precio mínimo no puede superar el máximo.");return}catalogMinPrice=min;catalogMaxPrice=max;$("#modal")?.remove();document.body.classList.remove("modal-open");filter()});
  $("#resetCatalogFilters")?.addEventListener("click",()=>{catalogMinPrice="";catalogMaxPrice="";$("#modal")?.remove();document.body.classList.remove("modal-open");filter()});
 }
-async function load(){storeCache.clear();await loadFeaturedStores()}
+async function load(){storeCache.clear();featuredStoresCache=null;const query=String($("#searchInput")?.value||"").trim();if(query){if(!catalogCategoriesLoaded)await loadCatalogCategories();await Promise.all([loadFeaturedStores({force:true}),filter()])}else await loadFeaturedStores({force:true})}
 
 async function registerAccountActivity(){
  if(!user)return true;
