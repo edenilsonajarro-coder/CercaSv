@@ -487,6 +487,7 @@ function updateNav(){
   seller.onclick=()=>authModal("registro");
  }
  const cartButton=$("#cartBtn");if(cartButton)cartButton.onclick=cartModal;
+ const accountButton=$("#accountBtn");if(accountButton){accountButton.hidden=!user;accountButton.onclick=()=>user?showPage("account"):authModal("login");}
  if(!user){activeWorkspace="comprador";activeWorkspaceTab="inicio"}
  else if(activeWorkspace==="vendedor"&&!hasRole("vendedor"))activeWorkspace="comprador";
  else if(activeWorkspace==="repartidor"&&!hasRole("repartidor"))activeWorkspace="comprador";
