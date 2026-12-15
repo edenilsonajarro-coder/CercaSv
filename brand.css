@@ -4779,3 +4779,30 @@ footer strong span{color:#755314!important}
  .profile-access-card b{font-size:12px}
  .profile-access-card small{font-size:10px}
 }
+
+
+/* Mi perfil: proteger la tarjeta de cuenta en pantallas estrechas */
+.profile-card{
+  display:grid;
+  grid-template-columns:56px minmax(0,1fr) auto;
+  align-items:center;
+  min-width:0;
+}
+.profile-avatar{min-width:0}
+.profile-main{min-width:0;overflow-wrap:anywhere}
+.profile-main strong,.profile-main>span{max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+.profile-edit{justify-self:end;max-width:100%}
+@media(max-width:520px){
+  .profile-card{grid-template-columns:48px minmax(0,1fr);gap:10px;padding:12px}
+  .profile-avatar{width:48px;height:48px}
+  .profile-main{grid-column:2;grid-row:1}
+  .profile-main strong{font-size:14px;line-height:1.25}
+  .profile-main>span{font-size:11px;line-height:1.35}
+  .profile-edit{grid-column:2;grid-row:2;justify-self:start;min-height:36px;padding:7px 11px;font-size:12px}
+}
+@media(max-width:350px){
+  .profile-card{grid-template-columns:42px minmax(0,1fr);gap:8px;padding:10px}
+  .profile-avatar{width:42px;height:42px}
+  .profile-main strong{font-size:13px}
+  .profile-edit{font-size:11px;padding:6px 9px}
+}
