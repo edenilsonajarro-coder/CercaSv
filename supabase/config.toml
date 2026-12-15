@@ -1,0 +1,4 @@
+project_id = "kxbcndsjfbngawzvhdpj"
+
+[functions.cercasv-admin-password-reset]
+verify_jwt = false
