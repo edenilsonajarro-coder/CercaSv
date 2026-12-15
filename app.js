@@ -10,7 +10,7 @@ function saveStoredJSON(key,value){
 const SUPABASE_URL="https://kxbcndsjfbngawzvhdpj.supabase.co";
 const SUPABASE_KEY="sb_publishable_zRdDOMuJDegj8oWHtYdnKQ_CfNvTJKw";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let notificationChannel=null,notificationUserId=null,notificationUnread=0;
+let notificationChannel=null,notificationUserId=null,notificationUnread=0,accountFavoriteIds=new Set();
 let activeWorkspace="comprador",activeWorkspaceTab="inicio";
 const $=s=>document.querySelector(s); const toast=$("#toast"); let timer,products=[],storeCache=new Map(),cart=readStoredArray("cercasv_cart"),user=null,profile=null,profileLoaded=false,authRefreshVersion=0,activeCategory="Todo";
 let catalogOffset=0,catalogPageSize=24,catalogHasMore=false,catalogLoading=false,catalogRequestId=0,catalogSearchTimer=null;
@@ -115,7 +115,7 @@ function updateCartBadge(){
  else{badge?.remove();button.setAttribute("aria-label","Carrito vacío")}
 }
 function saveCart(){saveStoredJSON("cercasv_cart",cart);updateCartBadge()}
-function render(items){const host=$("#emptyState");if(!host)return;host.onclick=async e=>{const store=e.target.closest(".store-link");if(store){openStore(store.dataset.store);return}const add=e.target.closest(".add-cart"),fav=e.target.closest(".favorite-toggle"),detail=e.target.closest(".product-detail");if(add){addCart(add.dataset.id);return}if(fav){const id=String(fav.dataset.favorite);fav.disabled=true;const saved=await toggleFavorite(id);fav.disabled=false;if(saved===null)return;fav.textContent=saved?"♥":"♡";fav.classList.toggle("is-saved",saved);fav.setAttribute("aria-pressed",saved?"true":"false");fav.setAttribute("aria-label",saved?"Quitar de favoritos":"Guardar en favoritos");return}if(detail){const p=findCachedProduct(detail.dataset.id);if(p)productDetail(p)}};const count=$("#catalogCount");if(count)count.textContent=items.length+(catalogHasMore?"+":"")+" productos"+(catalogLoading?" cargados":"");const favorites=new Set(readStoredArray("cercasv_favorites").map(String));if(!items.length){host.className="empty-products catalog-empty";host.innerHTML='<div class="big">🛍️</div><h3>No encontramos productos</h3><p>Prueba cambiar la búsqueda, quitar algún filtro o explorar otras categorías.</p><button class="btn btn-outline" id="clearCatalogFilters">Limpiar filtros</button>';$("#clearCatalogFilters")?.addEventListener("click",clearCatalogFilters);renderCatalogPagination(host);return}host.className="product-grid";host.innerHTML=items.map(p=>'<article class="product-card catalog-card"><button class="favorite-toggle '+(favorites.has(String(p.id))?"is-saved":"")+'" data-favorite="'+esc(p.id)+'" aria-label="Guardar en favoritos" aria-pressed="'+(favorites.has(String(p.id))?"true":"false")+'">'+(favorites.has(String(p.id))?"♥":"♡")+'</button><button class="product-detail" type="button" data-id="'+esc(p.id)+'" aria-label="Ver detalles de '+esc(p.nombre)+'"><div class="product-symbol">'+(p.imagen_url?'<img src="'+esc(p.imagen_url)+'" alt="'+esc(p.nombre)+'" loading="lazy" decoding="async" fetchpriority="low" width="640" height="640" referrerpolicy="no-referrer">':'<span class="product-placeholder">🛍️</span>')+'</div><div class="catalog-card-info"><h3>'+esc(p.nombre)+'</h3><strong>'+money(p.precio)+' / '+unitLabel(p.unidad_medida) +'</strong><span class="stock">'+(Number(p.stock)>0?"Disponible":"Agotado")+'</span></div></button><button type="button" class="product-store store-link" data-store="'+esc(p.negocio_id||p.negocios?.id||"")+'">'+esc(p.negocios?.nombre||"Negocio local")+'</button><button type="button" class="btn btn-primary add-cart" data-id="'+esc(p.id)+'" '+(Number(p.stock)<unitStep(p)?"disabled":"")+'>'+(Number(p.stock)>0?"Agregar al carrito":"Agotado")+'</button></article>').join("");renderCatalogPagination(host)}
+function render(items){const host=$("#emptyState");if(!host)return;host.onclick=async e=>{const store=e.target.closest(".store-link");if(store){openStore(store.dataset.store);return}const add=e.target.closest(".add-cart"),fav=e.target.closest(".favorite-toggle"),detail=e.target.closest(".product-detail");if(add){addCart(add.dataset.id);return}if(fav){const id=String(fav.dataset.favorite);fav.disabled=true;const saved=await toggleFavorite(id);fav.disabled=false;if(saved===null)return;fav.textContent=saved?"♥":"♡";fav.classList.toggle("is-saved",saved);fav.setAttribute("aria-pressed",saved?"true":"false");fav.setAttribute("aria-label",saved?"Quitar de favoritos":"Guardar en favoritos");return}if(detail){const p=findCachedProduct(detail.dataset.id);if(p)productDetail(p)}};const count=$("#catalogCount");if(count)count.textContent=items.length+(catalogHasMore?"+":"")+" productos"+(catalogLoading?" cargados":"");const favorites=new Set([...readStoredArray("cercasv_favorites").map(String),...accountFavoriteIds]);if(!items.length){host.className="empty-products catalog-empty";host.innerHTML='<div class="big">🛍️</div><h3>No encontramos productos</h3><p>Prueba cambiar la búsqueda, quitar algún filtro o explorar otras categorías.</p><button class="btn btn-outline" id="clearCatalogFilters">Limpiar filtros</button>';$("#clearCatalogFilters")?.addEventListener("click",clearCatalogFilters);renderCatalogPagination(host);return}host.className="product-grid";host.innerHTML=items.map(p=>'<article class="product-card catalog-card"><button class="favorite-toggle '+(favorites.has(String(p.id))?"is-saved":"")+'" data-favorite="'+esc(p.id)+'" aria-label="Guardar en favoritos" aria-pressed="'+(favorites.has(String(p.id))?"true":"false")+'">'+(favorites.has(String(p.id))?"♥":"♡")+'</button><button class="product-detail" type="button" data-id="'+esc(p.id)+'" aria-label="Ver detalles de '+esc(p.nombre)+'"><div class="product-symbol">'+(p.imagen_url?'<img src="'+esc(p.imagen_url)+'" alt="'+esc(p.nombre)+'" loading="lazy" decoding="async" fetchpriority="low" width="640" height="640" referrerpolicy="no-referrer">':'<span class="product-placeholder">🛍️</span>')+'</div><div class="catalog-card-info"><h3>'+esc(p.nombre)+'</h3><strong>'+money(p.precio)+' / '+unitLabel(p.unidad_medida) +'</strong><span class="stock">'+(Number(p.stock)>0?"Disponible":"Agotado")+'</span></div></button><button type="button" class="product-store store-link" data-store="'+esc(p.negocio_id||p.negocios?.id||"")+'">'+esc(p.negocios?.nombre||"Negocio local")+'</button><button type="button" class="btn btn-primary add-cart" data-id="'+esc(p.id)+'" '+(Number(p.stock)<unitStep(p)?"disabled":"")+'>'+(Number(p.stock)>0?"Agregar al carrito":"Agotado")+'</button></article>').join("");renderCatalogPagination(host)}
 function renderCatalogPagination(host){const old=$("#catalogPagination");old?.remove();if(!catalogHasMore&&!catalogLoading)return;const note=document.createElement("div");note.id="catalogPagination";note.className="catalog-pagination";note.innerHTML='<p>Has cargado '+products.length+' productos que coinciden con tus filtros. Hay más resultados disponibles.</p><button type="button" class="btn btn-outline" id="loadMoreCatalog" '+(catalogLoading?"disabled":"")+'>'+(catalogLoading?"Cargando…":"Cargar más productos")+'</button>';host.insertAdjacentElement("afterend",note);note.querySelector("button")?.addEventListener("click",()=>loadMoreCatalog())}
 function findCachedProduct(id){const key=String(id),found=products.find(x=>String(x.id)===key);if(found)return found;for(const cached of storeCache.values()){const item=(cached.items||[]).find(x=>String(x.id)===key);if(item)return item}return null}
 async function openStore(storeId){
@@ -161,7 +161,7 @@ async function openStore(storeId){
 }
 function storeProductCard(p){return '<article class="store-product-card"><button type="button" class="store-product-open" data-store-detail="'+esc(p.id)+'"><div class="store-product-image">'+(p.imagen_url?'<img src="'+esc(p.imagen_url)+'" alt="'+esc(p.nombre)+'" loading="lazy" decoding="async" fetchpriority="low" width="640" height="640">':'<span>🛍️</span>')+'</div><b>'+esc(p.nombre)+'</b><strong>'+money(p.precio)+' / '+unitLabel(p.unidad_medida) +'</strong></button><button type="button" class="btn btn-primary" data-store-add="'+esc(p.id)+'">Agregar</button></article>'}
 async function productDetail(p){
- const saved=readStoredArray("cercasv_favorites").map(String).includes(String(p.id));
+ const saved=readStoredArray("cercasv_favorites").map(String).includes(String(p.id))||accountFavoriteIds.has(String(p.id));
  const photos=[...new Set([...(p.imagenes||[]),...(p.imagen_url?[p.imagen_url]:[])])];
  const storeId=p.negocio_id||p.negocios?.id||"";
  const cachedStore=storeId?storeCache.get(String(storeId)):null;
@@ -375,7 +375,7 @@ function watchNotifications(){
   .on("postgres_changes",{event:"UPDATE",schema:"public",table:"notificaciones",filter:"usuario_id=eq."+nextId},()=>refreshNotificationCount())
   .subscribe(status=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Notification realtime status:",status)});
 }
-async function refreshAuth(){const version=++authRefreshVersion;profileLoaded=false;const {data,error}=await db.auth.getSession();if(version!==authRefreshVersion)return;if(error){console.error('Session refresh:',error);user=null;profile=null;profileLoaded=true;watchNotifications();updateNav();return}const sessionUser=data.session?.user||null;user=sessionUser;profile=null;if(!sessionUser){profileLoaded=true;watchNotifications();updateNav();return}const result=await db.from('perfiles').select('*').eq('id',sessionUser.id).maybeSingle();if(version!==authRefreshVersion)return;if(result.error)console.error('Profile refresh:',result.error);profile=result.data||null;profileLoaded=true;const active=await registerAccountActivity();if(version!==authRefreshVersion)return;if(active)watchNotifications();updateNav();}
+async function refreshAuth(){const version=++authRefreshVersion;profileLoaded=false;const {data,error}=await db.auth.getSession();if(version!==authRefreshVersion)return;if(error){console.error('Session refresh:',error);user=null;profile=null;profileLoaded=true;watchNotifications();updateNav();return}const sessionUser=data.session?.user||null;user=sessionUser;profile=null;if(!sessionUser){accountFavoriteIds=new Set();profileLoaded=true;watchNotifications();updateNav();return}const result=await db.from('perfiles').select('*').eq('id',sessionUser.id).maybeSingle();if(version!==authRefreshVersion)return;if(result.error)console.error('Profile refresh:',result.error);profile=result.data||null;profileLoaded=true;const active=await registerAccountActivity();if(version!==authRefreshVersion)return;if(active)watchNotifications();updateNav();refreshAccountFavoriteCache();}
 
 async function courierPanel(){
  if(!user){authModal();return}
@@ -967,15 +967,24 @@ async function notificationModal(){
  await draw();
 }
 
+async function refreshAccountFavoriteCache(){
+ const expectedId=user?.id||null;
+ if(!expectedId){accountFavoriteIds=new Set();return}
+ const {data,error}=await db.from("favoritos").select("producto_id").eq("usuario_id",expectedId);
+ if(error){console.warn("Refresh account favorites:",error);return}
+ if(user?.id!==expectedId)return;
+ accountFavoriteIds=new Set((data||[]).map(x=>String(x.producto_id)));
+ if($("#emptyState"))render(products);
+}
 async function toggleFavorite(productId){
  const id=String(productId||"");if(!id)return null;
  if(!user){let ids=readStoredArray("cercasv_favorites").map(String);const saved=!ids.includes(id);ids=saved?[...ids,id]:ids.filter(x=>x!==id);if(!saveStoredJSON("cercasv_favorites",ids)){notify("No se pudo guardar el favorito en este dispositivo.");return null}notify(saved?"Añadido a favoritos":"Quitado de favoritos");return saved}
  const {data:existing,error:readError}=await db.from("favoritos").select("id").eq("usuario_id",user.id).eq("producto_id",id).maybeSingle();
  if(readError){console.error("Read favorite:",readError);notify("No se pudo actualizar el favorito.");return null}
- if(existing){const {error}=await db.from("favoritos").delete().eq("id",existing.id).eq("usuario_id",user.id);if(error){console.error("Delete favorite:",error);notify("No se pudo quitar el favorito.");return null}notify("Quitado de favoritos");return false}
+ if(existing){const {error}=await db.from("favoritos").delete().eq("id",existing.id).eq("usuario_id",user.id);if(error){console.error("Delete favorite:",error);notify("No se pudo quitar el favorito.");return null}accountFavoriteIds.delete(id);notify("Quitado de favoritos");return false}
  const {error}=await db.from("favoritos").insert({usuario_id:user.id,producto_id:id});
  if(error){console.error("Insert favorite:",error);notify("No se pudo guardar el favorito.");return null}
- notify("Añadido a favoritos");return true;
+ accountFavoriteIds.add(id);notify("Añadido a favoritos");return true;
 }
 async function loadFavoritesPage(screen){
  const localIds=readStoredArray("cercasv_favorites").map(String);
@@ -988,7 +997,7 @@ async function loadFavoritesPage(screen){
   }
   const {data,error}=await db.from("favoritos").select("producto_id,creado_en").eq("usuario_id",user.id).order("creado_en",{ascending:false});
   if(error){console.error("Load favorites:",error);screen.querySelector(".favorites-loading").textContent="No se pudieron cargar tus favoritos. Intenta recargar.";return}
-  ids=(data||[]).map(x=>String(x.producto_id));
+  ids=(data||[]).map(x=>String(x.producto_id));accountFavoriteIds=new Set(ids);
  }else ids=localIds;
  if(!ids.length){screen.innerHTML='<div class="page-heading"><div class="page-icon">♡</div><div><h1>Mis favoritos</h1><p>Tu colección de productos guardados</p></div></div><div class="empty-products favorite-empty"><div class="big">♡</div><h3>Aún no tienes favoritos</h3><p>Guarda productos desde el catálogo y aparecerán aquí.</p><button class="btn btn-primary" id="favGoHome">Explorar productos</button></div>';$("#favGoHome")?.addEventListener("click",()=>showPage("home"));return}
  const {data,error}=await db.from("productos").select("id,negocio_id,nombre,descripcion,precio,stock,activo,unidad_medida,imagen_url,imagenes,negocios(id,nombre)").in("id",ids);
