@@ -14,7 +14,8 @@ create table if not exists public.rider_applications (
   document_paths jsonb not null default '{}'::jsonb check (jsonb_typeof(document_paths) = 'object'),
   status text not null default 'pending' check (status in ('pending','in_review','approved','rejected','suspended')),
   admin_notes text, reviewed_by uuid references auth.users(id), reviewed_at timestamptz,
-  created_at timestamptz not null default now(), updated_at timestamptz not null default now()
+  created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
+  constraint rider_applications_one_active_per_user unique (user_id,status)
 );
 create unique index if not exists rider_applications_one_open_per_user
 on public.rider_applications(user_id) where status in ('pending','in_review');
