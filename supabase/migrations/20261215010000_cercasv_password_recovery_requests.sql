@@ -4,6 +4,7 @@ create table if not exists public.cercasv_password_recovery_requests (
   id uuid primary key default gen_random_uuid(),
   request_email text not null check (char_length(request_email) between 3 and 254),
   user_id uuid,
+  request_ip_hash text not null,
   status text not null default 'pending'
     check (status in ('pending','rejected','reset_issued','completed')),
   created_at timestamptz not null default now(),
@@ -15,6 +16,8 @@ create table if not exists public.cercasv_password_recovery_requests (
 
 create index if not exists cercasv_password_recovery_email_created_idx
   on public.cercasv_password_recovery_requests (request_email, created_at desc);
+create index if not exists cercasv_password_recovery_ip_created_idx
+  on public.cercasv_password_recovery_requests (request_ip_hash, created_at desc);
 create index if not exists cercasv_password_recovery_status_created_idx
   on public.cercasv_password_recovery_requests (status, created_at desc);
 create unique index if not exists cercasv_password_recovery_one_pending_email_idx
