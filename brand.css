@@ -4737,3 +4737,13 @@ footer strong span{color:#755314!important}
 .address-default-choice{display:flex;align-items:center;gap:8px}
 .address-default-choice input{width:17px;height:17px;accent-color:#20513d}
 .checkout-address-info small{display:block;margin-top:4px;line-height:1.45}
+
+
+/* Buyer favorites */
+.favorite-stock{font-size:11px;color:#64748b;margin:0}
+.favorite-unavailable{opacity:.82}
+.favorite-unavailable .favorite-image{color:#94a3b8}
+.favorites-loading{padding:22px 14px;text-align:center;color:#64748b;font-size:13px}
+.favorite-open{width:100%;padding:0;border:0;cursor:pointer;border-radius:0}
+.favorite-open:focus-visible{outline:3px solid #4f8fe8;outline-offset:-3px}
+@media(max-width:380px){.favorites-grid{grid-template-columns:1fr}.favorite-image{height:150px}}
