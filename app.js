@@ -628,9 +628,7 @@ function changePasswordModal(){
   if(!/^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{10,}$/.test(password)){errorBox.textContent="La nueva contraseña no cumple los requisitos.";return}
   if(button.disabled)return;button.disabled=true;button.textContent="Verificando…";errorBox.textContent="";
   try{
-   const {data:verified,error:verifyError}=await db.auth.signInWithPassword({email:user.email,password:current});
-   if(verifyError||verified.user?.id!==user.id)throw new Error("La contraseña actual no es correcta.");
-   const {data:updated,error:updateError}=await db.auth.updateUser({password});
+   const {data:updated,error:updateError}=await db.auth.updateUser({password,current_password:current});
    if(updateError||!updated.user)throw updateError||new Error("No se pudo actualizar la contraseña.");
    const {error:refreshError}=await db.auth.refreshSession();if(refreshError)throw refreshError;
    await refreshAuth();$("#modal")?.remove();document.body.classList.remove("modal-open");notify("Tu contraseña se actualizó correctamente.");
