@@ -151,14 +151,12 @@ async function enforcePasswordChange(){
   if(password!==confirmPassword){errorBox.textContent="Las contraseñas no coinciden.";return}
   if(button.disabled)return;button.disabled=true;button.textContent="Actualizando…";errorBox.textContent="";
   try{
-   const {error:updateError}=await db.auth.updateUser({password});
-   if(updateError)throw updateError;
    const {data:completion,error:completionError}=await db.functions.invoke("cercasv-admin-password-reset",{body:{action:"complete_password_change",password}});
-   if(completionError||!completion?.success)throw new Error(completion?.error||completionError?.message||"No se pudo confirmar el cambio.");
-   const {data:sessionData,error:refreshError}=await db.auth.refreshSession();
-   if(refreshError)throw refreshError;
-   user=sessionData.session?.user||user;
-   root.remove();passwordGateActive=false;document.body.style.overflow="";notify("Contraseña personal guardada. Ya puedes continuar.");
+   if(completionError||!completion?.success)throw new Error(completion?.error||completionError?.message||"No se pudo guardar la nueva contraseña.");
+   await db.auth.signOut();
+   user=null;profile=null;profileLoaded=false;
+   root.remove();passwordGateActive=false;document.body.style.overflow="";
+   updateNav();notify("Contraseña actualizada. Inicia sesión con tu nueva contraseña.");authModal("login");
   }catch(err){console.error("Forced password change:",err);errorBox.textContent=err.message||"No se pudo guardar la contraseña. Inténtalo de nuevo.";button.disabled=false;button.textContent="Guardar mi contraseña"}
  });
 }
