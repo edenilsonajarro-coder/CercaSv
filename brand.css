@@ -4747,3 +4747,35 @@ footer strong span{color:#755314!important}
 .favorite-open{width:100%;padding:0;border:0;cursor:pointer;border-radius:0}
 .favorite-open:focus-visible{outline:3px solid #4f8fe8;outline-offset:-3px}
 @media(max-width:380px){.favorites-grid{grid-template-columns:1fr}.favorite-image{height:150px}}
+
+
+/* CercaSV · Mi perfil: jerarquía y accesos principales */
+.profile-access-section{margin:0 0 22px}
+.profile-access-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.profile-access-card{
+  position:relative;display:grid;grid-template-columns:42px minmax(0,1fr);
+  grid-template-rows:auto auto;align-items:center;column-gap:11px;
+  min-width:0;padding:14px;text-align:left;border:1px solid var(--cs-line);
+  border-radius:16px;background:#fff;color:var(--cs-ink);
+  box-shadow:0 4px 14px rgba(20,45,59,.045);cursor:pointer;
+  transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease
+}
+.profile-access-card:hover{transform:translateY(-2px);border-color:#E9A18A;box-shadow:0 7px 18px rgba(20,45,59,.08)}
+.profile-access-card:active{transform:scale(.985)}
+.profile-access-icon{grid-row:1/3;display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#FCECE5;color:#A84429;font-size:23px}
+.profile-access-card b{font-size:14px;line-height:1.25}
+.profile-access-card small{grid-column:2;color:var(--cs-muted);font-size:11px;line-height:1.35;margin-top:3px}
+.profile-access-card i{position:absolute;right:10px;top:9px;color:#89949A;font-style:normal}
+.profile-access-card b{padding-right:8px}
+.profile-section:not(.profile-access-section) .profile-settings button{min-height:66px;padding:11px 13px}
+.profile-settings button>div{min-width:0}
+.profile-settings button small{line-height:1.35}
+.profile-logout{min-height:46px;width:100%;font-weight:650}
+.profile-edit{white-space:nowrap;min-height:39px}
+@media(max-width:420px){
+ .profile-access-grid{gap:8px}
+ .profile-access-card{grid-template-columns:35px minmax(0,1fr);column-gap:8px;padding:11px 9px}
+ .profile-access-icon{width:35px;height:35px;font-size:20px}
+ .profile-access-card b{font-size:12px}
+ .profile-access-card small{font-size:10px}
+}
