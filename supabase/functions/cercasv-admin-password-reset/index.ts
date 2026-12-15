@@ -95,16 +95,15 @@ Deno.serve(async (req: Request) => {
     const password = String(body.password || "");
     if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{10,}$/.test(password)) return reply({ error: "La nueva contraseña debe tener al menos 10 caracteres, una mayúscula, una minúscula y un número." }, 400, origin);
     if (!actor.email) return reply({ error: "La cuenta no tiene correo para validar la contraseña." }, 400, origin);
-    const { data: verified, error: verifyError } = await authClient.auth.signInWithPassword({ email: actor.email, password });
-    if (verifyError || verified.user?.id !== actor.id) return reply({ error: "No se pudo validar la nueva contraseña." }, 400, origin);
     const { data: current, error: currentError } = await admin.auth.admin.getUserById(actor.id);
     if (currentError || !current.user) return reply({ error: "No se pudo validar la cuenta." }, 404, origin);
+    if (current.user.app_metadata?.cercasv_password_change_required !== true) return reply({ error: "No hay un cambio obligatorio pendiente." }, 409, origin);
     const requestId = current.user.app_metadata?.cercasv_password_recovery_request_id;
-    if (current.user.app_metadata?.cercasv_password_change_required !== true) return reply({ success: true, already_completed: true }, 200, origin);
-    const { error: clearError } = await admin.auth.admin.updateUserById(actor.id, {
+    const { error: updateError } = await admin.auth.admin.updateUserById(actor.id, {
+      password,
       app_metadata: { ...current.user.app_metadata, cercasv_password_change_required: false, cercasv_password_recovery_request_id: null },
     });
-    if (clearError) return reply({ error: "No se pudo completar el cambio obligatorio." }, 500, origin);
+    if (updateError) return reply({ error: "No se pudo guardar la nueva contraseña." }, 500, origin);
     if (requestId) {
       await admin.from("cercasv_password_recovery_requests").update({ status: "completed", completed_at: new Date().toISOString() }).eq("id", requestId).eq("user_id", actor.id);
     }
