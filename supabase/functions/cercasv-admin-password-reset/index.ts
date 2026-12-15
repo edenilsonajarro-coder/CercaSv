@@ -83,7 +83,10 @@ Deno.serve(async (req: Request) => {
         const { error } = await admin.from("cercasv_password_recovery_requests").insert({
           request_email: email, user_id: profile?.id || null, request_ip_hash: ipHash, status: "pending",
         });
-        if (error) console.error("Recovery request insert failed", error.message);
+        if (error) {
+          console.error("Recovery request insert failed", error.message);
+          return reply({ error: "No se pudo guardar la solicitud. Inténtalo de nuevo." }, 500, origin);
+        }
       }
     }
     return reply({ success: true, message: "Si los datos corresponden a una cuenta, administración podrá revisar la solicitud." }, 200, origin);
