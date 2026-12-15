@@ -1341,3 +1341,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
 .inventory-purchase-row>strong{font-size:13px;white-space:nowrap}
 .inventory-empty{margin:0;padding:12px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:12px}
 @media(max-width:420px){.purchase-line-grid{grid-template-columns:1fr}.purchase-lines-heading{align-items:flex-start}.inventory-movement-row,.inventory-purchase-row{align-items:flex-start}.inventory-movement-values{white-space:normal}}
+
+
+/* Recuperación asistida de contraseña */
+.recovery-request-success{display:grid;justify-items:center;gap:10px;padding:20px 8px;text-align:center}
+.recovery-request-success>span{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#e9f7ef;color:#18734d;font-size:25px;font-weight:800}
+.recovery-request-success h3{margin:0;color:#173d4b}
+.recovery-request-success p{margin:0;color:#64747b;font-size:13px;line-height:1.55}
+.recovery-request-row{align-items:flex-start}
+.recovery-request-row .admin-row-actions{flex-wrap:wrap}
