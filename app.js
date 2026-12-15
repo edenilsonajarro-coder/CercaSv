@@ -19,7 +19,7 @@ function notify(m){toast.textContent=m;toast.style.display="block";clearTimeout(
 const orderTrackingWatches=new Map(),orderRouteCache=new Map();
 let buyerOrderTrackingChannel=null,sellerOrderTrackingChannel=null;
 let buyerOrdersRealtimeChannel=null,buyerOrdersRealtimeUserId=null,buyerOrdersRefreshTimer=null,buyerOrdersLoadVersion=0;
-function ensureBuyerOrdersRealtime(){if(!user?.id)return;if(buyerOrdersRealtimeChannel&&buyerOrdersRealtimeUserId===user.id)return;if(buyerOrdersRealtimeChannel)db.removeChannel(buyerOrdersRealtimeChannel);buyerOrdersRealtimeUserId=user.id;buyerOrdersRealtimeChannel=db.channel('buyer-orders-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'pedidos',filter:'comprador_id=eq.'+user.id},()=>{if(!$('#buyerOrdersList')||activeWorkspace!=='comprador'||activeWorkspaceTab!=='pedidos')return;clearTimeout(buyerOrdersRefreshTimer);buyerOrdersRefreshTimer=setTimeout(()=>{if($('#buyerOrdersList')&&activeWorkspace==='comprador'&&activeWorkspaceTab==='pedidos')buyerOrdersPage({preserveView:true})},250)}).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Buyer orders Realtime:',status)})}
+function ensureBuyerOrdersRealtime(){if(!user?.id)return;if(buyerOrdersRealtimeChannel&&buyerOrdersRealtimeUserId===user.id)return;if(buyerOrdersRealtimeChannel)db.removeChannel(buyerOrdersRealtimeChannel);buyerOrdersRealtimeUserId=user.id;buyerOrdersRealtimeChannel=db.channel('buyer-orders-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'pedidos',filter:'comprador_id=eq.'+user.id},()=>{if(activeWorkspace!=='comprador'||activeWorkspaceTab!=='pedidos')return;clearTimeout(buyerOrdersRefreshTimer);buyerOrdersRefreshTimer=setTimeout(()=>{if($('#buyerOrdersList')&&activeWorkspace==='comprador'&&activeWorkspaceTab==='pedidos')buyerOrdersPage({preserveView:true})},250)}).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Buyer orders Realtime:',status)})}
 function stopBuyerOrdersRealtime(){clearTimeout(buyerOrdersRefreshTimer);buyerOrdersRefreshTimer=null;if(buyerOrdersRealtimeChannel)db.removeChannel(buyerOrdersRealtimeChannel);buyerOrdersRealtimeChannel=null;buyerOrdersRealtimeUserId=null;}
 function trackingDistanceMeters(a,b){const rad=n=>n*Math.PI/180,lat1=rad(a.latitude),lat2=rad(b.latitude),dLat=lat2-lat1,dLon=rad(b.longitude-a.longitude),h=Math.sin(dLat/2)**2+Math.cos(lat1)*Math.cos(lat2)*Math.sin(dLon/2)**2;return 6371000*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h))}
 function stopOrderLocationWatch(orderId){
@@ -675,6 +675,7 @@ async function checkout(){
 }
 async function buyerOrdersPage(options={}){
  if(!user)return authModal();
+ ensureBuyerOrdersRealtime();
  const requestVersion=++buyerOrdersLoadVersion;
  const previousSearch=options.preserveView?String($("#buyerOrdersSearch")?.value||""):"";
  const previousFilter=options.preserveView?($(".buyer-order-filter.active")?.dataset.orderFilter||"activos"):"activos";
@@ -742,7 +743,7 @@ async function buyerOrdersPage(options={}){
  $("#refreshBuyerOrders")?.addEventListener("click",()=>buyerOrdersPage({preserveView:true}));
  $("#exploreFromOrders")?.addEventListener("click",()=>showPage("home"));
  let selectedFilter=previousFilter;
-  root.querySelectorAll("[data-order-filter]").forEach(button=>{const active=button.dataset.orderFilter==="activos";button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active))});
+  root.querySelectorAll("[data-order-filter]").forEach(button=>{const active=button.dataset.orderFilter===selectedFilter;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active))});
  const applyOrderFilters=()=>{
   const query=String($("#buyerOrdersSearch")?.value||"").trim().toLocaleLowerCase("es");
   let visible=0;
@@ -764,7 +765,6 @@ async function buyerOrdersPage(options={}){
  root.querySelectorAll("[data-pickup-arrived]").forEach(button=>button.addEventListener("click",()=>confirmPickupArrival(button.dataset.pickupArrived,button)));
   root.querySelectorAll("[data-stop-pickup-tracking]").forEach(button=>button.addEventListener("click",()=>endOrderLocationTracking(button.dataset.stopPickupTracking,"pickup",button,()=>buyerOrdersPage())));
  root.querySelectorAll("[data-route-estimate]").forEach(element=>renderOrderRouteEstimate(element));
- ensureBuyerOrdersRealtime();
  if(buyerOrderTrackingChannel)db.removeChannel(buyerOrderTrackingChannel);
  buyerOrderTrackingChannel=bindOrderTrackingRealtime(()=>{if($("#buyerOrdersList")&&activeWorkspace==="comprador"&&activeWorkspaceTab==="pedidos")buyerOrdersPage({preserveView:true})});
  applyOrderFilters();
