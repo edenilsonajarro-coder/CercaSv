@@ -58,6 +58,15 @@ Deno.serve(async (req: Request) => {
 
   // Public intake: same response for existing and unknown emails to prevent account enumeration.
   if (body.action === "create_request") {
+    const forwardedFor = req.headers.get("x-forwarded-for") || "";
+    const clientIp = (req.headers.get("cf-connecting-ip") || forwardedFor.split(",")[0] || "unknown").trim();
+    const ipDigest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(SERVICE_ROLE_KEY + ":" + clientIp));
+    const ipHash = Array.from(new Uint8Array(ipDigest)).map(byte => byte.toString(16).padStart(2, "0")).join("");
+    const ipSince = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const { count: ipCount, error: ipCountError } = await admin.from("cercasv_password_recovery_requests")
+      .select("id", { count: "exact", head: true }).eq("request_ip_hash", ipHash).gte("created_at", ipSince);
+    if (ipCountError) return reply({ error: "No se pudo registrar la solicitud." }, 500, origin);
+    if ((ipCount || 0) >= 10) return reply({ success: true, message: "Si los datos corresponden a una cuenta, administración podrá revisar la solicitud." }, 200, origin);
     const email = String(body.email || "").trim().toLowerCase();
     if (email.length > 254 || !emailPattern.test(email)) return reply({ error: "Escribe un correo electrónico válido." }, 400, origin);
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
@@ -72,7 +81,7 @@ Deno.serve(async (req: Request) => {
       if (pendingError) return reply({ error: "No se pudo registrar la solicitud." }, 500, origin);
       if (!pending) {
         const { error } = await admin.from("cercasv_password_recovery_requests").insert({
-          request_email: email, user_id: profile?.id || null, status: "pending",
+          request_email: email, user_id: profile?.id || null, request_ip_hash: ipHash, status: "pending",
         });
         if (error) console.error("Recovery request insert failed", error.message);
       }
