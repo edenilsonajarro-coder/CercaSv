@@ -1656,3 +1656,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
 .buyer-orders-first h3{margin:3px 0;color:#17233b;font-size:18px}
 .buyer-orders-first p{max-width:390px;margin:0 0 8px;color:#68758b;font-size:13px;line-height:1.55}
 @media(max-width:600px){.admin-operations-summary{padding:13px}.admin-operations-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.buyer-orders-first{padding:24px 12px}}
+
+/* Recuperación asistida de contraseña */
+.recovery-request-success{display:grid;justify-items:center;gap:10px;padding:20px 8px;text-align:center}
+.recovery-request-success>span{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#e9f7ef;color:#18734d;font-size:25px;font-weight:800}
+.recovery-request-success h3{margin:0;color:#173d4b}
+.recovery-request-success p{margin:0;color:#64747b;font-size:13px;line-height:1.55}
+.recovery-request-row{align-items:flex-start}
+.recovery-request-row .admin-row-actions{flex-wrap:wrap}
