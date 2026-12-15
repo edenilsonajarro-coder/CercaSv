@@ -1364,3 +1364,8 @@ body.profile-mode .modal-fullscreen .modal-header h2{font-size:20px}
 body.profile-mode .modal-fullscreen .modal-content{width:min(760px,100%);flex:1 1 auto;align-self:center;overflow-y:auto;overscroll-behavior:contain;padding:24px 24px calc(32px + env(safe-area-inset-bottom))}
 body.profile-mode.modal-open{overflow:hidden}
 @media(max-width:760px){body.profile-mode .modal-fullscreen .modal-header{padding:calc(14px + env(safe-area-inset-top)) 18px 14px}body.profile-mode .modal-fullscreen .modal-content{padding:18px 18px calc(28px + env(safe-area-inset-bottom))}}
+
+
+/* Acceso de cuenta visible también en escritorio */
+.account-action[hidden]{display:none!important}
+@media(min-width:761px){.account-action{display:inline-flex;align-items:center;gap:8px;min-height:42px}.account-action .cs-icon{width:19px;height:19px;flex-basis:19px}}
