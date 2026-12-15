@@ -442,7 +442,8 @@ function workspaceSelector(){
  root?.querySelectorAll("[data-workspace]").forEach(button=>button.addEventListener("click",()=>{const target=spaces.find(x=>x.role===button.dataset.workspace);if(!target)return;$("#modal")?.remove();document.body.classList.remove("modal-open");target.action()}));
 }
 function renderWorkspaceNav(){
- const nav=$("#bottomNav");if(!nav)return;
+ const nav=$("#bottomNav"),desktop=$("#desktopWorkspaceNav");
+ if(!nav&&!desktop)return;
  const configs={
   comprador:[
    ["inicio","Inicio","⌂",()=>showPage("home")],
@@ -469,14 +470,18 @@ function renderWorkspaceNav(){
   ]
  };
  const config=configs[activeWorkspace]||configs.comprador;
- nav.innerHTML=config.map(([key,label,icon])=>'<button type="button" class="bottom-tab '+(key===activeWorkspaceTab?"active":"")+'" data-workspace-tab="'+key+'" aria-label="'+label+'" aria-current="'+(key===activeWorkspaceTab?"page":"false")+'"><span class="bottom-tab-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span></button>').join("");
- nav.querySelectorAll("[data-workspace-tab]").forEach(button=>{
-  const item=config.find(x=>x[0]===button.dataset.workspaceTab);if(!item)return;
-  button.addEventListener("click",async()=>{activeWorkspaceTab=item[0];renderWorkspaceNav();$("#modal")?.remove();document.body.classList.remove("modal-open");try{await item[3]()}catch(error){console.error("Workspace navigation:",error);notify("No se pudo abrir esta sección. Inténtalo de nuevo.")}});
- });
- nav.dataset.workspace=activeWorkspace;
+ const renderInto=target=>{
+  if(!target)return;
+  target.innerHTML=config.map(([key,label,icon])=>'<button type="button" class="bottom-tab '+(key===activeWorkspaceTab?"active":"")+'" data-workspace-tab="'+key+'" aria-label="'+label+'" aria-current="'+(key===activeWorkspaceTab?"page":"false")+'"><span class="bottom-tab-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span></button>').join("")+(target===desktop?'<button type="button" class="desktop-workspace-switch" id="desktopWorkspaceSwitch">Cambiar espacio</button>':"");
+  target.querySelectorAll("[data-workspace-tab]").forEach(button=>{
+   const item=config.find(x=>x[0]===button.dataset.workspaceTab);if(!item)return;
+   button.addEventListener("click",async()=>{activeWorkspaceTab=item[0];renderWorkspaceNav();$("#modal")?.remove();document.body.classList.remove("modal-open");try{await item[3]()}catch(error){console.error("Workspace navigation:",error);notify("No se pudo abrir esta sección. Inténtalo de nuevo.")}});
+  });
+  target.dataset.workspace=activeWorkspace;
+ };
+ renderInto(nav);renderInto(desktop);
+ if(desktop){desktop.hidden=!user;$("#desktopWorkspaceSwitch")?.addEventListener("click",workspaceSelector)}
 }
-
 function updateNav(){
  const login=$("#loginBtn");if(login){login.hidden=!!user;login.onclick=()=>user?accountMenu():authModal("login")}
  const seller=$("#sellerBtn");
