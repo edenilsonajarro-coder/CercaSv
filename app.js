@@ -684,32 +684,51 @@ function qty(id,d){
   const grand=document.querySelector("[data-cart-grand-total]");
   if(grand)grand.textContent=money(cart.reduce((sum,x)=>sum+Number(x.price)*Number(x.qty),0));
 }
-async function addressPanel(){if(!user){authModal();return}const {data,error}=await db.from("direcciones_entrega").select("*").eq("usuario_id",user.id).order("predeterminada",{ascending:false});if(error){notify("No se pudieron cargar direcciones: "+error.message);return}modal("Mis direcciones",'<div id="addresses">'+(data||[]).map(a=>'<article class="address-card"><b>'+esc(a.etiqueta)+'</b> '+(a.predeterminada?'· Predeterminada':'')+'<p>'+esc(a.departamento)+', '+esc(a.municipio)+' · '+esc(a.colonia||"")+'</p><p>'+esc(a.direccion)+'</p><button data-edit="'+a.id+'">Editar</button> <button data-del="'+a.id+'">Eliminar</button></article>').join("")+'</div><button class="btn btn-primary" id="newAddress">＋ Agregar dirección</button>');if($("#newAddress"))$("#newAddress").onclick=()=>addressForm();$("#addresses").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>addressForm((data||[]).find(a=>a.id===b.dataset.edit)));$("#addresses").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{const {error}=await db.from("direcciones_entrega").delete().eq("id",b.dataset.del).eq("usuario_id",user.id);if(error)notify(error.message);else addressPanel()})}
+async function addressPanel(){
+ if(!user){authModal();return}
+ renderProfileSubpage("Mis direcciones",'<div class="profile-addresses"><p class="profile-subpage-lead">Administra los lugares donde recibes tus compras. Puedes guardar varias direcciones y elegir una como predeterminada.</p><div id="addresses" class="profile-address-list"><p class="admin-empty">Cargando direcciones…</p></div><button class="btn btn-primary" id="newAddress">＋ Agregar dirección</button></div>',screen=>{
+  const host=screen.querySelector("#addresses");
+  const draw=async()=>{
+   host.innerHTML='<p class="admin-empty">Cargando direcciones…</p>';
+   const {data,error}=await db.from("direcciones_entrega").select("*").eq("usuario_id",user.id).order("predeterminada",{ascending:false});
+   if(error){host.innerHTML='<p class="admin-empty">No se pudieron cargar tus direcciones: '+esc(error.message)+'</p><button class="btn btn-outline" id="retryAddresses">Reintentar</button>';host.querySelector("#retryAddresses")?.addEventListener("click",draw);return}
+   host.innerHTML=(data||[]).map(a=>'<article class="address-card"><div class="profile-address-card-head"><b>'+esc(a.etiqueta)+'</b>'+(a.predeterminada?'<span class="profile-default-tag">Predeterminada</span>':'')+'</div><p>'+esc(a.departamento)+', '+esc(a.municipio)+' · '+esc(a.colonia||"")+'</p><p>'+esc(a.direccion)+'</p>'+(a.referencias?'<small>'+esc(a.referencias)+'</small>':'')+'<div class="profile-address-actions"><button type="button" class="btn btn-outline" data-edit="'+esc(a.id)+'">Editar</button><button type="button" class="btn btn-outline" data-del="'+esc(a.id)+'">Eliminar</button></div></article>').join("")||'<div class="empty-products"><h3>Aún no tienes direcciones</h3><p>Agrega una dirección para facilitar tus próximas compras.</p></div>';
+   host.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>addressForm((data||[]).find(a=>String(a.id)===b.dataset.edit))));
+   host.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",async()=>{const item=(data||[]).find(a=>String(a.id)===b.dataset.del);if(!item||!confirm("¿Eliminar la dirección «"+item.etiqueta+"»?"))return;b.disabled=true;const {error}=await db.from("direcciones_entrega").delete().eq("id",item.id).eq("usuario_id",user.id);if(error){notify("No se pudo eliminar: "+error.message);b.disabled=false;return}notify("Dirección eliminada");draw()}));
+  };
+  screen.querySelector("#newAddress")?.addEventListener("click",()=>addressForm());
+  draw();
+ });
+}
 function addressForm(a={}){
  const deps=["Ahuachapán","Santa Ana","Sonsonate","Chalatenango","La Libertad","San Salvador","Cuscatlán","La Paz","San Vicente","Usulután","San Miguel","Morazán","La Unión","Cabañas"];
  const depOptions=deps.map(d=>'<option value="'+esc(d)+'" '+(d==="Cabañas"?"":"disabled")+' '+((a.departamento||"Cabañas")===d?"selected":"")+'>'+esc(d)+(d==="Cabañas"?" · Zona activa":" · Próximamente")+'</option>').join("");
- modal(a.id?"Editar dirección":"Nueva dirección",'<form id="addressForm" class="form-grid address-location-form"><label>Etiqueta<input name="etiqueta" value="'+esc(a.etiqueta||"Casa")+'" required maxlength="50"></label><label>Departamento<select name="departamento" required>'+depOptions+'</select></label><label>Municipio<input name="municipio" value="'+esc(a.municipio||"Ilobasco")+'" required maxlength="80" placeholder="Ej. Ilobasco"></label><label>Colonia o sector<input name="colonia" value="'+esc(a.colonia||"")+'" maxlength="120"></label><label>Dirección exacta<input name="direccion" value="'+esc(a.direccion||"")+'" required maxlength="250" placeholder="Calle, pasaje, número de casa o local"></label><label>Referencias<textarea name="referencias" maxlength="500" placeholder="Punto de referencia, color del portón…">'+esc(a.referencias||"")+'</textarea></label><div class="address-map-heading"><b>Ubicación en el mapa</b><small>Marca el punto exacto para calcular la ruta por carretera desde cada tienda.</small></div><div id="map" class="map-box"></div><div class="address-coordinate-status" id="addressCoordinateStatus">'+(a.latitud!=null&&a.longitud!=null?"Punto de entrega guardado. Puedes moverlo en el mapa.":"Aún no has marcado el punto de entrega.")+'</div><button type="button" id="locate" class="btn btn-outline">⌖ Usar mi ubicación actual</button><label class="address-default-choice"><input type="checkbox" name="predeterminada" '+(a.predeterminada?"checked":"")+'> Usar como dirección predeterminada</label><button class="btn btn-primary" id="saveAddressButton">Guardar dirección</button></form>');
- let lat=a.latitud!=null?Number(a.latitud):null,lng=a.longitud!=null?Number(a.longitud):null,marker=null;
- const map=L.map("map").setView(lat!=null&&lng!=null?[lat,lng]:[13.8417,-89.36],lat!=null&&lng!=null?16:12);
- L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(map);
- const status=$("#addressCoordinateStatus");
- function place(x,y){lat=x;lng=y;if(marker)marker.setLatLng([x,y]);else marker=L.marker([x,y],{draggable:true}).addTo(map);marker.off("dragend");marker.on("dragend",e=>{const p=e.target.getLatLng();lat=p.lat;lng=p.lng;if(status)status.textContent="Punto de entrega marcado en el mapa."});if(status)status.textContent="Punto de entrega marcado en el mapa."}
- if(lat!=null&&lng!=null)place(lat,lng);
- map.on("click",e=>place(e.latlng.lat,e.latlng.lng));
- $("#locate")?.addEventListener("click",()=>{
-  const button=$("#locate");if(!navigator.geolocation){notify("Este navegador no permite compartir ubicación.");return}
-  button.disabled=true;button.textContent="Obteniendo ubicación…";
-  navigator.geolocation.getCurrentPosition(pos=>{map.setView([pos.coords.latitude,pos.coords.longitude],17);place(pos.coords.latitude,pos.coords.longitude);button.disabled=false;button.textContent="⌖ Actualizar mi ubicación"},()=>{notify("No se pudo obtener ubicación. Revisa el permiso del navegador.");button.disabled=false;button.textContent="⌖ Usar mi ubicación actual"},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+ renderProfileSubpage(a.id?"Editar dirección":"Nueva dirección",'<form id="addressForm" class="form-grid address-location-form profile-subpage-form"><label>Etiqueta<input name="etiqueta" value="'+esc(a.etiqueta||"Casa")+'" required maxlength="50"></label><label>Departamento<select name="departamento" required>'+depOptions+'</select></label><label>Municipio<input name="municipio" value="'+esc(a.municipio||"Ilobasco")+'" required maxlength="80" placeholder="Ej. Ilobasco"></label><label>Colonia o sector<input name="colonia" value="'+esc(a.colonia||"")+'" maxlength="120"></label><label>Dirección exacta<input name="direccion" value="'+esc(a.direccion||"")+'" required maxlength="250" placeholder="Calle, pasaje, número de casa o local"></label><label>Referencias<textarea name="referencias" maxlength="500" placeholder="Punto de referencia, color del portón…">'+esc(a.referencias||"")+'</textarea></label><div class="address-map-heading"><b>Ubicación en el mapa</b><small>Marca el punto exacto para calcular la ruta por carretera desde cada tienda.</small></div><div id="map" class="map-box"></div><div class="address-coordinate-status" id="addressCoordinateStatus">'+(a.latitud!=null&&a.longitud!=null?"Punto de entrega guardado. Puedes moverlo en el mapa.":"Aún no has marcado el punto de entrega.")+'</div><button type="button" id="locate" class="btn btn-outline">⌖ Usar mi ubicación actual</button><label class="address-default-choice"><input type="checkbox" name="predeterminada" '+(a.predeterminada?"checked":"")+'> Usar como dirección predeterminada</label><button class="btn btn-primary" id="saveAddressButton">Guardar dirección</button></form>',screen=>{
+  let lat=a.latitud!=null?Number(a.latitud):null,lng=a.longitud!=null?Number(a.longitud):null,marker=null;
+  const map=L.map(screen.querySelector("#map")).setView(lat!=null&&lng!=null?[lat,lng]:[13.8417,-89.36],lat!=null&&lng!=null?16:12);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(map);
+  const status=screen.querySelector("#addressCoordinateStatus");
+  function place(x,y){lat=x;lng=y;if(marker)marker.setLatLng([x,y]);else marker=L.marker([x,y],{draggable:true}).addTo(map);marker.off("dragend");marker.on("dragend",e=>{const p=e.target.getLatLng();lat=p.lat;lng=p.lng;if(status)status.textContent="Punto de entrega marcado en el mapa."});if(status)status.textContent="Punto de entrega marcado en el mapa."}
+  if(lat!=null&&lng!=null)place(lat,lng);
+  map.on("click",e=>place(e.latlng.lat,e.latlng.lng));
+  screen.querySelector("#locate")?.addEventListener("click",()=>{
+   const button=screen.querySelector("#locate");if(!navigator.geolocation){notify("Este navegador no permite compartir ubicación.");return}
+   button.disabled=true;button.textContent="Obteniendo ubicación…";
+   navigator.geolocation.getCurrentPosition(pos=>{map.setView([pos.coords.latitude,pos.coords.longitude],17);place(pos.coords.latitude,pos.coords.longitude);button.disabled=false;button.textContent="⌖ Actualizar mi ubicación"},()=>{notify("No se pudo obtener ubicación. Revisa el permiso del navegador.");button.disabled=false;button.textContent="⌖ Usar mi ubicación actual"},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+  });
+  setTimeout(()=>map.invalidateSize(),120);
+  const form=screen.querySelector("#addressForm");
+  form.onsubmit=async e=>{
+   e.preventDefault();const f=new FormData(form),departamento=String(f.get("departamento")||"");
+   if(departamento!=="Cabañas"){notify("Por ahora las direcciones disponibles están limitadas a Cabañas.");return}
+   const payload={usuario_id:user.id,etiqueta:String(f.get("etiqueta")||"").trim(),departamento,municipio:String(f.get("municipio")||"").trim(),colonia:String(f.get("colonia")||"").trim(),direccion:String(f.get("direccion")||"").trim(),referencias:String(f.get("referencias")||"").trim(),predeterminada:f.has("predeterminada"),latitud:lat,longitud:lng};
+   const button=screen.querySelector("#saveAddressButton");button.disabled=true;button.textContent="Guardando…";
+   if(payload.predeterminada){const {error}=await db.from("direcciones_entrega").update({predeterminada:false}).eq("usuario_id",user.id);if(error){notify("No se pudo actualizar la dirección predeterminada: "+error.message);button.disabled=false;button.textContent="Guardar dirección";return}}
+   const res=a.id?await db.from("direcciones_entrega").update(payload).eq("id",a.id).eq("usuario_id",user.id):await db.from("direcciones_entrega").insert(payload);
+   if(res.error){notify("No se pudo guardar la dirección: "+res.error.message);button.disabled=false;button.textContent="Guardar dirección";return}
+   notify("Dirección guardada");addressPanel();
+  };
  });
- $("#addressForm").onsubmit=async e=>{
-  e.preventDefault();const f=new FormData(e.target),departamento=String(f.get("departamento")||"");
-  if(departamento!=="Cabañas"){notify("Por ahora las direcciones disponibles están limitadas a Cabañas.");return}
-  const payload={usuario_id:user.id,etiqueta:String(f.get("etiqueta")||"").trim(),departamento,municipio:String(f.get("municipio")||"").trim(),colonia:String(f.get("colonia")||"").trim(),direccion:String(f.get("direccion")||"").trim(),referencias:String(f.get("referencias")||"").trim(),predeterminada:f.has("predeterminada"),latitud:lat,longitud:lng};
-  if(payload.predeterminada){const {error}=await db.from("direcciones_entrega").update({predeterminada:false}).eq("usuario_id",user.id);if(error){notify("No se pudo actualizar la dirección predeterminada: "+error.message);return}}
-  const res=a.id?await db.from("direcciones_entrega").update(payload).eq("id",a.id).eq("usuario_id",user.id):await db.from("direcciones_entrega").insert(payload);
-  if(res.error){notify(res.error.message);return}
-  $("#modal")?.remove();document.body.classList.remove("modal-open");notify("Dirección guardada");
- };
 }
 async function checkout(){
  if(!user){authModal();return}
@@ -1033,19 +1052,30 @@ function loadMoreCatalogReset(){
 const DEFAULT_NOTIFICATION_PREFERENCES={pedidos:true,promociones:false,novedades:true};
 function getNotificationPreferences(){const saved=user?.user_metadata?.preferencias_notificaciones||{};return{pedidos:typeof saved.pedidos==="boolean"?saved.pedidos:DEFAULT_NOTIFICATION_PREFERENCES.pedidos,promociones:typeof saved.promociones==="boolean"?saved.promociones:DEFAULT_NOTIFICATION_PREFERENCES.promociones,novedades:typeof saved.novedades==="boolean"?saved.novedades:DEFAULT_NOTIFICATION_PREFERENCES.novedades}}
 function notificationCategory(type){const value=String(type||"").toLowerCase();if(["nuevo_pedido","aceptado","preparando","en_camino","entregado","cancelado","listo_recoger","recogido","costo_acordado","despachado","recibido_comprador","pedido_actualizado"].includes(value)||value.includes("pedido")||value.includes("envio")||value.includes("envío"))return"pedidos";if(value.includes("promo")||value.includes("oferta")||value.includes("descuento")||value.includes("cupon"))return"promociones";return"novedades"}
-function notificationPreferencesModal(){if(!user){authModal();return}const prefs=getNotificationPreferences();modal("Preferencias de notificaciones",'<form id="notificationPreferencesForm" class="notification-preferences-form"><p>Elige qué avisos quieres recibir en CercaSV. Tus notificaciones anteriores seguirán guardadas en el historial.</p><label class="notification-preference-option"><span><b>Actualizaciones de pedidos</b><small>Avisos cuando una tienda acepta, prepara, envía o completa tu pedido.</small></span><input type="checkbox" name="pedidos" '+(prefs.pedidos?"checked":"")+'></label><label class="notification-preference-option"><span><b>Promociones y descuentos</b><small>Ofertas, promociones y cupones disponibles.</small></span><input type="checkbox" name="promociones" '+(prefs.promociones?"checked":"")+'></label><label class="notification-preference-option"><span><b>Novedades de CercaSV</b><small>Información general y nuevas funciones de la plataforma.</small></span><input type="checkbox" name="novedades" '+(prefs.novedades?"checked":"")+'></label><small class="notification-preferences-note">Estas opciones controlan los avisos emergentes dentro de CercaSV. No eliminan el historial ni cambian el estado de tus pedidos.</small><button class="btn btn-primary" id="saveNotificationPreferences" type="submit">Guardar preferencias</button></form>');const form=$("#notificationPreferencesForm");if(!form)return;form.onsubmit=async e=>{e.preventDefault();const button=$("#saveNotificationPreferences"),next={pedidos:form.elements.pedidos.checked,promociones:form.elements.promociones.checked,novedades:form.elements.novedades.checked};button.disabled=true;button.textContent="Guardando…";const {data,error}=await db.auth.updateUser({data:{preferencias_notificaciones:next}});if(error){notify("No se pudieron guardar las preferencias: "+error.message);button.disabled=false;button.textContent="Guardar preferencias";return}user=data.user||user;$("#modal")?.remove();notify("Preferencias de notificaciones guardadas.")}}
+function notificationPreferencesModal(){
+ if(!user){authModal();return}
+ const prefs=getNotificationPreferences();
+ renderProfileSubpage("Preferencias de notificaciones",'<form id="notificationPreferencesForm" class="notification-preferences-form profile-subpage-form"><p>Elige qué avisos quieres recibir en CercaSV. Tus notificaciones anteriores seguirán guardadas en el historial.</p><label class="notification-preference-option"><span><b>Actualizaciones de pedidos</b><small>Avisos cuando una tienda acepta, prepara, envía o completa tu pedido.</small></span><input type="checkbox" name="pedidos" '+(prefs.pedidos?"checked":"")+'></label><label class="notification-preference-option"><span><b>Promociones y descuentos</b><small>Ofertas, promociones y cupones disponibles.</small></span><input type="checkbox" name="promociones" '+(prefs.promociones?"checked":"")+'></label><label class="notification-preference-option"><span><b>Novedades de CercaSV</b><small>Información general y nuevas funciones de la plataforma.</small></span><input type="checkbox" name="novedades" '+(prefs.novedades?"checked":"")+'></label><small class="notification-preferences-note">Estas opciones controlan los avisos emergentes dentro de CercaSV. No eliminan el historial ni cambian el estado de tus pedidos.</small><button class="btn btn-primary" id="saveNotificationPreferences" type="submit">Guardar preferencias</button></form>',screen=>{
+  const form=screen.querySelector("#notificationPreferencesForm");
+  form.onsubmit=async e=>{e.preventDefault();const button=screen.querySelector("#saveNotificationPreferences"),next={pedidos:form.elements.pedidos.checked,promociones:form.elements.promociones.checked,novedades:form.elements.novedades.checked};button.disabled=true;button.textContent="Guardando…";const {data,error}=await db.auth.updateUser({data:{preferencias_notificaciones:next}});if(error){notify("No se pudieron guardar las preferencias: "+error.message);button.disabled=false;button.textContent="Guardar preferencias";return}user=data.user||user;notify("Preferencias de notificaciones guardadas.");showPage("account")};
+ });
+}
 async function notificationModal(){
  if(!user){authModal();return}
- const draw=async()=>{
-  const {data,error}=await db.from("notificaciones").select("id,pedido_id,tipo,titulo,mensaje,leida,creado_en").eq("usuario_id",user.id).order("creado_en",{ascending:false}).limit(100);
-  if(error){notify("No se pudieron cargar las notificaciones: "+error.message);return}
-  const items=data||[],unread=items.filter(n=>!n.leida).length;notificationUnread=unread;updateNotificationBadge();
-  const rows=items.map(n=>'<article class="notification-item '+(n.leida?"read":"unread")+'"><span class="notification-dot"></span><div><b>'+esc(n.titulo)+'</b><p>'+esc(n.mensaje)+'</p><small>'+esc(new Date(n.creado_en).toLocaleString("es-SV"))+'</small></div><button class="notification-read" data-read="'+esc(n.id)+'" aria-label="Marcar leído">'+(n.leida?"✓":"○")+'</button></article>').join("");
-  modal("Notificaciones",'<div class="notification-head"><p>'+items.length+' avisos · '+unread+' sin leer</p>'+(unread?'<button class="btn btn-outline" id="readAllNotifications">Marcar todo leído</button>':"")+'</div>'+(rows||'<div class="empty-products"><h3>Aún no tienes notificaciones</h3><p>Recibirás avisos cuando la tienda acepte, prepare, envíe o entregue tus pedidos.</p></div>'));
-  const all=$("#readAllNotifications");if(all)all.onclick=async()=>{all.disabled=true;const {error}=await db.from("notificaciones").update({leida:true}).eq("usuario_id",user.id).eq("leida",false);if(error){notify("No se pudieron marcar: "+error.message);return}refreshNotificationCount();draw()};
-  $("#modal")?.querySelectorAll("[data-read]").forEach(b=>b.onclick=async()=>{b.disabled=true;const {error}=await db.from("notificaciones").update({leida:true}).eq("id",b.dataset.read).eq("usuario_id",user.id);if(error){notify("No se pudo marcar: "+error.message);b.disabled=false;return}refreshNotificationCount();draw()});
- };
- await draw();
+ renderProfileSubpage("Notificaciones",'<div class="profile-notifications"><div id="notificationList"><p class="admin-empty">Cargando notificaciones…</p></div></div>',screen=>{
+  const host=screen.querySelector("#notificationList");
+  const draw=async()=>{
+   host.innerHTML='<p class="admin-empty">Cargando notificaciones…</p>';
+   const {data,error}=await db.from("notificaciones").select("id,pedido_id,tipo,titulo,mensaje,leida,creado_en").eq("usuario_id",user.id).order("creado_en",{ascending:false}).limit(100);
+   if(error){host.innerHTML='<p class="admin-empty">No se pudieron cargar las notificaciones: '+esc(error.message)+'</p><button class="btn btn-outline" id="retryNotifications">Reintentar</button>';host.querySelector("#retryNotifications")?.addEventListener("click",draw);return}
+   const items=data||[],unread=items.filter(n=>!n.leida).length;notificationUnread=unread;updateNotificationBadge();
+   const rows=items.map(n=>'<article class="notification-item '+(n.leida?"read":"unread")+'"><span class="notification-dot"></span><div><b>'+esc(n.titulo)+'</b><p>'+esc(n.mensaje)+'</p><small>'+esc(new Date(n.creado_en).toLocaleString("es-SV"))+'</small></div><button class="notification-read" data-read="'+esc(n.id)+'" aria-label="'+(n.leida?"Notificación leída":"Marcar como leída")+'" '+(n.leida?"disabled":"")+'>'+(n.leida?"✓":"○")+'</button></article>').join("");
+   host.innerHTML='<div class="notification-head"><p>'+items.length+' avisos · '+unread+' sin leer</p>'+(unread?'<button class="btn btn-outline" id="readAllNotifications">Marcar todo leído</button>':"")+'</div>'+(rows||'<div class="empty-products"><h3>Aún no tienes notificaciones</h3><p>Recibirás avisos cuando una tienda actualice tus pedidos.</p></div>');
+   host.querySelector("#readAllNotifications")?.addEventListener("click",async e=>{const button=e.currentTarget;button.disabled=true;const {error}=await db.from("notificaciones").update({leida:true}).eq("usuario_id",user.id).eq("leida",false);if(error){notify("No se pudieron marcar: "+error.message);button.disabled=false;return}refreshNotificationCount();draw()});
+   host.querySelectorAll("[data-read]").forEach(b=>b.addEventListener("click",async()=>{b.disabled=true;const {error}=await db.from("notificaciones").update({leida:true}).eq("id",b.dataset.read).eq("usuario_id",user.id);if(error){notify("No se pudo marcar: "+error.message);b.disabled=false;return}refreshNotificationCount();draw()}));
+  };
+  draw();
+ });
 }
 
 async function refreshAccountFavoriteCache(){
