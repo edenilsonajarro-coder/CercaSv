@@ -1402,3 +1402,22 @@ body.account-page-mode #pageScreen{width:min(100%,1120px);min-height:100vh;margi
 .profile-subpage-content .support-center details{padding:13px 0;border-bottom:1px solid #e8eee9}
 .profile-subpage-content .support-center details p{color:#65736b;font-size:13px;line-height:1.55}
 @media(max-width:600px){.profile-subpage{min-height:calc(100vh - 40px)}.profile-subpage-content{padding:16px 14px 28px}.profile-subpage-form,.profile-subpage-content .account-info-panel,.profile-subpage-content .support-center{padding:17px;border-radius:14px}.profile-subpage .profile-page-toolbar{margin-bottom:0}}
+
+
+/* Direcciones y notificaciones como pantallas del perfil */
+.profile-subpage-lead{margin:0 0 16px;color:var(--muted);font-size:13px;line-height:1.6}
+.profile-addresses{display:grid;gap:14px}
+.profile-address-list{display:grid;gap:12px}
+.profile-address-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.profile-default-tag{padding:5px 9px;border-radius:99px;background:#e9f6ed;color:#176b3a;font-size:11px;font-weight:800}
+.profile-address-actions{display:flex;gap:8px;margin-top:12px}
+.profile-address-actions .btn{min-height:36px;padding:8px 12px}
+.profile-addresses>.btn{width:100%;min-height:46px}
+.profile-notifications{display:grid;gap:12px}
+.profile-notifications .notification-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.profile-notifications .notification-head p{margin:0;color:var(--muted);font-size:13px}
+.profile-notifications .notification-item{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:start;gap:11px;padding:14px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.profile-notifications .notification-item>div{min-width:0}
+.profile-notifications .notification-read:disabled{opacity:.5;cursor:default}
+.profile-subpage-content .address-location-form .map-box{min-height:260px}
+@media(max-width:600px){.profile-address-actions{display:grid;grid-template-columns:1fr 1fr}.profile-notifications .notification-item{padding:12px;gap:8px}}
