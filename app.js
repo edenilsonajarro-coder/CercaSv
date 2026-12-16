@@ -11,12 +11,13 @@ const SUPABASE_URL="https://kxbcndsjfbngawzvhdpj.supabase.co";
 const SUPABASE_KEY="sb_publishable_zRdDOMuJDegj8oWHtYdnKQ_CfNvTJKw";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let notificationChannel=null,notificationUserId=null,notificationUnread=0,accountFavoriteIds=new Set();
-const WORKSPACE_STATE_KEY="cercasv_active_workspace_v1";
-const savedWorkspaceState=readStoredJSON(WORKSPACE_STATE_KEY,{});
-const WORKSPACE_TABS={comprador:["inicio","pedidos","cuenta"],vendedor:["inicio","productos","pedidos","inventario","rendimiento"],repartidor:["repartos","cuenta"],admin:["productos","negocios","pedidos","usuarios","cuenta"]};
-let activeWorkspace=["comprador","vendedor","repartidor","admin"].includes(savedWorkspaceState.workspace)?savedWorkspaceState.workspace:"comprador";
-let activeWorkspaceTab=WORKSPACE_TABS[activeWorkspace]?.includes(savedWorkspaceState.tab)?savedWorkspaceState.tab:(activeWorkspace==="vendedor"?"inicio":activeWorkspace==="admin"?"negocios":activeWorkspace==="repartidor"?"repartos":"inicio");
-let activeBusinessSection=["inicio","productos","pedidos","inventario","rendimiento"].includes(savedWorkspaceState.businessSection)?savedWorkspaceState.businessSection:"inicio";
+const workspaceState=window.CercaSvWorkspaceState;
+const WORKSPACE_STATE_KEY=workspaceState.key;
+const savedWorkspaceState=workspaceState.read();
+const WORKSPACE_TABS=workspaceState.tabs;
+let activeWorkspace=workspaceState.normalizeWorkspace(savedWorkspaceState.workspace);
+let activeWorkspaceTab=workspaceState.normalizeTab(activeWorkspace,savedWorkspaceState.tab);
+let activeBusinessSection=workspaceState.normalizeBusinessSection(savedWorkspaceState.businessSection);
 let workspaceRestorePending=true;
 const $=s=>document.querySelector(s); const toast=$("#toast"); let timer,products=[],storeCache=new Map(),cart=readStoredArray("cercasv_cart"),user=null,profile=null,profileLoaded=false,authRefreshVersion=0,activeCategory="Todo";
 let catalogOffset=0,catalogPageSize=24,catalogHasMore=false,catalogLoading=false,catalogRequestId=0,catalogSearchTimer=null;
@@ -434,16 +435,9 @@ async function courierPanel(){
  await render();
 }
 
-function persistWorkspaceState(){saveStoredJSON(WORKSPACE_STATE_KEY,{workspace:activeWorkspace,tab:activeWorkspaceTab,businessSection:activeBusinessSection,updatedAt:Date.now()})}
-function workspaceAllowed(workspace){
- if(!user)return workspace==="comprador";
- if(workspace==="comprador")return hasRole("comprador")||hasRole("admin")||hasRole("vendedor")||hasRole("repartidor");
- if(workspace==="vendedor")return hasRole("vendedor")||hasRole("admin");
- if(workspace==="repartidor")return hasRole("repartidor")||hasRole("admin");
- if(workspace==="admin")return hasRole("admin");
- return false;
-}
-function defaultWorkspaceForUser(){if(hasRole("admin"))return"admin";if(hasRole("vendedor"))return"vendedor";if(hasRole("repartidor"))return"repartidor";return"comprador"}
+function persistWorkspaceState(){workspaceState.save({workspace:activeWorkspace,tab:activeWorkspaceTab,businessSection:activeBusinessSection})}
+function workspaceAllowed(workspace){return workspaceState.workspaceAllowed(workspace,Boolean(user),hasRole)}
+function defaultWorkspaceForUser(){return workspaceState.defaultWorkspace(hasRole)}
 async function restoreSavedWorkspace(){
  if(!workspaceRestorePending||!profileLoaded)return;
  workspaceRestorePending=false;
@@ -473,7 +467,7 @@ async function openBusinessSection(section){
  activeBusinessSection=allowed.includes(section)?section:"inicio";
  activeWorkspace="vendedor";activeWorkspaceTab=activeBusinessSection;renderWorkspaceNav();showPage("business");persistWorkspaceState();
 }
-function allowedBusinessSection(section){return ["inicio","productos","pedidos","inventario","rendimiento"].includes(section)?section:"inicio"}
+function allowedBusinessSection(section){return workspaceState.normalizeBusinessSection(section)}
 function organizeBusinessWorkspace(root,shop,list,sales,pending,permissions){
  const selector=root.querySelector(".business-switcher-label"),hero=root.querySelector(".business-store-hero");
  const summaryHeading=root.querySelector(".business-section-heading:not(.business-products-heading)");
