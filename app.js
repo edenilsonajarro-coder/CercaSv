@@ -436,9 +436,9 @@ function workspaceSelector(){
   ...(hasRole("repartidor")?[{role:"repartidor",title:"Mis repartos",description:"Acepta entregas, confirma recogidas y reporta incidencias.",icon:"🚚",action:()=>{activeWorkspace="repartidor";activeWorkspaceTab="repartos";courierPanel();renderWorkspaceNav()}}]:[]),
   ...(hasRole("admin")?[{role:"admin",title:"Administración",description:"Usuarios, negocios, catálogo y operaciones de CercaSV.",icon:"⚙️",action:()=>{activeWorkspace="admin";activeWorkspaceTab="negocios";adminPanel("shops");renderWorkspaceNav()}}]:[])
  ];
- renderStandaloneSubpage("Tus espacios CercaSV",'<div class="workspace-selector"><p class="workspace-intro">Elige el espacio al que quieres entrar. Solo aparecen los accesos autorizados para tu cuenta.</p><div class="workspace-grid">'+spaces.map(x=>'<button type="button" class="workspace-card" data-workspace="'+x.role+'"><span class="workspace-icon">'+x.icon+'</span><span class="workspace-copy"><b>'+x.title+'</b><small>'+x.description+'</small></span><span class="workspace-arrow">›</span></button>').join("")+'</div><p class="workspace-footnote">Una sola cuenta, varios espacios. Tus permisos no cambian al seleccionar una opción.</p></div>',screen=>{
-  screen.querySelectorAll("[data-workspace]").forEach(button=>button.addEventListener("click",()=>{const target=spaces.find(x=>x.role===button.dataset.workspace);if(target)target.action()}));
- });
+ modal("Tus espacios CercaSV",'<div class="workspace-selector"><p class="workspace-intro">Elige el espacio al que quieres entrar. Solo aparecen los accesos autorizados para tu cuenta.</p><div class="workspace-grid">'+spaces.map(x=>'<button type="button" class="workspace-card" data-workspace="'+x.role+'"><span class="workspace-icon">'+x.icon+'</span><span class="workspace-copy"><b>'+x.title+'</b><small>'+x.description+'</small></span><span class="workspace-arrow">›</span></button>').join("")+'</div><p class="workspace-footnote">Una sola cuenta, varios espacios. Tus permisos no cambian al seleccionar una opción.</p></div>',{fullScreen:false});
+ const screen=$("#modal .modal-content");
+ screen?.querySelectorAll("[data-workspace]").forEach(button=>button.addEventListener("click",()=>{const target=spaces.find(x=>x.role===button.dataset.workspace);if(target){$("#closeModal")?.click();target.action()}}));
 }
 function renderWorkspaceNav(){
  const nav=$("#bottomNav"),desktop=$("#desktopWorkspaceNav");
@@ -1115,8 +1115,10 @@ function notificationPreferencesModal(){
 }
 async function notificationModal(){
  if(!user){authModal();return}
- renderStandaloneSubpage("Notificaciones",'<div class="profile-notifications"><div id="notificationList"><p class="admin-empty">Cargando notificaciones…</p></div></div>',screen=>{
-  const host=screen.querySelector("#notificationList");
+ modal("Notificaciones",'<div class="profile-notifications"><div id="notificationList"><p class="admin-empty">Cargando notificaciones…</p></div></div>',{fullScreen:false});
+ const screen=$("#modal .modal-content");
+ if(!screen)return;
+ const host=screen.querySelector("#notificationList");
   const draw=async()=>{
    host.innerHTML='<p class="admin-empty">Cargando notificaciones…</p>';
    const {data,error}=await db.from("notificaciones").select("id,pedido_id,tipo,titulo,mensaje,leida,creado_en").eq("usuario_id",user.id).order("creado_en",{ascending:false}).limit(100);
@@ -1127,8 +1129,7 @@ async function notificationModal(){
    host.querySelector("#readAllNotifications")?.addEventListener("click",async e=>{const button=e.currentTarget;button.disabled=true;const {error}=await db.from("notificaciones").update({leida:true}).eq("usuario_id",user.id).eq("leida",false);if(error){notify("No se pudieron marcar: "+error.message);button.disabled=false;return}refreshNotificationCount();draw()});
    host.querySelectorAll("[data-read]").forEach(b=>b.addEventListener("click",async()=>{b.disabled=true;const {error}=await db.from("notificaciones").update({leida:true}).eq("id",b.dataset.read).eq("usuario_id",user.id);if(error){notify("No se pudo marcar: "+error.message);b.disabled=false;return}refreshNotificationCount();draw()}));
   };
-  draw();
- });
+ draw();
 }
 
 async function refreshAccountFavoriteCache(){
