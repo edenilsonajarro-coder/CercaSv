@@ -1602,3 +1602,33 @@ body.orders-page-mode #pageScreen .buyer-orders-first{padding:28px 20px}
  .business-inventory-overview span{font-size:10px;line-height:1.3}
 }
 @media(min-width:761px){#bottomNav[data-workspace="vendedor"]{grid-template-columns:repeat(5,minmax(0,1fr))!important}.business-workspace-panel{gap:20px}}
+
+/* Seller workspace · order activity, stock and inline analytics */
+.business-recent-orders,.business-stock-list{display:grid;gap:9px;padding:16px;border:1px solid #e3eaf2;border-radius:16px;background:#fff}
+.business-recent-orders h3,.business-stock-list h3{margin:0 0 3px;color:#17233b;font-size:15px}
+.business-recent-orders article,.business-stock-list article{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #edf1f5}
+.business-recent-orders article>div,.business-stock-list article>div{display:grid;gap:4px;min-width:0}
+.business-recent-orders article b,.business-stock-list article b{color:#24344b;font-size:12px}
+.business-recent-orders article small,.business-stock-list article small{color:#778398;font-size:11px}
+.business-recent-orders article>strong,.business-stock-list article>strong{flex:0 0 auto;color:#17233b;font-size:13px}
+.business-stock-list article>strong.is-empty{color:#b54747}
+#businessPerformanceContent .seller-analytics{display:grid;gap:16px}
+#businessPerformanceContent .seller-analytics-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#businessPerformanceContent .seller-analytics-head select{min-height:40px;padding:8px 12px;border:1px solid #dce4ee;border-radius:10px;background:#fff;color:#26364d}
+#businessPerformanceContent .seller-stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#businessPerformanceContent .seller-stats-grid article{min-width:0;padding:14px;border:1px solid #e3eaf2;border-radius:15px;background:#fff}
+#businessPerformanceContent .seller-stats-grid article small,#businessPerformanceContent .seller-stats-grid article span{display:block;color:#718096;font-size:11px;line-height:1.4}
+#businessPerformanceContent .seller-stats-grid article strong{display:block;margin:8px 0;color:#0d47a1;font-size:clamp(18px,2vw,24px);overflow-wrap:anywhere}
+#businessPerformanceContent .seller-stats-section{padding:16px;border:1px solid #e3eaf2;border-radius:16px;background:#fff}
+#businessPerformanceContent .seller-stats-section h3{margin:0 0 5px;color:#17233b;font-size:15px}
+#businessPerformanceContent .seller-stats-section>p{margin:0 0 12px;color:#718096;font-size:11px;line-height:1.5}
+#businessPerformanceContent .seller-chart{min-height:120px}
+#businessPerformanceContent .seller-stats-foot{margin:0;color:#718096;font-size:11px;line-height:1.5}
+@media(max-width:600px){
+ .business-recent-orders,.business-stock-list{padding:13px}
+ .business-recent-orders article,.business-stock-list article{gap:8px}
+ #businessPerformanceContent .seller-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #businessPerformanceContent .seller-stats-grid article{padding:12px}
+ #businessPerformanceContent .seller-analytics-head{align-items:flex-start}
+ #businessPerformanceContent .seller-analytics-head select{width:100%}
+}
