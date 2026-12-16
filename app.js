@@ -389,7 +389,8 @@ async function openBusinessSection(section){
 function allowedBusinessSection(section){return workspaceState.normalizeBusinessSection(section)}
 function organizeBusinessWorkspace(root,shop,list,sales,pending,permissions){
  const selector=root.querySelector(".business-switcher-label"),hero=root.querySelector(".business-store-hero");
- const summaryHeading=root.querySelector(".business-section-heading:not(.business-products-heading)");
+ const summaryHeading=[...root.querySelectorAll(".business-section-heading:not(.business-products-heading)")].find(el=>el.querySelector("h2")?.textContent.trim()==="Resumen");
+ const adminHeading=[...root.querySelectorAll(".business-section-heading:not(.business-products-heading)")].find(el=>el.querySelector("h2")?.textContent.trim()==="Administrar");
  const metrics=root.querySelector(".business-metrics-enhanced"),shortcuts=root.querySelector(".business-shortcuts-enhanced");
  const productsHeading=root.querySelector(".business-products-heading"),productList=root.querySelector(".business-product-list");
  if(!shortcuts||!hero||!metrics)return;
@@ -402,7 +403,20 @@ function organizeBusinessWorkspace(root,shop,list,sales,pending,permissions){
  const orders=makePanel("pedidos","Pedidos","Atiende las compras y actualiza su estado.");
  const inventory=makePanel("inventario","Inventario","Controla existencias, compras y movimientos.");
  const performance=makePanel("rendimiento","Rendimiento","Consulta las ventas y el comportamiento de tu tienda.");
- home.prepend(hero);if(summaryHeading)home.append(summaryHeading);home.append(metrics);
+ home.prepend(hero);if(summaryHeading)home.append(summaryHeading);home.append(metrics);adminHeading?.remove();
+ const homeOutOfStock=list.filter(p=>Number(p.stock)<=0).length;
+ const attention=document.createElement("section");attention.className="business-home-attention";
+ const attentionItems=[];
+ if(pending>0)attentionItems.push('<div><b>'+Number(pending)+' pedido(s) por atender</b><small>Revisa los pedidos nuevos y en preparación.</small></div><button type="button" class="btn btn-outline" data-home-section="pedidos">Ver pedidos</button>');
+ if(homeOutOfStock>0)attentionItems.push('<div><b>'+homeOutOfStock+' producto(s) agotado(s)</b><small>Comprueba existencias antes de seguir vendiendo.</small></div><button type="button" class="btn btn-outline" data-home-section="inventario">Ver inventario</button>');
+ attention.innerHTML=attentionItems.length?'<div class="business-home-block-heading"><b>Requiere atención</b><span>'+attentionItems.length+' aviso(s)</span></div>'+attentionItems.map(item=>'<article>'+item+'</article>').join(""):'<div class="business-home-clear"><b>Todo al día</b><small>No hay pedidos pendientes ni productos agotados.</small></div>';
+ home.append(attention);
+ if(permissions.canViewOrders){
+  const statusLabels={recibido:"Nuevo",aceptado:"Aceptado",preparando:"Preparando",en_camino:"En camino",entregado:"Entregado",listo_recoger:"Listo para recoger",recogido:"Recogido",cancelado:"Cancelado",costo_acordado:"Costo acordado",despachado:"Despachado",recibido_comprador:"Recibido"};
+  const recent=(sales||[]).slice(0,3),activity=document.createElement("section");activity.className="business-home-activity";
+  activity.innerHTML='<div class="business-home-block-heading"><b>Actividad reciente</b><button type="button" class="btn btn-outline" data-home-section="pedidos">Ver todos</button></div>'+(recent.length?recent.map(o=>'<article><div><b>Pedido #'+esc(String(o.id).slice(0,8))+'</b><small>'+esc(statusLabels[o.estado]||o.estado)+' · '+esc(new Date(o.creado_en).toLocaleString("es-SV",{dateStyle:"short",timeStyle:"short"}))+'</small></div><strong>'+money(o.total)+'</strong></article>').join(""):'<p class="business-section-empty">Todavía no hay actividad de pedidos.</p>');
+  home.append(activity);
+ }
  const orderButton=shortcuts.querySelector("#businessOrders"),purchaseButton=shortcuts.querySelector("#businessInventoryPurchase");
  const movementButton=shortcuts.querySelector("#businessInventoryManual"),historyButton=shortcuts.querySelector("#businessInventoryHistory");
  const addButton=shortcuts.querySelector("#businessAddProduct"),brandButton=shortcuts.querySelector("#businessEditBrandCard");
@@ -427,6 +441,7 @@ function organizeBusinessWorkspace(root,shop,list,sales,pending,permissions){
  shortcuts.remove();
  [home,products,orders,inventory,performance].forEach(panel=>root.append(panel));
  root.querySelectorAll("[data-business-section]").forEach(panel=>{panel.hidden=panel.dataset.businessSection!==allowedBusinessSection(activeBusinessSection)});
+ root.querySelectorAll("[data-home-section]").forEach(button=>button.addEventListener("click",()=>openBusinessSection(button.dataset.homeSection)));
  root.querySelector("#businessOpenAnalytics")?.addEventListener("click",()=>sellerAnalytics(shop,30,root.querySelector("#businessPerformanceContent")));
  if(activeBusinessSection==="rendimiento"&&permissions.canViewStats)sellerAnalytics(shop,30,root.querySelector("#businessPerformanceContent"));
  if(selector)root.prepend(selector);
@@ -707,7 +722,7 @@ async function sellerAnalytics(shop,days=30,target=null){
 async function sellerOrders(shop,options={}){return window.CercaSvSellerOrders.create({db,modal,notify,$,esc,money,renderOrderRouteEstimate}).sellerOrders(shop,options)}
 
 const searchInput=$("#searchInput"),clearSearchButton=$("#clearSearch");function syncSearchClear(){if(clearSearchButton)clearSearchButton.hidden=!String(searchInput?.value||"").length}if(searchInput){searchInput.addEventListener("input",()=>{syncSearchClear();scheduleCatalogFilter()});syncSearchClear()}if(clearSearchButton)clearSearchButton.addEventListener("click",()=>{if(!searchInput)return;searchInput.value="";syncSearchClear();searchInput.focus();filter();loadFeaturedStores()});
-$("#cartBtn")?.addEventListener("click",cartModal);$("#loginBtn")?.addEventListener("click",()=>user?accountMenu():authModal());$("#sellerHeroBtn")?.addEventListener("click",()=>user?sellerPanel():authModal());$("#sellerInfoBtn")?.addEventListener("click",()=>user?sellerPanel():authModal());$("#quickSell")?.addEventListener("click",()=>user?sellerPanel():authModal("registro"));$("#bottomHome")?.addEventListener("click",()=>showPage("home"));$("#bottomAccount")?.addEventListener("click",()=>user?showPage("account"):authModal());$("#bottomFavorites")?.addEventListener("click",()=>showPage("favorites"));$("#bottomBusiness")?.addEventListener("click",()=>user&&hasRole("vendedor")?showPage("business"):notify("El apartado Negocio requiere el rol vendedor."));$("#bottomAdmin")?.addEventListener("click",()=>user&&hasRole("admin")?adminPanel():notify("Acceso exclusivo de administrador."));$("#locationBtn")?.addEventListener("click",locationModal);$("#notificationBtn")?.addEventListener("click",notificationModal);saveCart();handlePasswordRecovery().catch(error=>{console.error("Password recovery initialization:",error);notify("No se pudo verificar el enlace de recuperación.")});db.auth.onAuthStateChange((_event,session)=>{const nextUser=session?.user||null;if(buyerOrdersRealtimeUserId&&buyerOrdersRealtimeUserId!==nextUser?.id)stopBuyerOrdersRealtime();user=nextUser;profile=null;profileLoaded=!nextUser;authRefreshVersion++;updateNav();const expectedUserId=nextUser?.id||null;setTimeout(()=>{if((user?.id||null)!==expectedUserId)return;if(expectedUserId)refreshAuth().catch(error=>console.error('Deferred auth refresh:',error));else watchNotifications()},0)});Promise.all([refreshAuth(),load()]).catch(error=>{console.error("App initialization:",error);notify("No se pudo iniciar CercaSV. Recarga e intenta nuevamente.")});
+$("#cartBtn")?.addEventListener("click",cartModal);$("#loginBtn")?.addEventListener("click",()=>user?accountMenu():authModal());$("#sellerHeroBtn")?.addEventListener("click",()=>user?sellerPanel():authModal());$("#sellerInfoBtn")?.addEventListener("click",()=>user?sellerPanel():authModal());$("#quickSell")?.addEventListener("click",()=>user?sellerPanel():authModal("registro"));$("#bottomHome")?.addEventListener("click",()=>showPage("home"));$("#bottomAccount")?.addEventListener("click",()=>user?showPage("account"):authModal());$("#bottomFavorites")?.addEventListener("click",()=>showPage("favorites"));$("#bottomBusiness")?.addEventListener("click",()=>user&&hasRole("vendedor")?showPage("business"):notify("El apartado Negocio requiere el rol vendedor."));$("#bottomAdmin")?.addEventListener("click",()=>user&&hasRole("admin")?adminPanel():notify("Acceso exclusivo de administrador."));$("#locationBtn")?.addEventListener("click",locationModal);$("#notificationBtn")?.addEventListener("click",notificationModal);saveCart();handlePasswordRecovery().catch(error=>{console.error("Password recovery initialization:",error);notify("No se pudo verificar el enlace de recuperación.")});db.auth.onAuthStateChange((_event,session)=>{const nextUser=session?.user||null;if(user?.id&&user.id!==nextUser?.id)stopBuyerOrdersRealtime();user=nextUser;profile=null;profileLoaded=!nextUser;authRefreshVersion++;updateNav();const expectedUserId=nextUser?.id||null;setTimeout(()=>{if((user?.id||null)!==expectedUserId)return;if(expectedUserId)refreshAuth().catch(error=>console.error('Deferred auth refresh:',error));else watchNotifications()},0)});Promise.all([refreshAuth(),load()]).catch(error=>{console.error("App initialization:",error);notify("No se pudo iniciar CercaSV. Recarga e intenta nuevamente.")});
 
 function favoritesModal(){showPage("favorites")}
 function ordersModal(){showPage("orders")}
