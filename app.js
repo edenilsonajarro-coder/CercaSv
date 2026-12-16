@@ -396,7 +396,6 @@ async function openBusinessSection(section){
 function allowedBusinessSection(section){return workspaceState.normalizeBusinessSection(section)}
 function organizeBusinessWorkspace(root,shop,list,sales,pending,permissions,screen){
  const selector=root.querySelector(".business-switcher-label"),hero=root.querySelector(".business-store-hero");
- const summaryHeading=[...root.querySelectorAll(".business-section-heading:not(.business-products-heading)")].find(el=>el.querySelector("h2")?.textContent.trim()==="Resumen");
  const adminHeading=[...root.querySelectorAll(".business-section-heading:not(.business-products-heading)")].find(el=>el.querySelector("h2")?.textContent.trim()==="Administrar");
  const metrics=root.querySelector(".business-metrics-enhanced"),shortcuts=root.querySelector(".business-shortcuts-enhanced");
  const productsHeading=root.querySelector(".business-products-heading"),productList=root.querySelector(".business-product-list");
@@ -410,7 +409,7 @@ function organizeBusinessWorkspace(root,shop,list,sales,pending,permissions,scre
  const orders=makePanel("pedidos","Pedidos","Atiende las compras y actualiza su estado.");
  const inventory=makePanel("inventario","Inventario","Controla existencias, compras y movimientos.");
  const performance=makePanel("rendimiento","Rendimiento","Consulta las ventas y el comportamiento de tu tienda.");
- home.prepend(hero);if(summaryHeading)home.append(summaryHeading);home.append(metrics);adminHeading?.remove();
+ home.prepend(hero);home.append(metrics);adminHeading?.remove();
  const homeOutOfStock=list.filter(p=>Number(p.stock)<=0).length;
  const attentionItems=[];
  if(pending>0)attentionItems.push('<div><b>'+Number(pending)+' pedido(s) por atender</b><small>Revisa los pedidos nuevos y en preparación.</small></div><button type="button" class="btn btn-outline" data-home-section="pedidos">Ver pedidos</button>');
