@@ -1021,26 +1021,9 @@ if(window.L){map=L.map("shopMap").setView([lat,lng],13);L.tileLayer("https://{s}
 $("#shopForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);if(!f.getAll("metodos").length){notify("Selecciona al menos un método de entrega.");return}const point=marker?marker.getLatLng():{lat:lat,lng:lng};const payload={propietario_id:user.id,nombre:f.get("nombre"),descripcion:f.get("descripcion"),categoria:f.get("categoria"),departamento:f.get("departamento"),municipio:f.get("municipio"),latitud:point.lat,longitud:point.lng,telefono:f.get("telefono"),direccion_texto:f.get("direccion_texto").trim(),horario_atencion:f.get("horario_atencion").trim(),modalidad_atencion:(f.getAll("metodos").includes("delivery")&&f.getAll("metodos").includes("recogida")?"ambas":f.getAll("metodos").includes("delivery")?"delivery":"recogida"),metodos_entrega:f.getAll("metodos"),estado:"pendiente"};const {error}=await db.from("negocios").insert(payload);if(error){notify("No se pudo enviar: "+error.message);return}notify("Solicitud enviada para revisión");renderStandaloneSubpage("Solicitud enviada",'<div class="account-info-panel"><b>Tu solicitud fue recibida.</b><p>Está pendiente de revisión. Podrás consultar el estado desde Mi perfil.</p><button type="button" class="btn btn-primary" id="shopRequestBack">Volver a Mi perfil</button></div>',screen=>screen.querySelector("#shopRequestBack")?.addEventListener("click",()=>showPage("account")))};
 return}if(shop.estado!=="aprobado"){const statusLabels={pendiente:"Pendiente de revisión",en_revision:"En revisión",rechazado:"Necesita correcciones",suspendido:"Suspendida"};const statusText=statusLabels[String(shop.estado||"").toLowerCase()]||String(shop.estado||"En revisión");renderStandaloneSubpage("Solicitud de tienda",'<div class="rider-status-card shop-request-status"><div class="rider-status-icon">🏪</div><h3>'+esc(statusText)+'</h3><p>Tu solicitud para presentar este negocio en CercaSV está registrada. Cuando cambie su estado podrás consultarlo aquí.</p><div class="account-info-panel"><b>'+esc(shop.nombre||"Tu negocio")+'</b><p>'+esc([shop.municipio,shop.departamento].filter(Boolean).join(", "))+'</p></div><button type="button" class="btn btn-outline" id="refreshShopRequest">Actualizar estado</button></div>',screen=>screen.querySelector("#refreshShopRequest")?.addEventListener("click",()=>sellerPanel()));return}showPage("business");return}
 
-async function compressProductImage(file){
- if(!file||!file.type.startsWith("image/")||!["image/jpeg","image/png","image/webp"].includes(file.type))return file;
- if(typeof createImageBitmap!=="function")return file;
- let bitmap;
- try{
-  bitmap=await createImageBitmap(file);
-  const maxDimension=1600,scale=Math.min(1,maxDimension/Math.max(bitmap.width,bitmap.height));
-  const width=Math.max(1,Math.round(bitmap.width*scale)),height=Math.max(1,Math.round(bitmap.height*scale));
-  const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
-  const context=canvas.getContext("2d",{alpha:true});if(!context)return file;
-  context.drawImage(bitmap,0,0,width,height);
-  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.82));
-  if(!blob||blob.size>=file.size)return file;
-  const baseName=(file.name||"producto").replace(/\.[^.]+$/,"");
-  return new File([blob],baseName+".webp",{type:"image/webp",lastModified:Date.now()});
- }catch(error){console.warn("CercaSV: no se pudo optimizar esta imagen; se usará el original.",error);return file}
- finally{if(bitmap)bitmap.close()}
-}
-function productStoragePath(url){try{const parsed=new URL(url),marker="/storage/v1/object/public/productos/",index=parsed.pathname.indexOf(marker);if(index<0)return null;return decodeURIComponent(parsed.pathname.slice(index+marker.length)).replace(/^\/+|\/+$/g,"")}catch{return null}}
-async function cleanupUnreferencedProductImages(urls,excludeProductId=null,businessId=null){const candidates=[...new Set((urls||[]).filter(Boolean))].map(url=>({url,path:productStoragePath(url)})).filter(x=>x.path&&businessId&&x.path.startsWith(String(businessId)+"/"));if(!candidates.length)return {removed:0,skipped:0};const {data:rows,error}=await db.from("productos").select("id,imagen_url,imagenes");if(error||!Array.isArray(rows))return {removed:0,skipped:candidates.length};const referenced=new Set();rows.filter(row=>String(row.id)!==String(excludeProductId||"")).forEach(row=>[row.imagen_url,...(Array.isArray(row.imagenes)?row.imagenes:[])].filter(Boolean).forEach(url=>referenced.add(url)));const safe=candidates.filter(x=>!referenced.has(x.url)).map(x=>x.path);if(!safe.length)return {removed:0,skipped:candidates.length};const {error:removeError}=await db.storage.from("productos").remove(safe);return removeError?{removed:0,skipped:candidates.length}:{removed:safe.length,skipped:candidates.length-safe.length}}
+async function compressProductImage(file){return window.CercaSvSellerCatalog.compressProductImage(file)}
+function productStoragePath(url){return window.CercaSvSellerCatalog.productStoragePath(url)}
+async function cleanupUnreferencedProductImages(urls,excludeProductId=null,businessId=null){return window.CercaSvSellerCatalog.cleanupUnreferencedProductImages(db,urls,excludeProductId,businessId)}
 async function productForm(shop,p={}){
  const inventoryOnly=shop._membershipRole==="inventory";
  const {data:cats}=await db.from("categorias").select("id,nombre").eq("activa",true);
