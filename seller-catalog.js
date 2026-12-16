@@ -72,5 +72,35 @@
   };
  }
 
- global.CercaSvSellerCatalog=Object.freeze({compressProductImage,productStoragePath,cleanupUnreferencedProductImages,createProductForm});
+ function bindProductActions(deps){
+  const {root,list,shop,canCreateProducts,screen,db,notify,load,renderBusinessPage,cleanupUnreferencedProductImages}=deps;
+  root.querySelectorAll("[data-quick-save]").forEach(b=>b.onclick=async()=>{
+   const id=b.dataset.quickSave,product=list.find(p=>String(p.id)===String(id)),priceInput=root.querySelector('[data-quick-price="'+id+'"]'),stockInput=root.querySelector('[data-quick-stock="'+id+'"]');
+   if(!product||!priceInput||!stockInput)return;
+   const stock=Number(stockInput.value),price=Number(priceInput.value);
+   if(stock!==Number(product.stock||0)){notify("Para cambiar existencias usa Registrar merma o ajuste. Así queda guardado el motivo.");return}
+   if(!canCreateProducts||!Number.isFinite(price)||price<=0){notify(!canCreateProducts?"Tu rol no puede cambiar precios desde esta pantalla.":"El precio debe ser mayor que cero.");return}
+   const payload={precio:price};b.disabled=true;b.textContent="Guardando…";
+   const {error}=await db.from("productos").update(payload).eq("id",id).eq("negocio_id",shop.id);
+   if(error){notify("No se pudieron guardar los cambios: "+error.message);b.disabled=false;b.textContent="Guardar";return}
+   notify("Precio actualizado. Los cambios de stock se registran desde el control de inventario.");
+   await load();await renderBusinessPage(screen);
+  });
+  root.querySelectorAll("[data-toggle-business]").forEach(b=>b.onclick=async()=>{
+   const next=b.dataset.active!=="true";
+   const {error}=await db.from("productos").update({activo:next}).eq("id",b.dataset.toggleBusiness).eq("negocio_id",shop.id);
+   if(error){notify("No se pudo "+(next?"publicar":"pausar")+": "+error.message);return}
+   notify(next?"Producto publicado":"Producto pausado");await load();renderBusinessPage(screen);
+  });
+  root.querySelectorAll("[data-delete-business]").forEach(b=>b.onclick=async()=>{
+   if(!confirm("¿Eliminar este producto?"))return;
+   const product=list.find(p=>String(p.id)===String(b.dataset.deleteBusiness));
+   const oldImages=[...new Set([...(product?.imagenes||[]),...(product?.imagen_url?[product.imagen_url]:[])])];
+   const {error}=await db.from("productos").delete().eq("id",b.dataset.deleteBusiness).eq("negocio_id",shop.id);
+   if(error){notify("No se pudo eliminar: "+error.message);return}
+   if(oldImages.length){const cleanup=await cleanupUnreferencedProductImages(oldImages,b.dataset.deleteBusiness,shop.id);if(cleanup.skipped)console.info("CercaSV: se conservaron imágenes sin verificación completa de referencias.")}
+   notify("Producto eliminado");await load();renderBusinessPage(screen);
+  });
+ }
+ global.CercaSvSellerCatalog=Object.freeze({compressProductImage,productStoragePath,cleanupUnreferencedProductImages,createProductForm,bindProductActions});
 })(window);
