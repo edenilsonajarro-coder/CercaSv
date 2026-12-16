@@ -1494,3 +1494,71 @@ body.profile-mode #pageScreen .buyer-order-stats button:active{transform:scale(.
  body.profile-mode #pageScreen .buyer-orders-hero .profile-hero-title span{font-size:30px}
  body.profile-mode #pageScreen .buyer-orders-overview{padding:24px 26px}
 }
+
+
+/* Ritmo y límites de contenido para Pedidos: equilibrio entre secciones */
+body.orders-page-mode{background:#f5f7f5}
+body.orders-page-mode main.wrap{width:100%;max-width:none;margin:0 auto;padding:0 0 28px;min-height:0}
+body.orders-page-mode #pageScreen{width:min(100%,1120px);min-height:0;height:auto;margin:0 auto;padding:20px 24px 32px;overflow:visible}
+body.orders-page-mode #pageScreen .buyer-orders-toolbar{margin:0 auto 0;padding:0 0 14px}
+body.orders-page-mode #pageScreen .buyer-orders-hero{margin:0 0 18px;padding:22px 22px 0;border-radius:0 0 22px 22px}
+body.orders-page-mode #pageScreen .buyer-orders-hero .profile-hero-title{margin:0 0 18px}
+body.orders-page-mode #pageScreen .buyer-orders-hero .profile-hero-title span{font-size:clamp(25px,3vw,30px);line-height:1.15}
+body.orders-page-mode #pageScreen .buyer-orders-overview{margin:0;padding:19px 20px 20px;border-radius:18px 18px 0 0}
+body.orders-page-mode #pageScreen .buyer-orders-overview h2{font-size:clamp(20px,2.4vw,24px);line-height:1.25}
+body.orders-page-mode #pageScreen .buyer-orders-overview p{max-width:68ch;font-size:14px;line-height:1.55}
+body.orders-page-mode #pageScreen .buyer-order-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 auto 16px;max-width:100%}
+body.orders-page-mode #pageScreen .buyer-order-stats button{min-width:0;min-height:94px;padding:13px 10px;border-radius:18px}
+body.orders-page-mode #pageScreen .buyer-order-stats button strong{font-size:clamp(25px,3vw,30px)}
+body.orders-page-mode #pageScreen .orders-toolbar-enhanced{display:flex;align-items:center;gap:10px;margin:0 auto 14px;padding:0;max-width:100%}
+body.orders-page-mode #pageScreen .buyer-order-search{min-width:0;flex:1}
+body.orders-page-mode #pageScreen .buyer-order-search input{min-width:0;width:100%}
+body.orders-page-mode #pageScreen #refreshBuyerOrders{flex:0 0 52px;min-width:52px;min-height:48px}
+body.orders-page-mode #pageScreen .buyer-order-filters{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0 auto 14px;overflow:visible}
+body.orders-page-mode #pageScreen .buyer-order-filter{min-height:40px;padding:0 14px}
+body.orders-page-mode #pageScreen .buyer-orders-count{margin:0 auto 10px;color:#647269;font-size:13px;font-weight:700}
+body.orders-page-mode #pageScreen #buyerOrdersList{display:grid;gap:14px}
+body.orders-page-mode #pageScreen .buyer-order{margin:0;padding:18px;border-radius:18px}
+body.orders-page-mode #pageScreen .buyer-orders-empty{margin:0 auto;padding:20px 18px;max-width:100%;border:1px dashed #d8e1da;border-radius:18px;background:#fff;color:#647269;font-size:14px;line-height:1.55}
+body.orders-page-mode #pageScreen .buyer-orders-first{padding:28px 20px}
+@media(max-width:760px){
+ body.orders-page-mode main.wrap{padding:0 0 20px}
+ body.orders-page-mode #pageScreen{width:100%;padding:12px 0 24px}
+ body.orders-page-mode #pageScreen .buyer-orders-toolbar{padding:0 16px 12px;margin-bottom:0}
+ body.orders-page-mode #pageScreen .buyer-orders-hero{margin:0 0 16px;padding:20px 16px 0;border-radius:0 0 20px 20px}
+ body.orders-page-mode #pageScreen .buyer-orders-hero .profile-hero-title{margin-bottom:16px}
+ body.orders-page-mode #pageScreen .buyer-orders-hero .profile-hero-title span{font-size:26px}
+ body.orders-page-mode #pageScreen .buyer-orders-overview{padding:17px 16px 18px;border-radius:18px 18px 0 0}
+ body.orders-page-mode #pageScreen .buyer-orders-overview>span{margin-bottom:7px}
+ body.orders-page-mode #pageScreen .buyer-orders-overview h2{font-size:20px;line-height:1.25;margin-bottom:8px}
+ body.orders-page-mode #pageScreen .buyer-orders-overview p{font-size:13px;line-height:1.5}
+ body.orders-page-mode #pageScreen .buyer-order-stats{gap:9px;margin:0 16px 14px}
+ body.orders-page-mode #pageScreen .buyer-order-stats button{min-height:86px;padding:11px 5px;border-radius:16px;gap:6px}
+ body.orders-page-mode #pageScreen .buyer-order-stats button strong{font-size:27px}
+ body.orders-page-mode #pageScreen .buyer-order-stats button span{font-size:11px;line-height:1.2;text-align:center}
+ body.orders-page-mode #pageScreen .orders-toolbar-enhanced{margin:0 16px 13px;gap:8px}
+ body.orders-page-mode #pageScreen .buyer-order-search{min-height:48px}
+ body.orders-page-mode #pageScreen #refreshBuyerOrders{flex-basis:48px;min-width:48px;min-height:48px}
+ body.orders-page-mode #pageScreen .buyer-order-filters{gap:7px;padding:0 16px;margin-bottom:12px}
+ body.orders-page-mode #pageScreen .buyer-order-filter{min-height:38px;padding:0 12px;font-size:11px}
+ body.orders-page-mode #pageScreen .buyer-orders-count{margin:0 16px 9px}
+ body.orders-page-mode #pageScreen #buyerOrdersList,
+ body.orders-page-mode #pageScreen #buyerOrdersEmpty{margin-left:16px;margin-right:16px}
+ body.orders-page-mode #pageScreen .buyer-order{padding:15px}
+ body.orders-page-mode #pageScreen .buyer-orders-empty{padding:18px 14px}
+}
+@media(max-width:370px){
+ body.orders-page-mode #pageScreen .buyer-order-stats{gap:6px;margin-left:12px;margin-right:12px}
+ body.orders-page-mode #pageScreen .buyer-order-stats button{min-height:80px}
+ body.orders-page-mode #pageScreen .buyer-order-stats button span{font-size:10px}
+ body.orders-page-mode #pageScreen .buyer-order-filter{padding:0 10px;font-size:10px}
+}
+@media(min-width:761px){
+ body.orders-page-mode #pageScreen .buyer-orders-hero{padding:26px 28px 0}
+ body.orders-page-mode #pageScreen .buyer-order-stats,
+ body.orders-page-mode #pageScreen .orders-toolbar-enhanced,
+ body.orders-page-mode #pageScreen .buyer-order-filters,
+ body.orders-page-mode #pageScreen .buyer-orders-count,
+ body.orders-page-mode #pageScreen #buyerOrdersList,
+ body.orders-page-mode #pageScreen #buyerOrdersEmpty{max-width:1040px;margin-left:auto;margin-right:auto}
+}
