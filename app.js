@@ -407,7 +407,7 @@ function organizeBusinessWorkspace(root,shop,list,sales,pending,permissions,scre
  };
  const home=makePanel("inicio","Inicio","Resumen operativo y tareas que necesitan atención.");
  const products=makePanel("productos","Productos","Administra el catálogo, los precios y la publicación.");
- products.querySelector(".business-panel-heading")?.insertAdjacentHTML("beforeend",'<div class="business-products-toolbar"><button type="button" class="btn btn-primary" id="businessAddProductInline">＋ Añadir</button><button type="button" class="btn btn-outline" id="businessDeleteSelected" disabled>Eliminar seleccionados</button></div>');
+ products.querySelector(".business-panel-heading")?.insertAdjacentHTML("beforeend",'<div class="business-products-toolbar"><button type="button" class="btn btn-primary" id="businessAddProductInline">＋ Añadir</button><label class="business-select-all"><input type="checkbox" id="businessSelectAll"> Seleccionar todo</label><button type="button" class="btn btn-outline" id="businessDeleteSelected" disabled>Eliminar seleccionados</button></div>');
  const orders=makePanel("pedidos","Pedidos","Atiende las compras y actualiza su estado.");
  const inventory=makePanel("inventario","Inventario","Controla existencias, compras y movimientos.");
  const performance=makePanel("rendimiento","Rendimiento","Consulta las ventas y el comportamiento de tu tienda.");
