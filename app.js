@@ -11,7 +11,7 @@ const SUPABASE_URL="https://kxbcndsjfbngawzvhdpj.supabase.co";
 const SUPABASE_KEY="sb_publishable_zRdDOMuJDegj8oWHtYdnKQ_CfNvTJKw";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let notificationChannel=null,notificationUserId=null,notificationUnread=0,accountFavoriteIds=new Set();
-let activeWorkspace="comprador",activeWorkspaceTab="inicio";
+let activeWorkspace="comprador",activeWorkspaceTab="inicio",activeBusinessSection="inicio";
 const $=s=>document.querySelector(s); const toast=$("#toast"); let timer,products=[],storeCache=new Map(),cart=readStoredArray("cercasv_cart"),user=null,profile=null,profileLoaded=false,authRefreshVersion=0,activeCategory="Todo";
 let catalogOffset=0,catalogPageSize=24,catalogHasMore=false,catalogLoading=false,catalogRequestId=0,catalogSearchTimer=null;
 function notify(m){toast.textContent=m;toast.style.display="block";clearTimeout(timer);timer=setTimeout(()=>toast.style.display="none",3500)}
@@ -432,13 +432,57 @@ function workspaceSelector(){
  if(!user){authModal();return}
  const spaces=[
   ...(hasRole("comprador")?[{role:"comprador",title:"Comprar",description:"Explora negocios, gestiona tus pedidos y favoritos.",icon:"🛍️",action:()=>{activeWorkspace="comprador";activeWorkspaceTab="inicio";showPage("home");renderWorkspaceNav()}}]:[]),
-  ...(hasRole("vendedor")?[{role:"vendedor",title:"Mi negocio",description:"Productos, inventario, pedidos y ventas.",icon:"🏪",action:()=>{activeWorkspace="vendedor";activeWorkspaceTab="resumen";showPage("business");renderWorkspaceNav()}}]:[]),
+  ...(hasRole("vendedor")?[{role:"vendedor",title:"Mi negocio",description:"Productos, inventario, pedidos y ventas.",icon:"🏪",action:()=>{activeWorkspace="vendedor";activeWorkspaceTab="inicio";activeBusinessSection="inicio";showPage("business");renderWorkspaceNav()}}]:[]),
   ...(hasRole("repartidor")?[{role:"repartidor",title:"Mis repartos",description:"Acepta entregas, confirma recogidas y reporta incidencias.",icon:"🚚",action:()=>{activeWorkspace="repartidor";activeWorkspaceTab="repartos";courierPanel();renderWorkspaceNav()}}]:[]),
   ...(hasRole("admin")?[{role:"admin",title:"Administración",description:"Usuarios, negocios, catálogo y operaciones de CercaSV.",icon:"⚙️",action:()=>{activeWorkspace="admin";activeWorkspaceTab="negocios";adminPanel("shops");renderWorkspaceNav()}}]:[])
  ];
  modal("Tus espacios CercaSV",'<div class="workspace-selector"><p class="workspace-intro">Elige el espacio al que quieres entrar. Solo aparecen los accesos autorizados para tu cuenta.</p><div class="workspace-grid">'+spaces.map(x=>'<button type="button" class="workspace-card" data-workspace="'+x.role+'"><span class="workspace-icon">'+x.icon+'</span><span class="workspace-copy"><b>'+x.title+'</b><small>'+x.description+'</small></span><span class="workspace-arrow">›</span></button>').join("")+'</div><p class="workspace-footnote">Una sola cuenta, varios espacios. Tus permisos no cambian al seleccionar una opción.</p></div>',{fullScreen:false});
  const screen=$("#modal .modal-content");
  screen?.querySelectorAll("[data-workspace]").forEach(button=>button.addEventListener("click",()=>{const target=spaces.find(x=>x.role===button.dataset.workspace);if(target){$("#closeModal")?.click();target.action()}}));
+}
+async function openBusinessSection(section){
+ const allowed=["inicio","productos","pedidos","inventario","rendimiento"];
+ activeBusinessSection=allowed.includes(section)?section:"inicio";
+ activeWorkspace="vendedor";activeWorkspaceTab=activeBusinessSection;renderWorkspaceNav();showPage("business");
+}
+function allowedBusinessSection(section){return ["inicio","productos","pedidos","inventario","rendimiento"].includes(section)?section:"inicio"}
+function organizeBusinessWorkspace(root,shop,list,pending,permissions){
+ const selector=root.querySelector(".business-switcher-label"),hero=root.querySelector(".business-store-hero");
+ const summaryHeading=root.querySelector(".business-section-heading:not(.business-products-heading)");
+ const metrics=root.querySelector(".business-metrics-enhanced"),shortcuts=root.querySelector(".business-shortcuts-enhanced");
+ const productsHeading=root.querySelector(".business-products-heading"),productList=root.querySelector(".business-product-list");
+ if(!shortcuts||!hero||!metrics||!productsHeading||!productList)return;
+ const makePanel=(key,title,description)=>{
+  const panel=document.createElement("section");panel.className="business-workspace-panel";panel.dataset.businessSection=key;
+  panel.innerHTML='<header class="business-panel-heading"><div><span>GESTIÓN DEL NEGOCIO</span><h2>'+esc(title)+'</h2><p>'+esc(description)+'</p></div></header>';return panel;
+ };
+ const home=makePanel("inicio","Inicio","Resumen operativo y tareas que necesitan atención.");
+ const products=makePanel("productos","Productos","Administra el catálogo, los precios y la publicación.");
+ const orders=makePanel("pedidos","Pedidos","Atiende las compras y actualiza su estado.");
+ const inventory=makePanel("inventario","Inventario","Controla existencias, compras y movimientos.");
+ const performance=makePanel("rendimiento","Rendimiento","Consulta las ventas y el comportamiento de tu tienda.");
+ home.prepend(hero);if(summaryHeading)home.append(summaryHeading);home.append(metrics);
+ const orderButton=shortcuts.querySelector("#businessOrders"),purchaseButton=shortcuts.querySelector("#businessInventoryPurchase");
+ const movementButton=shortcuts.querySelector("#businessInventoryManual"),historyButton=shortcuts.querySelector("#businessInventoryHistory");
+ const addButton=shortcuts.querySelector("#businessAddProduct"),brandButton=shortcuts.querySelector("#businessEditBrandCard");
+ const previewButton=shortcuts.querySelector("#businessPreviewCard"),membersButton=shortcuts.querySelector("#businessMembers");
+ if(orderButton){const box=document.createElement("div");box.className="business-section-action";box.innerHTML='<div><b>Pedidos por atender</b><small>'+Number(pending)+' pedido(s) requieren seguimiento.</small></div>';box.append(orderButton);orders.append(box)}
+ else orders.insertAdjacentHTML("beforeend",'<p class="business-section-empty">Tu rol no tiene acceso a los pedidos de esta tienda.</p>');
+ if(purchaseButton||movementButton||historyButton){const actions=document.createElement("div");actions.className="business-shortcuts business-shortcuts-enhanced business-inventory-actions";[purchaseButton,movementButton,historyButton].filter(Boolean).forEach(button=>actions.append(button));inventory.append(actions)}
+ else inventory.insertAdjacentHTML("beforeend",'<p class="business-section-empty">Tu rol no tiene permisos para administrar el inventario.</p>');
+ const outOfStock=list.filter(p=>Number(p.stock)<=0).length,lowStock=list.filter(p=>Number(p.stock)>0&&Number(p.stock)<=3).length;
+ inventory.insertAdjacentHTML("afterbegin",'<div class="business-inventory-overview"><div><strong>'+list.length+'</strong><span>Productos registrados</span></div><div><strong>'+outOfStock+'</strong><span>Agotados</span></div><div><strong>'+lowStock+'</strong><span>Existencias bajas*</span></div></div><p class="business-section-note">*El umbral de existencias bajas es una referencia inicial de 3 unidades; se podrá configurar posteriormente.</p>');
+ products.append(productsHeading,productList);
+ if(permissions.canViewStats)performance.insertAdjacentHTML("beforeend",'<div class="business-performance-card"><div class="business-performance-icon">↗</div><div><b>Estadísticas de ventas</b><p>Consulta ventas entregadas, pedidos, ticket promedio y productos más vendidos. Las ventas no equivalen a ganancias.</p></div><button type="button" class="btn btn-primary" id="businessOpenAnalytics">Ver rendimiento</button></div>');
+ else performance.insertAdjacentHTML("beforeend",'<p class="business-section-empty">Tu rol no tiene acceso a las estadísticas.</p>');
+ const homeActions=document.createElement("div");homeActions.className="business-shortcuts business-shortcuts-enhanced";
+ [addButton,brandButton,previewButton,membersButton].filter(Boolean).forEach(button=>homeActions.append(button));
+ if(homeActions.children.length){const heading=document.createElement("div");heading.className="business-section-heading";heading.innerHTML='<div><h2>Accesos rápidos</h2><p>Acciones frecuentes de tu tienda</p></div>';home.append(heading,homeActions)}
+ shortcuts.remove();
+ [home,products,orders,inventory,performance].forEach(panel=>root.append(panel));
+ root.querySelectorAll("[data-business-section]").forEach(panel=>{panel.hidden=panel.dataset.businessSection!==allowedBusinessSection(activeBusinessSection)});
+ root.querySelector("#businessOpenAnalytics")?.addEventListener("click",()=>sellerAnalytics(shop,30));
+ if(selector)root.prepend(selector);
 }
 function renderWorkspaceNav(){
  const nav=$("#bottomNav"),desktop=$("#desktopWorkspaceNav");
@@ -450,11 +494,11 @@ function renderWorkspaceNav(){
    ["cuenta","Mi perfil","♙",()=>showPage("account")],
   ],
   vendedor:[
-   ["resumen","Resumen","▦",()=>showPage("business")],
-   ["pedidos","Pedidos","▣",async()=>{try{const shops=await getAccessibleBusinesses(),shop=shops.find(x=>String(x.id)===selectedBusinessId(shops));if(shop)sellerOrders(shop);else sellerPanel()}catch(e){notify("No se pudieron cargar los pedidos: "+e.message)}}],
-   ["productos","Productos","＋",()=>{showPage("business");setTimeout(()=>document.querySelector(".business-products-heading")?.scrollIntoView({behavior:"smooth",block:"start"}),450)}],
-   ["inventario","Inventario","↕",async()=>{try{const shops=await getAccessibleBusinesses(),shop=shops.find(x=>String(x.id)===selectedBusinessId(shops));if(shop)inventoryHistoryModal(shop);else sellerPanel()}catch(e){notify("No se pudo abrir el inventario: "+e.message)}}],
-   ["cuenta","Cuenta","♙",()=>showPage("account")]
+   ["inicio","Inicio","⌂",()=>openBusinessSection("inicio")],
+   ["productos","Productos","▤",()=>openBusinessSection("productos")],
+   ["pedidos","Pedidos","▣",()=>openBusinessSection("pedidos")],
+   ["inventario","Inventario","▥",()=>openBusinessSection("inventario")],
+   ["rendimiento","Rendimiento","▥",()=>openBusinessSection("rendimiento")]
   ],
   repartidor:[
    ["repartos","Mis repartos","🚚",()=>courierPanel()],
@@ -482,7 +526,7 @@ function renderWorkspaceNav(){
  if(desktop){desktop.hidden=!user;$("#desktopWorkspaceSwitch")?.addEventListener("click",workspaceSelector)}
 }
 function updateNav(){
- const login=$("#loginBtn");if(login){login.hidden=!!user;login.onclick=()=>user?accountMenu():authModal("login")}
+ const login=$("#loginBtn");if(login){login.hidden=false;login.textContent=user?"Mi perfil":"Ingresar";login.onclick=()=>user?accountMenu():authModal("login")}
  const seller=$("#sellerBtn");
  if(seller){
   const label=user?(hasRole("admin")||hasRole("vendedor")||hasRole("repartidor")?"Mis espacios":"Mi negocio"):"Vender";
@@ -1319,6 +1363,7 @@ async function inventoryHistoryModal(shop){
 
 async function renderBusinessPage(screen){
  const root=$("#businessContent");if(!root)return;
+ activeBusinessSection=allowedBusinessSection(activeBusinessSection);
  if(!user){root.innerHTML='<div class="business-welcome"><h2>Tu negocio en CercaSV</h2><p>Inicia sesión para administrar tu tienda y tus ventas.</p><button class="btn btn-primary" id="businessLogin">Ingresar</button></div>';$("#businessLogin").onclick=()=>authModal();return}
  let shops;let error=null;try{shops=await getAccessibleBusinesses()}catch(e){error=e}
  if(error){root.innerHTML='<p>No pudimos cargar tu negocio.</p><button class="btn btn-outline" id="businessRetry">Reintentar</button>';$("#businessRetry").onclick=()=>renderBusinessPage(screen);notify(error.message);return}
@@ -1349,6 +1394,7 @@ async function renderBusinessPage(screen){
  if(!canManageStore){root.querySelectorAll("#businessEditBrand,#businessEditBrandMain,#businessEditBrandCard").forEach(el=>el.remove())}
  if(!canViewOrders){root.querySelector("#businessOrders")?.remove()}
  if(!canViewStats){root.querySelector("#businessStats")?.remove()}
+ organizeBusinessWorkspace(root,shop,list,pending,{canViewStats,canViewOrders,canManageInventory});
  $("#activeBusinessSelect")?.addEventListener("change",e=>{localStorage.setItem("cercasv_active_business",e.target.value);renderBusinessPage(screen)});
  const openBrand=()=>editBusinessStore(shop,screen),openPreview=()=>openStore(shop.id);
  ["#businessEditBrand","#businessEditBrandMain","#businessEditBrandCard"].forEach(sel=>$(sel)?.addEventListener("click",openBrand));
