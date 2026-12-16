@@ -45,6 +45,13 @@ function render(items){const host=$("#emptyState");if(!host)return;host.onclick=
 function renderCatalogPagination(host){const old=$("#catalogPagination");old?.remove();if(!catalogHasMore&&!catalogLoading)return;const note=document.createElement("div");note.id="catalogPagination";note.className="catalog-pagination";note.innerHTML='<p>Has cargado '+products.length+' productos que coinciden con tus filtros. Hay más resultados disponibles.</p><button type="button" class="btn btn-outline" id="loadMoreCatalog" '+(catalogLoading?"disabled":"")+'>'+(catalogLoading?"Cargando…":"Cargar más productos")+'</button>';host.insertAdjacentElement("afterend",note);note.querySelector("button")?.addEventListener("click",()=>loadMoreCatalog())}
 function findCachedProduct(id){const key=String(id),found=products.find(x=>String(x.id)===key);if(found)return found;for(const cached of storeCache.values()){const item=(cached.items||[]).find(x=>String(x.id)===key);if(item)return item}return null}
 async function openStore(storeId){
+ const returnWorkspace=activeWorkspace;
+ const returnBusinessSection=activeBusinessSection;
+ const returnFromStorefront=()=>{
+  if(returnWorkspace==="vendedor"){openBusinessSection(returnBusinessSection);return}
+  if(returnWorkspace==="repartidor"){activeWorkspace="repartidor";renderWorkspaceNav();showPage("business");return}
+  showPage("home");
+ };
  if(!storeId){notify("No se encontró la tienda.");return}
  const main=$("main.wrap");if(!main)return;
  let screen=$("#pageScreen");
@@ -55,7 +62,7 @@ async function openStore(storeId){
  document.querySelectorAll(".bottom-tab").forEach(x=>x.classList.remove("active"));
  $("#modal")?.remove();document.body.classList.remove("modal-open");
  screen.innerHTML='<button type="button" class="storefront-back" id="storefrontBack">← Volver a tiendas</button><div class="store-loading"><span class="store-loader"></span><p>Estamos preparando esta tienda…</p></div>';
- $("#storefrontBack")?.addEventListener("click",()=>showPage("home"));
+ $("#storefrontBack")?.addEventListener("click",returnFromStorefront);
  let cached=storeCache.get(String(storeId));
  let shop,items,error,itemsError;
  if(cached&&Date.now()-cached.time<60000){shop=cached.shop;items=cached.items;error=null;itemsError=null}
@@ -70,7 +77,7 @@ async function openStore(storeId){
  if(error||!shop){
   notify(error?.message||"No encontramos esta tienda.");
   screen.innerHTML='<button type="button" class="storefront-back" id="storefrontBack">← Volver a tiendas</button><div class="empty-products"><h3>No encontramos esta tienda</h3><p>Puede que ya no esté disponible.</p></div>';
-  $("#storefrontBack")?.addEventListener("click",()=>showPage("home"));return;
+  $("#storefrontBack")?.addEventListener("click",returnFromStorefront);return;
  }
  if(itemsError){console.error("Store products:",itemsError);notify("No se pudieron cargar los productos de esta tienda.");}
  const list=items||[],cats=["Todos",...new Set(list.map(x=>x.categorias?.nombre).filter(Boolean))];
@@ -78,7 +85,7 @@ async function openStore(storeId){
  const delivery=(shop.metodos_entrega||(shop.modalidad_atencion==="recogida"?["recogida"]:shop.modalidad_atencion==="delivery"?["delivery"]:["delivery","recogida"])).map(m=>({delivery:"Delivery",recogida:"Recogida en local",encomienda:"Envío por encomienda"}[m]||m)).join(" · ");
  const logo=shop.logo_url||shop.imagen_url||"",cover=shop.portada_url||shop.banner_url||"";
  screen.innerHTML='<button type="button" class="storefront-back" id="storefrontBack">← Volver a tiendas</button><div class="storefront"><div class="store-cover" '+(cover?'style="background-image:linear-gradient(90deg,rgba(8,43,101,.72),rgba(8,43,101,.12)),url(&quot;'+esc(cover)+'&quot;)"':'')+'><span>TIENDA LOCAL · CERCASV</span></div><div class="store-profile"><div class="store-avatar">'+(logo?'<img src="'+esc(logo)+'" alt="Logo de '+esc(shop.nombre)+'">':'<span>'+esc((shop.nombre||"T").trim().charAt(0).toUpperCase())+'</span>')+'</div><div class="store-identity"><h3>'+esc(shop.nombre)+'</h3><p>'+esc(shop.categoria||"Negocio local")+(location?" · "+esc(location):"")+'</p></div></div><div class="store-description">'+esc(shop.descripcion||"Descubre los productos de este negocio local.")+'</div><div class="store-facts">'+(delivery?'<span>↗ '+esc(delivery)+'</span>':"")+(shop.telefono?'<span>☎ '+esc(shop.telefono)+'</span>':"")+(shop.direccion_texto?'<span>⌖ '+esc(shop.direccion_texto)+'</span>':"")+(shop.horario_atencion?'<span>◷ '+esc(shop.horario_atencion)+'</span>':"")+(location?'<span>⌖ '+esc(location)+'</span>':"")+'</div><div class="store-catalog-head"><div><h4>Catálogo de esta tienda</h4><small>'+list.length+' producto'+(list.length===1?"":"s")+' disponible'+(list.length===1?"":"s")+'</small></div><label>Ordenar <select id="storeSort"><option value="newest">Recientes</option><option value="price-asc">Menor precio</option><option value="price-desc">Mayor precio</option><option value="name">Nombre A–Z</option></select></label></div><div class="store-category-tabs" id="storeCategories">'+cats.map((cat,i)=>'<button type="button" class="'+(i===0?"active":"")+'" data-store-category="'+esc(cat)+'">'+esc(cat)+'</button>').join("")+'</div><div class="store-product-grid" id="storeProducts">'+(list.length?list.map(storeProductCard).join(""):'<div class="empty-products"><h3>Esta tienda aún no tiene productos</h3><p>Vuelve pronto para descubrir sus novedades.</p></div>')+'</div></div>';
- $("#storefrontBack")?.addEventListener("click",()=>showPage("home"));
+ $("#storefrontBack")?.addEventListener("click",returnFromStorefront);
  let category="Todos",sort="newest";
  const draw=()=>{let visible=list.filter(x=>category==="Todos"||x.categorias?.nombre===category);if(sort==="price-asc")visible.sort((x,y)=>Number(x.precio)-Number(y.precio));else if(sort==="price-desc")visible.sort((x,y)=>Number(y.precio)-Number(x.precio));else if(sort==="name")visible.sort((x,y)=>String(x.nombre).localeCompare(String(y.nombre),"es"));else visible.sort((x,y)=>new Date(y.creado_en||0)-new Date(x.creado_en||0));const host=screen.querySelector("#storeProducts");if(host)host.innerHTML=visible.length?visible.map(storeProductCard).join(""):'<div class="empty-products"><h3>No hay productos en esta categoría</h3><p>Prueba otra categoría.</p></div>'};
  screen.querySelector("#storeCategories")?.addEventListener("click",e=>{const btn=e.target.closest("[data-store-category]");if(!btn)return;category=btn.dataset.storeCategory;screen.querySelectorAll("#storeCategories button").forEach(x=>x.classList.toggle("active",x===btn));draw()});
