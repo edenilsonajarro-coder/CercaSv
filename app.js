@@ -470,8 +470,8 @@ function organizeBusinessWorkspace(root,shop,list,pending,permissions){
  else orders.insertAdjacentHTML("beforeend",'<p class="business-section-empty">Tu rol no tiene acceso a los pedidos de esta tienda.</p>');
  if(purchaseButton||movementButton||historyButton){const actions=document.createElement("div");actions.className="business-shortcuts business-shortcuts-enhanced business-inventory-actions";[purchaseButton,movementButton,historyButton].filter(Boolean).forEach(button=>actions.append(button));inventory.append(actions)}
  else inventory.insertAdjacentHTML("beforeend",'<p class="business-section-empty">Tu rol no tiene permisos para administrar el inventario.</p>');
- const outOfStock=list.filter(p=>Number(p.stock)<=0).length,lowStock=list.filter(p=>Number(p.stock)>0&&Number(p.stock)<=3).length;
- inventory.insertAdjacentHTML("afterbegin",'<div class="business-inventory-overview"><div><strong>'+list.length+'</strong><span>Productos registrados</span></div><div><strong>'+outOfStock+'</strong><span>Agotados</span></div><div><strong>'+lowStock+'</strong><span>Existencias bajas*</span></div></div><p class="business-section-note">*El umbral de existencias bajas es una referencia inicial de 3 unidades; se podrá configurar posteriormente.</p>');
+ const outOfStock=list.filter(p=>Number(p.stock)<=0).length,inStock=list.filter(p=>Number(p.stock)>0).length;
+ inventory.insertAdjacentHTML("afterbegin",'<div class="business-inventory-overview"><div><strong>'+list.length+'</strong><span>Productos registrados</span></div><div><strong>'+inStock+'</strong><span>Con existencias</span></div><div><strong>'+outOfStock+'</strong><span>Agotados</span></div></div>');
  if(productsHeading&&productList)products.append(productsHeading,productList);else products.insertAdjacentHTML("beforeend",'<p class="business-section-empty">Tu rol no tiene permisos para administrar el catálogo.</p>');
  if(permissions.canViewStats)performance.insertAdjacentHTML("beforeend",'<div class="business-performance-card"><div class="business-performance-icon">↗</div><div><b>Estadísticas de ventas</b><p>Consulta ventas entregadas, pedidos, ticket promedio y productos más vendidos. Las ventas no equivalen a ganancias.</p></div><button type="button" class="btn btn-primary" id="businessOpenAnalytics">Ver rendimiento</button></div>');
  else performance.insertAdjacentHTML("beforeend",'<p class="business-section-empty">Tu rol no tiene acceso a las estadísticas.</p>');
@@ -1052,7 +1052,7 @@ async function productForm(shop,p={}){
  const res=p.id?await db.from("productos").update(payload).eq("id",p.id).eq("negocio_id",shop.id):await db.from("productos").insert({...payload,id:productId});
  if(res.error){if(uploadedPaths.length)await db.storage.from("productos").remove(uploadedPaths);notify("No se pudo guardar el producto: "+res.error.message);btn.disabled=false;btn.textContent=inventoryOnly?"Guardar existencias":"Guardar producto";return}
  const removedImages=oldImages.filter(url=>!payload.imagenes.includes(url));if(removedImages.length){const cleanup=await cleanupUnreferencedProductImages(removedImages,p.id||null,shop.id);if(cleanup.skipped)console.info("CercaSV: algunas imágenes antiguas se conservaron porque no fue posible verificar que estuvieran libres.");}
- previewUrls.forEach(URL.revokeObjectURL);storeCache.clear();$("#modal")?.remove();document.body.classList.remove("modal-open");notify("Producto guardado con "+urls.length+" fotografía(s)");await load();if($("#bottomBusiness")?.classList.contains("active"))await renderBusinessPage($("#pageScreen"))
+ previewUrls.forEach(URL.revokeObjectURL);storeCache.clear();$("#modal")?.remove();document.body.classList.remove("modal-open");notify("Producto guardado con "+urls.length+" fotografía(s)");await load();if(activeWorkspace==="vendedor"&&activeWorkspaceTab==="productos")await renderBusinessPage($("#pageScreen"))
  };
 }
 async function sellerAnalytics(shop,days=30){
