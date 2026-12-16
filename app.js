@@ -485,10 +485,17 @@ function updateNav(){
  const login=$("#loginBtn");if(login){login.hidden=!!user;login.onclick=()=>user?accountMenu():authModal("login")}
  const seller=$("#sellerBtn");
  if(seller){
-  seller.innerHTML='<svg class="cs-icon" aria-hidden="true"><use href="#cs-store"/></svg><span class="action-label">Vender</span>';
-  seller.title="Crear o administrar un negocio";
-  seller.hidden=!!user;
-  seller.onclick=()=>authModal("registro");
+  const label=user?(hasRole("admin")||hasRole("vendedor")||hasRole("repartidor")?"Mis espacios":"Mi negocio"):"Vender";
+  seller.innerHTML='<svg class="cs-icon" aria-hidden="true"><use href="#cs-store"/></svg><span class="action-label">'+label+'</span>';
+  seller.title=user?"Abrir los espacios autorizados de tu cuenta":"Crear una cuenta para vender";
+  seller.hidden=false;
+  seller.onclick=async()=>{
+   if(!user){authModal("registro");return}
+   if(!profileLoaded){try{await refreshAuth()}catch(error){console.error("Seller access verification:",error);notify("No se pudieron verificar tus permisos. Intenta nuevamente.");return}}
+   if(!user){authModal("login");return}
+   if(hasRole("admin")||hasRole("vendedor")||hasRole("repartidor"))workspaceSelector();
+   else sellerPanel();
+  };
  }
  const cartButton=$("#cartBtn");if(cartButton)cartButton.onclick=cartModal;
  if(!user){activeWorkspace="comprador";activeWorkspaceTab="inicio"}
@@ -917,23 +924,39 @@ async function buyerOrdersPage(options={}){
 }
 async function getAccessibleBusinesses(){
  if(!user)return [];
- const {data:memberships,error:membershipError}=await db.from("business_memberships").select("business_id,role,active").eq("user_id",user.id).eq("active",true);
- if(membershipError)throw membershipError;
- const ids=[...new Set((memberships||[]).map(x=>x.business_id).filter(Boolean))];
- const {data:owned,error:ownedError}=await db.from("negocios").select("id").eq("propietario_id",user.id);
- if(ownedError)throw ownedError;
- const allIds=[...new Set([...ids,...(owned||[]).map(x=>x.id)])];
+ const expectedUserId=user.id;
+ const [membershipResult,ownedResult]=await Promise.all([
+  db.from("business_memberships").select("business_id,role,active").eq("user_id",expectedUserId).eq("active",true),
+  db.from("negocios").select("id").eq("propietario_id",expectedUserId)
+ ]);
+ if(membershipResult.error)throw membershipResult.error;
+ if(ownedResult.error)throw ownedResult.error;
+ if(user?.id!==expectedUserId)return [];
+ const memberships=membershipResult.data||[],owned=ownedResult.data||[];
+ const ids=[...new Set(memberships.map(x=>x.business_id).filter(Boolean))];
+ const allIds=[...new Set([...ids,...owned.map(x=>x.id)])];
  if(!allIds.length)return [];
  const {data:shops,error}=await db.from("negocios").select("*").in("id",allIds).order("creado_en",{ascending:false});
  if(error)throw error;
- const roleByBusiness=new Map((memberships||[]).map(x=>[String(x.business_id),x.role]));
- return (shops||[]).map(shop=>({...shop,_membershipRole:roleByBusiness.get(String(shop.id))||(String(shop.propietario_id)===String(user.id)?"owner":"unknown")}));
+ if(user?.id!==expectedUserId)return [];
+ const roleByBusiness=new Map(memberships.map(x=>[String(x.business_id),x.role]));
+ return (shops||[]).map(shop=>({...shop,_membershipRole:roleByBusiness.get(String(shop.id))||(String(shop.propietario_id)===String(expectedUserId)?"owner":"unknown")}));
 }
 function selectedBusinessId(shops){
  const saved=localStorage.getItem("cercasv_active_business");
  return shops.some(x=>String(x.id)===String(saved))?String(saved):String(shops[0]?.id||"");
 }
-async function sellerPanel(){if(!user){authModal();return}let shops;try{shops=await getAccessibleBusinesses()}catch(error){notify("No se pudieron cargar tus negocios: "+error.message);return}const activeId=selectedBusinessId(shops);const shop=shops.find(x=>String(x.id)===activeId);if(!shop){
+async function sellerPanel(){
+ if(!user){authModal();return}
+ renderProfileSubpage("Negocio",'<div class="empty-products"><h3>Comprobando tu acceso</h3><p>Estamos verificando tus negocios y permisos. Esto no debería tardar mucho.</p></div>');
+ let shops;
+ try{shops=await getAccessibleBusinesses()}
+ catch(error){
+  console.error("Business workspace loading:",error);
+  renderProfileSubpage("Negocio",'<div class="empty-products"><h3>No pudimos cargar tu negocio</h3><p>'+esc(error?.message||"Error de conexión")+'</p><button type="button" class="btn btn-primary" id="retryBusinessAccess">Reintentar</button></div>',screen=>screen.querySelector("#retryBusinessAccess")?.addEventListener("click",()=>sellerPanel()));
+  return;
+ }
+ const activeId=selectedBusinessId(shops);const shop=shops.find(x=>String(x.id)===activeId);if(!shop){
 const deps=["Ahuachapán","Santa Ana","Sonsonate","Chalatenango","La Libertad","San Salvador","Cuscatlán","La Paz","Cabañas","San Vicente","Usulután","San Miguel","Morazán","La Unión"];
 const towns=["Ilobasco","Sensuntepeque","Tejutepeque","Dolores","Guacotecti","Cinquera","Jutiapa","San Isidro","Victoria"];
 renderProfileSubpage("Solicitar tienda",'<form id="shopForm" class="form-grid"><label>Nombre del negocio<input name="nombre" required maxlength="100"></label><label>Descripción<textarea name="descripcion" maxlength="600"></textarea></label><label>Categoría<select name="categoria" required><option value="">Selecciona categoría</option>'+["Tecnología","Ropa y calzado","Hogar","Comida","Belleza","Artesanías","Hobbies y más","Otros"].map(x=>'<option>'+x+'</option>').join("")+'</select></label><label>Departamento<select name="departamento" required>'+deps.map(x=>'<option '+(x==="Cabañas"?"selected":"disabled")+'>'+x+'</option>').join("")+'</select><small>Prueba piloto: Cabañas está habilitado por ahora.</small></label><label>Municipio<select name="municipio" required>'+towns.map(x=>'<option>'+x+'</option>').join("")+'</select></label><label>Teléfono de contacto<input name="telefono" type="tel" required></label><label>Dirección escrita del local<input name="direccion_texto" maxlength="300" placeholder="Calle, avenida, local o punto de referencia" required></label><label>Horario de atención<textarea name="horario_atencion" maxlength="500" required placeholder="Ej. Lunes a sábado, 7:00 a. m. a 5:00 p. m."></textarea></label><fieldset class="delivery-method-choices"><legend>Métodos de entrega disponibles</legend><label><input type="checkbox" name="metodos" value="recogida" checked> Recogida en local</label><label><input type="checkbox" name="metodos" value="delivery" checked> Delivery</label><label><input type="checkbox" name="metodos" value="encomienda"> Envío por encomienda</label><small>El costo de encomienda lo indicarás al preparar cada pedido.</small></fieldset><label>Ubicación del negocio</label><div id="shopMap" style="height:240px;border-radius:12px;overflow:hidden"></div><small>Arrastra el marcador hasta el local. La ubicación se guarda automáticamente.</small><button class="btn btn-primary">Enviar solicitud</button></form>');
@@ -1043,7 +1066,7 @@ async function sellerOrders(shop,options={}){
  $("#modal").querySelectorAll("[data-status]").forEach(select=>select.onchange=async()=>{const currentOrder=orders.find(o=>o.id===select.dataset.status),oldStatus=currentOrder?.estado;select.disabled=true;const {error}=await db.rpc("actualizar_estado_pedido",{p_pedido_id:select.dataset.status,p_nuevo_estado:select.value});if(error){notify(error.message||"No se pudo actualizar el pedido.");select.disabled=false;select.value=oldStatus||select.value}else{notify("Estado del pedido actualizado.");sellerOrders(shop)}});
 }
 const searchInput=$("#searchInput"),clearSearchButton=$("#clearSearch");function syncSearchClear(){if(clearSearchButton)clearSearchButton.hidden=!String(searchInput?.value||"").length}if(searchInput){searchInput.addEventListener("input",()=>{syncSearchClear();scheduleCatalogFilter()});syncSearchClear()}if(clearSearchButton)clearSearchButton.addEventListener("click",()=>{if(!searchInput)return;searchInput.value="";syncSearchClear();searchInput.focus();filter();loadFeaturedStores()});
-$("#cartBtn")?.addEventListener("click",cartModal);$("#sellerBtn")?.addEventListener("click",()=>user?sellerPanel():authModal("registro"));$("#loginBtn")?.addEventListener("click",()=>user?accountMenu():authModal());$("#sellerHeroBtn")?.addEventListener("click",()=>user?sellerPanel():authModal());$("#sellerInfoBtn")?.addEventListener("click",()=>user?sellerPanel():authModal());$("#quickSell")?.addEventListener("click",()=>user?sellerPanel():authModal("registro"));$("#bottomHome")?.addEventListener("click",()=>showPage("home"));$("#bottomAccount")?.addEventListener("click",()=>user?showPage("account"):authModal());$("#bottomFavorites")?.addEventListener("click",()=>showPage("favorites"));$("#bottomBusiness")?.addEventListener("click",()=>user&&hasRole("vendedor")?showPage("business"):notify("El apartado Negocio requiere el rol vendedor."));$("#bottomAdmin")?.addEventListener("click",()=>user&&hasRole("admin")?adminPanel():notify("Acceso exclusivo de administrador."));$("#locationBtn")?.addEventListener("click",locationModal);$("#notificationBtn")?.addEventListener("click",notificationModal);saveCart();handlePasswordRecovery().catch(error=>{console.error("Password recovery initialization:",error);notify("No se pudo verificar el enlace de recuperación.")});db.auth.onAuthStateChange((_event,session)=>{const nextUser=session?.user||null;if(buyerOrdersRealtimeUserId&&buyerOrdersRealtimeUserId!==nextUser?.id)stopBuyerOrdersRealtime();user=nextUser;profile=null;profileLoaded=!nextUser;authRefreshVersion++;updateNav();const expectedUserId=nextUser?.id||null;setTimeout(()=>{if((user?.id||null)!==expectedUserId)return;if(expectedUserId)refreshAuth().catch(error=>console.error('Deferred auth refresh:',error));else watchNotifications()},0)});Promise.all([refreshAuth(),load()]).catch(error=>{console.error("App initialization:",error);notify("No se pudo iniciar CercaSV. Recarga e intenta nuevamente.")});
+$("#cartBtn")?.addEventListener("click",cartModal);$("#loginBtn")?.addEventListener("click",()=>user?accountMenu():authModal());$("#sellerHeroBtn")?.addEventListener("click",()=>user?sellerPanel():authModal());$("#sellerInfoBtn")?.addEventListener("click",()=>user?sellerPanel():authModal());$("#quickSell")?.addEventListener("click",()=>user?sellerPanel():authModal("registro"));$("#bottomHome")?.addEventListener("click",()=>showPage("home"));$("#bottomAccount")?.addEventListener("click",()=>user?showPage("account"):authModal());$("#bottomFavorites")?.addEventListener("click",()=>showPage("favorites"));$("#bottomBusiness")?.addEventListener("click",()=>user&&hasRole("vendedor")?showPage("business"):notify("El apartado Negocio requiere el rol vendedor."));$("#bottomAdmin")?.addEventListener("click",()=>user&&hasRole("admin")?adminPanel():notify("Acceso exclusivo de administrador."));$("#locationBtn")?.addEventListener("click",locationModal);$("#notificationBtn")?.addEventListener("click",notificationModal);saveCart();handlePasswordRecovery().catch(error=>{console.error("Password recovery initialization:",error);notify("No se pudo verificar el enlace de recuperación.")});db.auth.onAuthStateChange((_event,session)=>{const nextUser=session?.user||null;if(buyerOrdersRealtimeUserId&&buyerOrdersRealtimeUserId!==nextUser?.id)stopBuyerOrdersRealtime();user=nextUser;profile=null;profileLoaded=!nextUser;authRefreshVersion++;updateNav();const expectedUserId=nextUser?.id||null;setTimeout(()=>{if((user?.id||null)!==expectedUserId)return;if(expectedUserId)refreshAuth().catch(error=>console.error('Deferred auth refresh:',error));else watchNotifications()},0)});Promise.all([refreshAuth(),load()]).catch(error=>{console.error("App initialization:",error);notify("No se pudo iniciar CercaSV. Recarga e intenta nuevamente.")});
 
 function favoritesModal(){showPage("favorites")}
 function ordersModal(){showPage("orders")}
@@ -1154,8 +1177,10 @@ async function loadFavoritesPage(screen){
 }
 
 function renderProfileSubpage(title,html,onReady){
- const main=$("main.wrap"),screen=$("#pageScreen");
- if(!main||!screen){notify("No se pudo abrir este apartado.");return}
+ const main=$("main.wrap");
+ if(!main){notify("No se pudo abrir este apartado.");return}
+ let screen=$("#pageScreen");
+ if(!screen){screen=document.createElement("section");screen.id="pageScreen";screen.className="page-screen";main.appendChild(screen)}
  document.body.classList.add("profile-mode","account-page-mode");
  main.querySelectorAll(":scope > :not(#pageScreen)").forEach(node=>node.hidden=true);
  screen.hidden=false;
