@@ -1386,3 +1386,19 @@ body.account-page-mode #pageScreen{width:min(100%,1120px);min-height:100vh;margi
 .profile-page-toolbar>span{font-size:15px}
 @media(max-width:760px){body.account-page-mode main.wrap{width:100%}body.account-page-mode #pageScreen{padding:12px 0 28px}.profile-page-toolbar{padding:0 16px 12px;margin-bottom:0}.profile-page-toolbar .btn{font-size:13px;padding:9px 12px}.profile-page-toolbar>span{margin-left:auto}}
 @media(min-width:761px){body.account-page-mode #pageScreen{padding-top:28px}.profile-page-toolbar{margin-bottom:24px}}
+
+
+/* Pantallas internas independientes de Mi perfil */
+.profile-subpage{width:100%;max-width:100%;min-height:calc(100vh - 100px);padding-bottom:28px}
+.profile-subpage .profile-page-toolbar{max-width:100%;margin-bottom:22px}
+.profile-subpage-content{width:min(100%,760px);margin:0 auto;padding:0 4px}
+.profile-subpage-form{display:grid;gap:16px;padding:22px;border:1px solid #e1e9e3;border-radius:18px;background:#fff;box-shadow:0 8px 28px rgba(24,55,39,.045)}
+.profile-subpage-form>label{display:grid;gap:7px;color:#294638;font-size:13px;font-weight:700}
+.profile-subpage-form input{width:100%;min-height:46px;padding:11px 13px;border:1px solid #dce5df;border-radius:10px;background:#fff;color:#20392e;font:inherit}
+.profile-subpage-form input:disabled{background:#f2f5f3;color:#77837c}
+.profile-subpage-form>p{margin:0;color:#68766e;font-size:12px;line-height:1.55}
+.profile-subpage-content .account-info-panel,.profile-subpage-content .support-center{padding:22px;border:1px solid #e1e9e3;border-radius:18px;background:#fff}
+.profile-subpage-content .support-center{display:grid;gap:14px}
+.profile-subpage-content .support-center details{padding:13px 0;border-bottom:1px solid #e8eee9}
+.profile-subpage-content .support-center details p{color:#65736b;font-size:13px;line-height:1.55}
+@media(max-width:600px){.profile-subpage{min-height:calc(100vh - 40px)}.profile-subpage-content{padding:16px 14px 28px}.profile-subpage-form,.profile-subpage-content .account-info-panel,.profile-subpage-content .support-center{padding:17px;border-radius:14px}.profile-subpage .profile-page-toolbar{margin-bottom:0}}
