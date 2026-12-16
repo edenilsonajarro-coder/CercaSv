@@ -436,10 +436,9 @@ function workspaceSelector(){
   ...(hasRole("repartidor")?[{role:"repartidor",title:"Mis repartos",description:"Acepta entregas, confirma recogidas y reporta incidencias.",icon:"🚚",action:()=>{activeWorkspace="repartidor";activeWorkspaceTab="repartos";courierPanel();renderWorkspaceNav()}}]:[]),
   ...(hasRole("admin")?[{role:"admin",title:"Administración",description:"Usuarios, negocios, catálogo y operaciones de CercaSV.",icon:"⚙️",action:()=>{activeWorkspace="admin";activeWorkspaceTab="negocios";adminPanel("shops");renderWorkspaceNav()}}]:[])
  ];
- const html='<div class="workspace-selector"><p class="workspace-intro">Elige el espacio al que quieres entrar. Solo aparecen los accesos autorizados para tu cuenta.</p><div class="workspace-grid">'+spaces.map(x=>'<button type="button" class="workspace-card" data-workspace="'+x.role+'"><span class="workspace-icon">'+x.icon+'</span><span class="workspace-copy"><b>'+x.title+'</b><small>'+x.description+'</small></span><span class="workspace-arrow">›</span></button>').join("")+'</div><p class="workspace-footnote">Una sola cuenta, varios espacios. Tus permisos no cambian al seleccionar una opción.</p></div>';
- modal("Tus espacios CercaSV",html,{fullScreen:true});
- const root=$("#modal .modal-content");
- root?.querySelectorAll("[data-workspace]").forEach(button=>button.addEventListener("click",()=>{const target=spaces.find(x=>x.role===button.dataset.workspace);if(!target)return;$("#modal")?.remove();document.body.classList.remove("modal-open");target.action()}));
+ renderProfileSubpage("Tus espacios CercaSV",'<div class="workspace-selector"><p class="workspace-intro">Elige el espacio al que quieres entrar. Solo aparecen los accesos autorizados para tu cuenta.</p><div class="workspace-grid">'+spaces.map(x=>'<button type="button" class="workspace-card" data-workspace="'+x.role+'"><span class="workspace-icon">'+x.icon+'</span><span class="workspace-copy"><b>'+x.title+'</b><small>'+x.description+'</small></span><span class="workspace-arrow">›</span></button>').join("")+'</div><p class="workspace-footnote">Una sola cuenta, varios espacios. Tus permisos no cambian al seleccionar una opción.</p></div>',screen=>{
+  screen.querySelectorAll("[data-workspace]").forEach(button=>button.addEventListener("click",()=>{const target=spaces.find(x=>x.role===button.dataset.workspace);if(target)target.action()}));
+ });
 }
 function renderWorkspaceNav(){
  const nav=$("#bottomNav"),desktop=$("#desktopWorkspaceNav");
