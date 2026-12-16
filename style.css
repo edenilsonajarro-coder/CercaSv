@@ -1773,3 +1773,58 @@ body.orders-page-mode #pageScreen .buyer-orders-first{padding:28px 20px}
  #businessContent .business-home-order-status{font-size:8px;padding:4px 7px}
  #businessContent .business-home-order-meta>strong{font-size:12px}
 }
+
+
+/* Seller home · compact store identity card */
+#businessContent .business-workspace-panel[data-business-section="inicio"]>.business-store-hero{
+ padding-bottom:13px;
+ border-color:#e4ebe5;
+ border-radius:19px;
+ box-shadow:0 4px 16px rgba(25,63,44,.045);
+}
+#businessContent .business-workspace-panel[data-business-section="inicio"] .business-store-cover{
+ height:108px;
+ padding:12px 15px;
+ background-position:center 46%;
+}
+#businessContent .business-workspace-panel[data-business-section="inicio"] .business-store-identity{
+ position:relative;
+ align-items:center;
+ gap:11px;
+ margin-top:-24px;
+ padding:0 15px;
+}
+#businessContent .business-workspace-panel[data-business-section="inicio"] .business-store-avatar{
+ width:62px;height:62px;flex-basis:62px;
+ border-width:3px;border-radius:17px;
+}
+#businessContent .business-workspace-panel[data-business-section="inicio"] .business-store-name h2{
+ margin:0 0 3px;font-size:18px;line-height:1.2;
+}
+#businessContent .business-workspace-panel[data-business-section="inicio"] .business-store-name p{
+ margin:0 0 5px;font-size:11px;line-height:1.35;
+}
+#businessContent .business-workspace-panel[data-business-section="inicio"] .business-approved{
+ display:inline-flex;align-items:center;min-height:21px;padding:3px 8px;border-radius:999px;font-size:10px;
+}
+#businessContent .business-workspace-panel[data-business-section="inicio"] .business-store-description{
+ margin:10px 15px 0;font-size:12px;line-height:1.45;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+#businessContent .business-workspace-panel[data-business-section="inicio"] .business-store-actions{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 15px 0;
+}
+#businessContent .business-workspace-panel[data-business-section="inicio"] .business-store-actions .btn{
+ display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:42px;padding:9px 10px;
+ border-radius:12px;font-size:11px;line-height:1.25;text-align:center;white-space:normal;
+}
+@media(max-width:420px){
+ #businessContent .business-workspace-panel[data-business-section="inicio"] .business-store-cover{height:94px;padding:10px 12px}
+ #businessContent .business-workspace-panel[data-business-section="inicio"] .business-store-identity{margin-top:-22px;padding-inline:12px;gap:9px}
+ #businessContent .business-workspace-panel[data-business-section="inicio"] .business-store-avatar{width:56px;height:56px;flex-basis:56px;border-radius:15px}
+ #businessContent .business-workspace-panel[data-business-section="inicio"] .business-store-name h2{font-size:16px}
+ #businessContent .business-workspace-panel[data-business-section="inicio"] .business-store-name p{font-size:10px}
+ #businessContent .business-workspace-panel[data-business-section="inicio"] .business-store-description{margin:9px 12px 0;font-size:11px}
+ #businessContent .business-workspace-panel[data-business-section="inicio"] .business-store-actions{padding:10px 12px 0;gap:7px}
+ #businessContent .business-workspace-panel[data-business-section="inicio"] .business-store-actions .btn{min-height:40px;padding:8px 7px;font-size:10px}
+}
