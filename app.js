@@ -446,7 +446,7 @@ async function openBusinessSection(section){
  activeWorkspace="vendedor";activeWorkspaceTab=activeBusinessSection;renderWorkspaceNav();showPage("business");
 }
 function allowedBusinessSection(section){return ["inicio","productos","pedidos","inventario","rendimiento"].includes(section)?section:"inicio"}
-function organizeBusinessWorkspace(root,shop,list,pending,permissions){
+function organizeBusinessWorkspace(root,shop,list,sales,pending,permissions){
  const selector=root.querySelector(".business-switcher-label"),hero=root.querySelector(".business-store-hero");
  const summaryHeading=root.querySelector(".business-section-heading:not(.business-products-heading)");
  const metrics=root.querySelector(".business-metrics-enhanced"),shortcuts=root.querySelector(".business-shortcuts-enhanced");
@@ -466,14 +466,19 @@ function organizeBusinessWorkspace(root,shop,list,pending,permissions){
  const movementButton=shortcuts.querySelector("#businessInventoryManual"),historyButton=shortcuts.querySelector("#businessInventoryHistory");
  const addButton=shortcuts.querySelector("#businessAddProduct"),brandButton=shortcuts.querySelector("#businessEditBrandCard");
  const previewButton=shortcuts.querySelector("#businessPreviewCard"),membersButton=shortcuts.querySelector("#businessMembers");
- if(orderButton){const box=document.createElement("div");box.className="business-section-action";box.innerHTML='<div><b>Pedidos por atender</b><small>'+Number(pending)+' pedido(s) requieren seguimiento.</small></div>';box.append(orderButton);orders.append(box)}
- else orders.insertAdjacentHTML("beforeend",'<p class="business-section-empty">Tu rol no tiene acceso a los pedidos de esta tienda.</p>');
+ if(orderButton){const box=document.createElement("div");box.className="business-section-action";box.innerHTML='<div><b>Pedidos por atender</b><small>'+Number(pending)+' pedido(s) requieren seguimiento.</small></div>';box.append(orderButton);orders.append(box);
+  const statusLabels={recibido:"Nuevo",aceptado:"Aceptado",preparando:"Preparando",en_camino:"En camino",entregado:"Entregado",listo_recoger:"Listo para recoger",recogido:"Recogido",cancelado:"Cancelado",costo_acordado:"Costo acordado",despachado:"Despachado",recibido_comprador:"Recibido"};
+  const recent=(sales||[]).slice(0,6);
+  orders.insertAdjacentHTML("beforeend",'<div class="business-recent-orders"><h3>Actividad reciente</h3>'+(recent.length?recent.map(o=>'<article><div><b>Pedido #'+esc(String(o.id).slice(0,8))+'</b><small>'+esc(statusLabels[o.estado]||o.estado)+' · '+esc(new Date(o.creado_en).toLocaleString("es-SV",{dateStyle:"short",timeStyle:"short"}))+'</small></div><strong>'+money(o.total)+'</strong></article>').join(""):'<p class="business-section-empty">Todavía no hay pedidos registrados.</p>')+'</div>');
+ }else orders.insertAdjacentHTML("beforeend",'<p class="business-section-empty">Tu rol no tiene acceso a los pedidos de esta tienda.</p>');
  if(purchaseButton||movementButton||historyButton){const actions=document.createElement("div");actions.className="business-shortcuts business-shortcuts-enhanced business-inventory-actions";[purchaseButton,movementButton,historyButton].filter(Boolean).forEach(button=>actions.append(button));inventory.append(actions)}
  else inventory.insertAdjacentHTML("beforeend",'<p class="business-section-empty">Tu rol no tiene permisos para administrar el inventario.</p>');
  const outOfStock=list.filter(p=>Number(p.stock)<=0).length,inStock=list.filter(p=>Number(p.stock)>0).length;
  inventory.insertAdjacentHTML("afterbegin",'<div class="business-inventory-overview"><div><strong>'+list.length+'</strong><span>Productos registrados</span></div><div><strong>'+inStock+'</strong><span>Con existencias</span></div><div><strong>'+outOfStock+'</strong><span>Agotados</span></div></div>');
+ const stockRows=[...list].sort((a,b)=>Number(a.stock)-Number(b.stock)).slice(0,8);
+ inventory.insertAdjacentHTML("beforeend",'<div class="business-stock-list"><h3>Existencias por producto</h3>'+(stockRows.length?stockRows.map(p=>'<article><div><b>'+esc(p.nombre)+'</b><small>'+esc(unitLabel(p.unidad_medida))+'</small></div><strong class="'+(Number(p.stock)<=0?"is-empty":"")+'">'+formatQuantity(p.stock,p.unidad_medida||"unidad")+'</strong></article>').join(""):'<p class="business-section-empty">No hay productos registrados.</p>')+'</div>');
  if(productsHeading&&productList)products.append(productsHeading,productList);else products.insertAdjacentHTML("beforeend",'<p class="business-section-empty">Tu rol no tiene permisos para administrar el catálogo.</p>');
- if(permissions.canViewStats)performance.insertAdjacentHTML("beforeend",'<div class="business-performance-card"><div class="business-performance-icon">↗</div><div><b>Estadísticas de ventas</b><p>Consulta ventas entregadas, pedidos, ticket promedio y productos más vendidos. Las ventas no equivalen a ganancias.</p></div><button type="button" class="btn btn-primary" id="businessOpenAnalytics">Ver rendimiento</button></div>');
+ if(permissions.canViewStats)performance.insertAdjacentHTML("beforeend",'<div id="businessPerformanceContent"><div class="business-performance-card"><div class="business-performance-icon">↗</div><div><b>Estadísticas de ventas</b><p>Ventas entregadas, pedidos, ticket promedio y productos más vendidos. Las ventas no equivalen a ganancias.</p></div><button type="button" class="btn btn-primary" id="businessOpenAnalytics">Cargar rendimiento</button></div></div>');
  else performance.insertAdjacentHTML("beforeend",'<p class="business-section-empty">Tu rol no tiene acceso a las estadísticas.</p>');
  const homeActions=document.createElement("div");homeActions.className="business-shortcuts business-shortcuts-enhanced";
  [addButton,brandButton,previewButton,membersButton].filter(Boolean).forEach(button=>homeActions.append(button));
@@ -481,7 +486,8 @@ function organizeBusinessWorkspace(root,shop,list,pending,permissions){
  shortcuts.remove();
  [home,products,orders,inventory,performance].forEach(panel=>root.append(panel));
  root.querySelectorAll("[data-business-section]").forEach(panel=>{panel.hidden=panel.dataset.businessSection!==allowedBusinessSection(activeBusinessSection)});
- root.querySelector("#businessOpenAnalytics")?.addEventListener("click",()=>sellerAnalytics(shop,30));
+ root.querySelector("#businessOpenAnalytics")?.addEventListener("click",()=>sellerAnalytics(shop,30,root.querySelector("#businessPerformanceContent")));
+ if(activeBusinessSection==="rendimiento"&&permissions.canViewStats)sellerAnalytics(shop,30,root.querySelector("#businessPerformanceContent"));
  if(selector)root.prepend(selector);
 }
 function renderWorkspaceNav(){
@@ -1055,8 +1061,9 @@ async function productForm(shop,p={}){
  previewUrls.forEach(URL.revokeObjectURL);storeCache.clear();$("#modal")?.remove();document.body.classList.remove("modal-open");notify("Producto guardado con "+urls.length+" fotografía(s)");await load();if(activeWorkspace==="vendedor"&&activeWorkspaceTab==="productos")await renderBusinessPage($("#pageScreen"))
  };
 }
-async function sellerAnalytics(shop,days=30){
- modal("Estadísticas de tu tienda",'<div class="seller-analytics-loading">Calculando el rendimiento de tu tienda…</div>',{fullScreen:true});
+async function sellerAnalytics(shop,days=30,target=null){
+ const loading='<div class="seller-analytics-loading">Calculando el rendimiento de tu tienda…</div>';
+ if(target)target.innerHTML=loading;else modal("Estadísticas de tu tienda",loading,{fullScreen:true});
  const since=new Date();since.setDate(since.getDate()-days);since.setHours(0,0,0,0);
  const {data,error}=await db.from("pedidos").select("id,estado,subtotal,total,creado_en,detalle_pedido(nombre_producto,cantidad,total_linea)").eq("negocio_id",shop.id).gte("creado_en",since.toISOString()).order("creado_en",{ascending:false}).limit(1000);
  if(error){notify("No se pudieron cargar las estadísticas: "+error.message);return}
@@ -1069,9 +1076,11 @@ async function sellerAnalytics(shop,days=30){
  const chart=Object.entries(daysMap).map(([key,value],i)=>'<div class="seller-chart-col" title="'+esc(new Date(key+"T12:00:00").toLocaleDateString("es-SV"))+' · '+money(value)+'"><div class="seller-chart-bar" style="height:'+Math.max(value?4:0,Math.round(value/peak*100))+'%"></div><small>'+((days<=7||i%Math.ceil(days/7)===0)?esc(new Date(key+"T12:00:00").toLocaleDateString("es-SV",{day:"2-digit",month:"short"})):"")+'</small></div>').join("");
  const label=days+" días";
  const body='<div class="seller-analytics"><div class="seller-analytics-head"><div><b>'+esc(shop.nombre)+'</b><p>Resumen de los últimos '+label+'</p></div><select id="sellerStatsRange" aria-label="Periodo de estadísticas"><option value="7" '+(days===7?"selected":"")+'>7 días</option><option value="30" '+(days===30?"selected":"")+'>30 días</option><option value="90" '+(days===90?"selected":"")+'>90 días</option></select></div><div class="seller-stats-grid"><article><small>Ventas entregadas</small><strong>'+money(revenue)+'</strong><span>Solo pedidos completados</span></article><article><small>Pedidos recibidos</small><strong>'+orders.length+'</strong><span>'+valid.length+' no cancelados</span></article><article><small>Por atender</small><strong>'+pending.length+'</strong><span>En proceso o nuevos</span></article><article><small>Ticket promedio</small><strong>'+money(average)+'</strong><span>Por pedido entregado</span></article></div><section class="seller-stats-section"><h3>Ventas por día</h3><p>Ingresos de productos en pedidos entregados, sin incluir envío</p><div class="seller-chart">'+chart+'</div></section><section class="seller-stats-section"><h3>Productos más vendidos</h3>'+(top.length?'<div class="seller-top-products">'+top.map(([name,v],i)=>'<div><span class="seller-rank">'+(i+1)+'</span><b>'+esc(name)+'</b><strong>'+v.qty+' uds.</strong><small>'+money(v.total)+'</small></div>').join("")+'</div>':'<div class="empty-products"><p>Aún no hay ventas registradas en este periodo.</p></div>')+'</section><p class="seller-stats-foot">Las cifras se calculan con los pedidos de tu tienda. Los pedidos cancelados no cuentan como ventas.</p><button class="btn btn-outline" id="backSellerPanel">Volver al panel de tienda</button></div>';
- modal("Estadísticas de tu tienda",body,{fullScreen:true});
- $("#sellerStatsRange")?.addEventListener("change",e=>sellerAnalytics(shop,Number(e.target.value)));
- $("#backSellerPanel")?.addEventListener("click",()=>sellerPanel());
+ if(target){target.innerHTML=body;target.querySelector("#backSellerPanel")?.remove()}
+ else modal("Estadísticas de tu tienda",body,{fullScreen:true});
+ const scope=target||document;
+ scope.querySelector("#sellerStatsRange")?.addEventListener("change",e=>sellerAnalytics(shop,Number(e.target.value),target));
+ scope.querySelector("#backSellerPanel")?.addEventListener("click",()=>sellerPanel());
 }
 async function sellerOrders(shop,options={}){
  const readOnly=options.readOnly===true;
@@ -1394,7 +1403,7 @@ async function renderBusinessPage(screen){
  if(!canManageStore){root.querySelectorAll("#businessEditBrand,#businessEditBrandMain,#businessEditBrandCard").forEach(el=>el.remove())}
  if(!canViewOrders){root.querySelector("#businessOrders")?.remove()}
  if(!canViewStats){root.querySelector("#businessStats")?.remove()}
- organizeBusinessWorkspace(root,shop,list,pending,{canViewStats,canViewOrders,canManageInventory});
+ organizeBusinessWorkspace(root,shop,list,sales,pending,{canViewStats,canViewOrders,canManageInventory});
  $("#activeBusinessSelect")?.addEventListener("change",e=>{localStorage.setItem("cercasv_active_business",e.target.value);renderBusinessPage(screen)});
  const openBrand=()=>editBusinessStore(shop,screen),openPreview=()=>openStore(shop.id);
  ["#businessEditBrand","#businessEditBrandMain","#businessEditBrandCard"].forEach(sel=>$(sel)?.addEventListener("click",openBrand));
