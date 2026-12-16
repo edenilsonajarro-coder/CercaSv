@@ -11,7 +11,13 @@ const SUPABASE_URL="https://kxbcndsjfbngawzvhdpj.supabase.co";
 const SUPABASE_KEY="sb_publishable_zRdDOMuJDegj8oWHtYdnKQ_CfNvTJKw";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let notificationChannel=null,notificationUserId=null,notificationUnread=0,accountFavoriteIds=new Set();
-let activeWorkspace="comprador",activeWorkspaceTab="inicio",activeBusinessSection="inicio";
+const WORKSPACE_STATE_KEY="cercasv_active_workspace_v1";
+const savedWorkspaceState=readStoredJSON(WORKSPACE_STATE_KEY,{});
+const WORKSPACE_TABS={comprador:["inicio","pedidos","cuenta"],vendedor:["inicio","productos","pedidos","inventario","rendimiento"],repartidor:["repartos","cuenta"],admin:["productos","negocios","pedidos","usuarios","cuenta"]};
+let activeWorkspace=["comprador","vendedor","repartidor","admin"].includes(savedWorkspaceState.workspace)?savedWorkspaceState.workspace:"comprador";
+let activeWorkspaceTab=WORKSPACE_TABS[activeWorkspace]?.includes(savedWorkspaceState.tab)?savedWorkspaceState.tab:(activeWorkspace==="vendedor"?"inicio":activeWorkspace==="admin"?"negocios":activeWorkspace==="repartidor"?"repartos":"inicio");
+let activeBusinessSection=["inicio","productos","pedidos","inventario","rendimiento"].includes(savedWorkspaceState.businessSection)?savedWorkspaceState.businessSection:"inicio";
+let workspaceRestorePending=true;
 const $=s=>document.querySelector(s); const toast=$("#toast"); let timer,products=[],storeCache=new Map(),cart=readStoredArray("cercasv_cart"),user=null,profile=null,profileLoaded=false,authRefreshVersion=0,activeCategory="Todo";
 let catalogOffset=0,catalogPageSize=24,catalogHasMore=false,catalogLoading=false,catalogRequestId=0,catalogSearchTimer=null;
 function notify(m){toast.textContent=m;toast.style.display="block";clearTimeout(timer);timer=setTimeout(()=>toast.style.display="none",3500)}
@@ -375,7 +381,7 @@ function watchNotifications(){
   .on("postgres_changes",{event:"UPDATE",schema:"public",table:"notificaciones",filter:"usuario_id=eq."+nextId},()=>refreshNotificationCount())
   .subscribe(status=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Notification realtime status:",status)});
 }
-async function refreshAuth(){const version=++authRefreshVersion;profileLoaded=false;const {data,error}=await db.auth.getSession();if(version!==authRefreshVersion)return;if(error){console.error('Session refresh:',error);user=null;profile=null;profileLoaded=true;watchNotifications();updateNav();await enforcePasswordChange();return}const sessionUser=data.session?.user||null;user=sessionUser;profile=null;if(!sessionUser){accountFavoriteIds=new Set();profileLoaded=true;watchNotifications();updateNav();return}const result=await db.from('perfiles').select('*').eq('id',sessionUser.id).maybeSingle();if(version!==authRefreshVersion)return;if(result.error)console.error('Profile refresh:',result.error);profile=result.data||null;profileLoaded=true;const active=await registerAccountActivity();if(version!==authRefreshVersion)return;if(active)watchNotifications();updateNav();refreshAccountFavoriteCache();await enforcePasswordChange();}
+async function refreshAuth(){const version=++authRefreshVersion;profileLoaded=false;const {data,error}=await db.auth.getSession();if(version!==authRefreshVersion)return;if(error){console.error('Session refresh:',error);user=null;profile=null;profileLoaded=true;watchNotifications();updateNav();await restoreSavedWorkspace();await enforcePasswordChange();return}const sessionUser=data.session?.user||null;user=sessionUser;profile=null;if(!sessionUser){accountFavoriteIds=new Set();profileLoaded=true;watchNotifications();updateNav();await restoreSavedWorkspace();return}const result=await db.from('perfiles').select('*').eq('id',sessionUser.id).maybeSingle();if(version!==authRefreshVersion)return;if(result.error)console.error('Profile refresh:',result.error);profile=result.data||null;profileLoaded=true;const active=await registerAccountActivity();if(version!==authRefreshVersion)return;if(active)watchNotifications();updateNav();await restoreSavedWorkspace();refreshAccountFavoriteCache();await enforcePasswordChange();}
 
 let passwordGateActive=false;
 async function enforcePasswordChange(){
@@ -428,6 +434,28 @@ async function courierPanel(){
  await render();
 }
 
+function persistWorkspaceState(){saveStoredJSON(WORKSPACE_STATE_KEY,{workspace:activeWorkspace,tab:activeWorkspaceTab,businessSection:activeBusinessSection,updatedAt:Date.now()})}
+function workspaceAllowed(workspace){
+ if(!user)return workspace==="comprador";
+ if(workspace==="comprador")return hasRole("comprador")||hasRole("admin")||hasRole("vendedor")||hasRole("repartidor");
+ if(workspace==="vendedor")return hasRole("vendedor")||hasRole("admin");
+ if(workspace==="repartidor")return hasRole("repartidor")||hasRole("admin");
+ if(workspace==="admin")return hasRole("admin");
+ return false;
+}
+function defaultWorkspaceForUser(){if(hasRole("admin"))return"admin";if(hasRole("vendedor"))return"vendedor";if(hasRole("repartidor"))return"repartidor";return"comprador"}
+async function restoreSavedWorkspace(){
+ if(!workspaceRestorePending||!profileLoaded)return;
+ workspaceRestorePending=false;
+ if(!user){activeWorkspace="comprador";activeWorkspaceTab="inicio";activeBusinessSection="inicio";showPage("home");renderWorkspaceNav();persistWorkspaceState();return}
+ if(!workspaceAllowed(activeWorkspace)){activeWorkspace=defaultWorkspaceForUser();activeWorkspaceTab=WORKSPACE_TABS[activeWorkspace][0]}
+ if(!WORKSPACE_TABS[activeWorkspace]?.includes(activeWorkspaceTab))activeWorkspaceTab=WORKSPACE_TABS[activeWorkspace][0];
+ if(activeWorkspace==="vendedor"){activeBusinessSection=allowedBusinessSection(savedWorkspaceState.businessSection||activeWorkspaceTab);activeWorkspaceTab=activeBusinessSection;showPage("business");renderWorkspaceNav()}
+ else if(activeWorkspace==="admin"){const tab={negocios:"shops",productos:"products",pedidos:"orders",usuarios:"users"}[activeWorkspaceTab]||"shops";renderWorkspaceNav();await adminPanel(tab)}
+ else if(activeWorkspace==="repartidor"){renderWorkspaceNav();if(activeWorkspaceTab==="cuenta")showPage("account");else await courierPanel()}
+ else{renderWorkspaceNav();if(activeWorkspaceTab==="pedidos")showPage("orders");else if(activeWorkspaceTab==="cuenta")showPage("account");else showPage("home")}
+ persistWorkspaceState();
+}
 function workspaceSelector(){
  if(!user){authModal();return}
  const spaces=[
@@ -438,12 +466,12 @@ function workspaceSelector(){
  ];
  modal("Tus espacios CercaSV",'<div class="workspace-selector"><p class="workspace-intro">Elige el espacio al que quieres entrar. Solo aparecen los accesos autorizados para tu cuenta.</p><div class="workspace-grid">'+spaces.map(x=>'<button type="button" class="workspace-card" data-workspace="'+x.role+'"><span class="workspace-icon">'+x.icon+'</span><span class="workspace-copy"><b>'+x.title+'</b><small>'+x.description+'</small></span><span class="workspace-arrow">›</span></button>').join("")+'</div><p class="workspace-footnote">Una sola cuenta, varios espacios. Tus permisos no cambian al seleccionar una opción.</p></div>',{fullScreen:false});
  const screen=$("#modal .modal-content");
- screen?.querySelectorAll("[data-workspace]").forEach(button=>button.addEventListener("click",()=>{const target=spaces.find(x=>x.role===button.dataset.workspace);if(target){$("#closeModal")?.click();target.action()}}));
+ screen?.querySelectorAll("[data-workspace]").forEach(button=>button.addEventListener("click",()=>{const target=spaces.find(x=>x.role===button.dataset.workspace);if(target){$("#closeModal")?.click();target.action();persistWorkspaceState()}}));
 }
 async function openBusinessSection(section){
  const allowed=["inicio","productos","pedidos","inventario","rendimiento"];
  activeBusinessSection=allowed.includes(section)?section:"inicio";
- activeWorkspace="vendedor";activeWorkspaceTab=activeBusinessSection;renderWorkspaceNav();showPage("business");
+ activeWorkspace="vendedor";activeWorkspaceTab=activeBusinessSection;renderWorkspaceNav();showPage("business");persistWorkspaceState();
 }
 function allowedBusinessSection(section){return ["inicio","productos","pedidos","inventario","rendimiento"].includes(section)?section:"inicio"}
 function organizeBusinessWorkspace(root,shop,list,sales,pending,permissions){
@@ -524,7 +552,7 @@ function renderWorkspaceNav(){
   target.innerHTML=config.map(([key,label,icon])=>'<button type="button" class="bottom-tab '+(key===activeWorkspaceTab?"active":"")+'" data-workspace-tab="'+key+'" aria-label="'+label+'" aria-current="'+(key===activeWorkspaceTab?"page":"false")+'"><span class="bottom-tab-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span></button>').join("")+(target===desktop?'<button type="button" class="desktop-workspace-switch" id="desktopWorkspaceSwitch">Cambiar espacio</button>':"");
   target.querySelectorAll("[data-workspace-tab]").forEach(button=>{
    const item=config.find(x=>x[0]===button.dataset.workspaceTab);if(!item)return;
-   button.addEventListener("click",async()=>{activeWorkspaceTab=item[0];renderWorkspaceNav();$("#modal")?.remove();document.body.classList.remove("modal-open");try{await item[3]()}catch(error){console.error("Workspace navigation:",error);notify("No se pudo abrir esta sección. Inténtalo de nuevo.")}});
+   button.addEventListener("click",async()=>{activeWorkspaceTab=item[0];renderWorkspaceNav();$("#modal")?.remove();document.body.classList.remove("modal-open");try{await item[3]();persistWorkspaceState()}catch(error){console.error("Workspace navigation:",error);notify("No se pudo abrir esta sección. Inténtalo de nuevo.")}});
   });
   target.dataset.workspace=activeWorkspace;
  };
@@ -548,10 +576,8 @@ function updateNav(){
   };
  }
  const cartButton=$("#cartBtn");if(cartButton)cartButton.onclick=cartModal;
- if(!user){activeWorkspace="comprador";activeWorkspaceTab="inicio"}
- else if(activeWorkspace==="vendedor"&&!hasRole("vendedor"))activeWorkspace="comprador";
- else if(activeWorkspace==="repartidor"&&!hasRole("repartidor"))activeWorkspace="comprador";
- else if(activeWorkspace==="admin"&&!hasRole("admin"))activeWorkspace="comprador";
+ if(profileLoaded&&user&&!workspaceAllowed(activeWorkspace)){activeWorkspace=defaultWorkspaceForUser();activeWorkspaceTab=WORKSPACE_TABS[activeWorkspace][0];persistWorkspaceState()}
+ if(profileLoaded&&!user){activeWorkspace="comprador";activeWorkspaceTab="inicio";activeBusinessSection="inicio";persistWorkspaceState()}
  renderWorkspaceNav();
  updateNotificationBadge();saveCart();
 }
@@ -605,7 +631,7 @@ async function adminPanel(initialTab="shops"){
  const content='<div class="admin-dashboard"><div class="business-metrics business-metrics-enhanced admin-metrics"><div><strong>'+users.length+'</strong><small>Usuarios</small></div><div><strong>'+shops.filter(x=>x.estado==="pendiente").length+'</strong><small>Solicitudes pendientes</small></div><div><strong>'+items.length+'</strong><small>Productos</small></div><div><strong>'+orders.length+'</strong><small>Pedidos recientes</small></div></div><div class="admin-tabs" role="tablist"><button type="button" class="active" data-admin-tab="shops">Negocios ('+shops.length+')</button><button type="button" data-admin-tab="users">Usuarios ('+users.length+')</button><button type="button" data-admin-tab="products">Productos ('+items.length+')</button><button type="button" data-admin-tab="orders">Pedidos ('+orders.length+')</button><button type="button" data-admin-tab="qa">Entorno QA</button><button type="button" data-admin-tab="accounts">Cuentas ('+accounts.length+')</button><button type="button" data-admin-tab="riders">Repartidores (' + (riderApps||[]).filter(x=>['pending','in_review'].includes(x.status)).length + ')</button><button type="button" data-admin-tab="recovery">Recuperaciones ('+recoveryRequests.filter(x=>x.status==="pending").length+')</button></div><div id="adminTabContent"><section data-admin-panel="shops"><h3>Solicitudes y negocios</h3>'+(shopHtml||'<p>No hay negocios registrados.</p>')+'</section><section data-admin-panel="users" hidden><h3>Usuarios registrados</h3><input id="adminUserSearch" type="search" placeholder="Buscar por nombre, correo o rol"><div id="adminUsersList">'+(userHtml||'<p>No hay usuarios.</p>')+'</div></section><section data-admin-panel="products" hidden><h3>Catálogo completo</h3>'+(productHtml||'<p>No hay productos.</p>')+'</section><section data-admin-panel="orders" hidden><h3>Pedidos recientes</h3><p>Se muestran los últimos '+orders.length+' pedidos.</p>'+(orderHtml||'<p>Aún no hay pedidos.</p>')+'</section><section data-admin-panel="accounts" hidden><h3>Control de inactividad</h3><p>Política definida: suspender a los 30 días y programar eliminación a los 45 días. Las cuentas de administrador quedan excluidas.</p><p>El procesamiento automático todavía está pendiente de activar; aquí puedes revisar actividad y reactivar cuentas suspendidas.</p>'+(accountHtml||'<p>No hay cuentas registradas para seguimiento.</p>')+'</section><section data-admin-panel="riders" hidden><h3>Solicitudes de repartidores</h3><p>Verifica identidad, licencia y documentación antes de aprobar.</p><div id="adminRiderApplications"></div></section><section data-admin-panel="recovery" hidden><h3>Solicitudes de recuperación</h3><p>Verifica la identidad con el teléfono que ya consta en la cuenta o mediante verificación presencial. No uses un número proporcionado en la propia solicitud.</p><div id="adminRecoveryList"></div></section><section data-admin-panel="qa" hidden><h3>Cuentas temporales de prueba</h3><p>Genera las ocho identidades QA. Se crean con correo confirmado y contraseña aleatoria porque example.com no recibe mensajes.</p><p><strong>Importante:</strong> guarda las contraseñas que aparezcan. No se podrán recuperar por email.</p><button type="button" class="btn btn-primary" id="provisionQaUsers">Crear cuentas QA</button><div id="qaProvisionResult" aria-live="polite"></div></section></div></div>';
  const root=$("#modal .modal-content");if(!root)return;root.innerHTML=content;
  const riderHost=$("#adminRiderApplications");if(riderHost){riderHost.innerHTML=(riderApps||[]).length?(riderApps||[]).map(r=>'<article class="seller-product admin-row rider-admin-row"><div><b>'+esc(r.full_name)+'</b><p>'+esc(r.dui)+' · '+esc(r.phone)+' · '+esc(r.vehicle_brand+' '+r.vehicle_model)+' · '+esc(r.vehicle_plate)+'</p><small>'+esc(r.residence_zone)+' · '+esc(({pending:"Pendiente",in_review:"En revisión",approved:"Aprobada",rejected:"Rechazada",suspended:"Suspendida"}[r.status]||r.status))+'</small>'+(r.admin_notes?'<small>'+esc(r.admin_notes)+'</small>':'')+'</div><div class="admin-row-actions"><button class="btn btn-outline" data-rider-docs="'+esc(r.id)+'">Ver documentos</button>'+(['pending','in_review'].includes(r.status)?'<button class="btn btn-outline" data-rider-action="in_review" data-rider-id="'+esc(r.id)+'">En revisión</button><button class="btn btn-primary" data-rider-action="approved" data-rider-id="'+esc(r.id)+'">Aprobar</button><button class="btn btn-outline" data-rider-action="rejected" data-rider-id="'+esc(r.id)+'">Rechazar</button>':'')+(r.status==="approved"?'<button class="btn btn-outline" data-rider-action="suspended" data-rider-id="'+esc(r.id)+'">Suspender</button>':'')+'</div></article>').join(""):'<p>No hay solicitudes.</p>';}root.querySelectorAll("[data-rider-docs]").forEach(b=>b.onclick=async()=>{const r=(riderApps||[]).find(x=>x.id===b.dataset.riderDocs);if(!r)return;const links=[];for(const [key,path] of Object.entries(r.document_paths||{})){const {data,error}=await db.storage.from("rider-documents").createSignedUrl(path,300);if(!error)links.push('<a class="btn btn-outline" target="_blank" rel="noopener" href="'+esc(data.signedUrl)+'">'+esc(({dui_front:"DUI frente",dui_back:"DUI reverso",license_file:"Licencia",vehicle_card:"Tarjeta de circulación"}[key]||key))+'</a>');else notify("No se pudo abrir un documento.")}modal("Documentos · "+r.full_name,'<div class="rider-document-links">'+links.join("")+'</div>')});root.querySelectorAll("[data-rider-action]").forEach(b=>b.onclick=async()=>{const decision=b.dataset.riderAction,note=(decision==="rejected"||decision==="suspended")?prompt("Observaciones para el solicitante:"):"";if((decision==="rejected"||decision==="suspended")&&note===null)return;b.disabled=true;const {error}=await db.rpc("cercasv_review_rider_application",{p_application_id:b.dataset.riderId,p_decision:decision,p_admin_notes:note||null});if(error){notify("No se pudo actualizar: "+error.message);b.disabled=false;return}notify(({in_review:"Solicitud en revisión",approved:"Repartidor aprobado",rejected:"Solicitud rechazada",suspended:"Acceso suspendido"})[decision]);adminPanel("riders")});const recoveryHost=$("#adminRecoveryList");if(recoveryHost)recoveryHost.innerHTML=recoveryHtml||"<p>No hay solicitudes de recuperación.</p>";
- root.querySelectorAll("[data-admin-tab]").forEach(btn=>btn.onclick=()=>{root.querySelectorAll("[data-admin-tab]").forEach(x=>x.classList.toggle("active",x===btn));root.querySelectorAll("[data-admin-panel]").forEach(x=>x.hidden=x.dataset.adminPanel!==btn.dataset.adminTab)});
+ root.querySelectorAll("[data-admin-tab]").forEach(btn=>btn.onclick=()=>{root.querySelectorAll("[data-admin-tab]").forEach(x=>x.classList.toggle("active",x===btn));root.querySelectorAll("[data-admin-panel]").forEach(x=>x.hidden=x.dataset.adminPanel!==btn.dataset.adminTab);if(["shops","users","products","orders"].includes(btn.dataset.adminTab)){activeWorkspace="admin";activeWorkspaceTab=({shops:"negocios",users:"usuarios",products:"productos",orders:"pedidos"})[btn.dataset.adminTab];persistWorkspaceState();renderWorkspaceNav()}});
  if(initialTab!=="shops")root.querySelector('[data-admin-tab="'+initialTab+'"]')?.click();
  $("#adminUserSearch")?.addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();root.querySelectorAll("[data-user-search]").forEach(row=>row.hidden=!row.dataset.userSearch.includes(q))});
  root.querySelectorAll("[data-reset-user]").forEach(button=>button.onclick=async()=>{
@@ -1003,7 +1029,7 @@ async function sellerPanel(){
  try{shops=await getAccessibleBusinesses()}
  catch(error){
   console.error("Business workspace loading:",error);
-  renderProfileSubpage("Negocio",'<div class="empty-products"><h3>No pudimos cargar tu negocio</h3><p>'+esc(error?.message||"Error de conexión")+'</p><button type="button" class="btn btn-primary" id="retryBusinessAccess">Reintentar</button></div>',screen=>screen.querySelector("#retryBusinessAccess")?.addEventListener("click",()=>sellerPanel()));
+  renderStandaloneSubpage("Negocio",'<div class="empty-products"><h3>No pudimos cargar tu negocio</h3><p>'+esc(error?.message||"Error de conexión")+'</p><button type="button" class="btn btn-primary" id="retryBusinessAccess">Reintentar</button></div>',screen=>screen.querySelector("#retryBusinessAccess")?.addEventListener("click",()=>sellerPanel()));
   return;
  }
  const activeId=selectedBusinessId(shops);const shop=shops.find(x=>String(x.id)===activeId);if(!shop){
