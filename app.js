@@ -451,7 +451,7 @@ function organizeBusinessWorkspace(root,shop,list,pending,permissions){
  const summaryHeading=root.querySelector(".business-section-heading:not(.business-products-heading)");
  const metrics=root.querySelector(".business-metrics-enhanced"),shortcuts=root.querySelector(".business-shortcuts-enhanced");
  const productsHeading=root.querySelector(".business-products-heading"),productList=root.querySelector(".business-product-list");
- if(!shortcuts||!hero||!metrics||!productsHeading||!productList)return;
+ if(!shortcuts||!hero||!metrics)return;
  const makePanel=(key,title,description)=>{
   const panel=document.createElement("section");panel.className="business-workspace-panel";panel.dataset.businessSection=key;
   panel.innerHTML='<header class="business-panel-heading"><div><span>GESTIÓN DEL NEGOCIO</span><h2>'+esc(title)+'</h2><p>'+esc(description)+'</p></div></header>';return panel;
@@ -472,7 +472,7 @@ function organizeBusinessWorkspace(root,shop,list,pending,permissions){
  else inventory.insertAdjacentHTML("beforeend",'<p class="business-section-empty">Tu rol no tiene permisos para administrar el inventario.</p>');
  const outOfStock=list.filter(p=>Number(p.stock)<=0).length,lowStock=list.filter(p=>Number(p.stock)>0&&Number(p.stock)<=3).length;
  inventory.insertAdjacentHTML("afterbegin",'<div class="business-inventory-overview"><div><strong>'+list.length+'</strong><span>Productos registrados</span></div><div><strong>'+outOfStock+'</strong><span>Agotados</span></div><div><strong>'+lowStock+'</strong><span>Existencias bajas*</span></div></div><p class="business-section-note">*El umbral de existencias bajas es una referencia inicial de 3 unidades; se podrá configurar posteriormente.</p>');
- products.append(productsHeading,productList);
+ if(productsHeading&&productList)products.append(productsHeading,productList);else products.insertAdjacentHTML("beforeend",'<p class="business-section-empty">Tu rol no tiene permisos para administrar el catálogo.</p>');
  if(permissions.canViewStats)performance.insertAdjacentHTML("beforeend",'<div class="business-performance-card"><div class="business-performance-icon">↗</div><div><b>Estadísticas de ventas</b><p>Consulta ventas entregadas, pedidos, ticket promedio y productos más vendidos. Las ventas no equivalen a ganancias.</p></div><button type="button" class="btn btn-primary" id="businessOpenAnalytics">Ver rendimiento</button></div>');
  else performance.insertAdjacentHTML("beforeend",'<p class="business-section-empty">Tu rol no tiene acceso a las estadísticas.</p>');
  const homeActions=document.createElement("div");homeActions.className="business-shortcuts business-shortcuts-enhanced";
