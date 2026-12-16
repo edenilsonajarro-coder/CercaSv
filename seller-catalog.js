@@ -13,14 +13,20 @@
    context.drawImage(bitmap,0,0,width,height);
    const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.82));
    if(!blob||blob.size>=file.size)return file;
-   const baseName=(file.name||"producto").replace(/\\.[^.]+$/,"");
+   const fileName=file.name||"producto",dot=fileName.lastIndexOf("."),baseName=dot>0?fileName.slice(0,dot):fileName;
    return new File([blob],baseName+".webp",{type:"image/webp",lastModified:Date.now()});
   }catch(error){console.warn("CercaSV: no se pudo optimizar esta imagen; se usará el original.",error);return file}
   finally{if(bitmap)bitmap.close()}
  }
  function productStoragePath(url){
-  try{const parsed=new URL(url),marker="/storage/v1/object/public/productos/",index=parsed.pathname.indexOf(marker);if(index<0)return null;return decodeURIComponent(parsed.pathname.slice(index+marker.length)).replace(/^\\/+|\\/+$/g,"")}
-  catch{return null}
+  try{
+   const parsed=new URL(url),marker="/storage/v1/object/public/productos/",index=parsed.pathname.indexOf(marker);
+   if(index<0)return null;
+   let path=decodeURIComponent(parsed.pathname.slice(index+marker.length));
+   while(path.startsWith("/"))path=path.slice(1);
+   while(path.endsWith("/"))path=path.slice(0,-1);
+   return path;
+  }catch{return null}
  }
  async function cleanupUnreferencedProductImages(db,urls,excludeProductId=null,businessId=null){
   const candidates=[...new Set((urls||[]).filter(Boolean))].map(url=>({url,path:productStoragePath(url)})).filter(x=>x.path&&businessId&&x.path.startsWith(String(businessId)+"/"));
