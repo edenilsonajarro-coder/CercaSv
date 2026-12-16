@@ -1922,3 +1922,13 @@ body.orders-page-mode #pageScreen .buyer-orders-first{padding:28px 20px}
  #businessContent .business-home-attention>article{gap:7px}
  #businessContent .business-home-attention article .btn{min-height:30px;padding:6px 8px}
 }
+
+
+/* Home vendedor: continuidad sin encabezados redundantes */
+.business-workspace-panel[data-business-section="inicio"]{gap:13px}
+.business-workspace-panel[data-business-section="inicio"]>.business-panel-heading{padding-bottom:8px}
+.business-workspace-panel[data-business-section="inicio"]>.business-metrics-enhanced{margin-top:0}
+@media(max-width:520px){
+ .business-workspace-panel[data-business-section="inicio"]{gap:12px}
+ .business-workspace-panel[data-business-section="inicio"]>.business-panel-heading p{margin-top:3px}
+}
