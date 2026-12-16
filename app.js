@@ -23,92 +23,20 @@ const $=s=>document.querySelector(s); const toast=$("#toast"); let timer,product
 let catalogOffset=0,catalogPageSize=24,catalogHasMore=false,catalogLoading=false,catalogRequestId=0,catalogSearchTimer=null;
 function notify(m){toast.textContent=m;toast.style.display="block";clearTimeout(timer);timer=setTimeout(()=>toast.style.display="none",3500)}
 
-const orderTrackingWatches=new Map(),orderRouteCache=new Map();
 let buyerOrderTrackingChannel=null,sellerOrderTrackingChannel=null;
 let buyerOrdersRealtimeChannel=null,buyerOrdersRealtimeUserId=null,buyerOrdersRefreshTimer=null,buyerOrdersLoadVersion=0;
 function ensureBuyerOrdersRealtime(){if(!user?.id)return;if(buyerOrdersRealtimeChannel&&buyerOrdersRealtimeUserId===user.id)return;if(buyerOrdersRealtimeChannel)db.removeChannel(buyerOrdersRealtimeChannel);buyerOrdersRealtimeUserId=user.id;buyerOrdersRealtimeChannel=db.channel('buyer-orders-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'pedidos',filter:'comprador_id=eq.'+user.id},()=>{if(activeWorkspace!=='comprador'||activeWorkspaceTab!=='pedidos')return;clearTimeout(buyerOrdersRefreshTimer);buyerOrdersRefreshTimer=setTimeout(()=>{if($('#buyerOrdersList')&&activeWorkspace==='comprador'&&activeWorkspaceTab==='pedidos')buyerOrdersPage({preserveView:true})},250)}).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Buyer orders Realtime:',status)})}
 function stopBuyerOrdersRealtime(){clearTimeout(buyerOrdersRefreshTimer);buyerOrdersRefreshTimer=null;if(buyerOrdersRealtimeChannel)db.removeChannel(buyerOrdersRealtimeChannel);buyerOrdersRealtimeChannel=null;buyerOrdersRealtimeUserId=null;}
 function trackingDistanceMeters(a,b){const rad=n=>n*Math.PI/180,lat1=rad(a.latitude),lat2=rad(b.latitude),dLat=lat2-lat1,dLon=rad(b.longitude-a.longitude),h=Math.sin(dLat/2)**2+Math.cos(lat1)*Math.cos(lat2)*Math.sin(dLon/2)**2;return 6371000*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h))}
-function stopOrderLocationWatch(orderId){
- const key=String(orderId),watch=orderTrackingWatches.get(key);if(!watch)return;
- if(watch.watchId!=null)navigator.geolocation?.clearWatch(watch.watchId);
- if(watch.heartbeatId)clearInterval(watch.heartbeatId);
- orderTrackingWatches.delete(key);
-}
-function stopAllOrderLocationWatches(){for(const key of [...orderTrackingWatches.keys()])stopOrderLocationWatch(key)}
-function startOrderLocationWatch(orderId,trackingType,initialPosition){
- const key=String(orderId);stopOrderLocationWatch(key);
- let latest=initialPosition,lastSent=Date.now();
- const send=async()=>{
-  if(!latest)return;
-  const {coords}=latest;
-  const {error}=await db.rpc("cercasv_set_order_tracking",{p_order_id:key,p_tracking_type:trackingType,p_action:"update",p_latitude:coords.latitude,p_longitude:coords.longitude,p_accuracy_m:Number.isFinite(coords.accuracy)?coords.accuracy:null});
-  if(error)console.warn("Order tracking update:",error.message);else lastSent=Date.now();
- };
- const watchId=navigator.geolocation.watchPosition(position=>{latest=position;if(Date.now()-lastSent>=25000)send()},error=>console.warn("GPS tracking:",error.message),{enableHighAccuracy:true,maximumAge:10000,timeout:20000});
- const heartbeatId=setInterval(send,30000);
- orderTrackingWatches.set(key,{watchId,heartbeatId,trackingType});
-}
-function beginOrderLocationTracking(orderId,trackingType,button,onStarted){
- if(!navigator.geolocation){notify("Este navegador no permite compartir ubicación.");return}
- if(button){button.disabled=true;button.textContent="Obteniendo ubicación…"}
- navigator.geolocation.getCurrentPosition(async position=>{
-  const {coords}=position;
-  const {error}=await db.rpc("cercasv_set_order_tracking",{p_order_id:String(orderId),p_tracking_type:trackingType,p_action:"update",p_latitude:coords.latitude,p_longitude:coords.longitude,p_accuracy_m:Number.isFinite(coords.accuracy)?coords.accuracy:null});
-  if(error){notify(error.message||"No se pudo iniciar el seguimiento.");if(button){button.disabled=false;button.textContent=trackingType==="pickup"?"Voy en camino":"Compartir ubicación"}return}
-  startOrderLocationWatch(orderId,trackingType,position);orderRouteCache.delete(String(orderId));
-  notify(trackingType==="pickup"?"Compartes tu ubicación con la tienda mientras te acercas.":"Ubicación compartida con el comprador.");
-  if(onStarted)onStarted();
- },error=>{
-  const message=error.code===1?"No concediste permiso para compartir tu ubicación.":error.code===2?"No pudimos obtener tu ubicación. Comprueba el GPS.":"La ubicación tardó demasiado. Intenta nuevamente.";
-  notify(message);if(button){button.disabled=false;button.textContent=trackingType==="pickup"?"Voy en camino":"Compartir ubicación"}
- },{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
-}
-async function endOrderLocationTracking(orderId,trackingType,button,onEnded){
- if(button){button.disabled=true;button.textContent="Deteniendo…"}
- const {error}=await db.rpc("cercasv_set_order_tracking",{p_order_id:String(orderId),p_tracking_type:trackingType,p_action:"stop"});
- if(error){notify(error.message||"No se pudo detener el seguimiento.");if(button){button.disabled=false;button.textContent="Dejar de compartir ubicación"}return}
- stopOrderLocationWatch(orderId);orderRouteCache.delete(String(orderId));notify("Dejaste de compartir tu ubicación.");
- if(onEnded)onEnded();
-}
-async function confirmPickupArrival(orderId,button){
- if(button){button.disabled=true;button.textContent="Confirmando llegada…"}
- const {error}=await db.rpc("cercasv_set_order_tracking",{p_order_id:String(orderId),p_tracking_type:"pickup",p_action:"arrived"});
- if(error){notify(error.message||"No se pudo confirmar la llegada.");if(button){button.disabled=false;button.textContent="Ya llegué a la tienda"}return}
- stopOrderLocationWatch(orderId);orderRouteCache.delete(String(orderId));notify("La tienda ya puede ver que llegaste.");buyerOrdersPage();
-}
-async function renderOrderRouteEstimate(element){
- const orderId=String(element?.dataset.routeEstimate||""),trackingType=element?.dataset.trackingType;
- if(!orderId||!trackingType)return;
- const cached=orderRouteCache.get(orderId);
- if(cached&&Date.now()-cached.time<60000){paintOrderRouteEstimate(element,cached.data,cached.error);return}
- element.querySelector(".tracking-eta")?.replaceChildren(document.createTextNode("Calculando ruta…"));
- try{
-  const result=await db.functions.invoke("cercasv-route-estimate",{body:{order_id:orderId,tracking_type:trackingType}});
-  const data=result.data||null,error=result.error||null;
-  orderRouteCache.set(orderId,{time:Date.now(),data,error});
-  paintOrderRouteEstimate(element,data,error);
- }catch(error){
-  orderRouteCache.set(orderId,{time:Date.now(),data:null,error});
-  paintOrderRouteEstimate(element,null,error);
- }
-}
-function paintOrderRouteEstimate(element,data,error){
- const target=element?.querySelector(".tracking-eta");if(!target)return;
- if(data?.duration_min!=null){
-  target.textContent=data.duration_min+" min aprox. · "+(data.distance_m/1000).toFixed(1)+" km por carretera";
-  const attribution=element.querySelector(".tracking-attribution");if(attribution)attribution.textContent=data.attribution||"";
- }else{
-  const message=data?.error||error?.message||"No se pudo calcular la ruta.";
-  target.textContent=message.includes("ORS_API_KEY")?"Estimación de ruta pendiente de configurar.":message;
- }
-}
-function bindOrderTrackingRealtime(onChange){
- return db.channel("buyer-order-tracking-"+Math.random().toString(36).slice(2))
-  .on("postgres_changes",{event:"*",schema:"public",table:"order_tracking"},()=>onChange())
-  .subscribe();
-}
-window.addEventListener("pagehide",stopAllOrderLocationWatches);
+const orderTracking=window.CercaSvOrderTracking.create({db,notify,buyerOrdersPage:()=>buyerOrdersPage()});
+function stopOrderLocationWatch(orderId){return orderTracking.stopOrderLocationWatch(orderId)}
+function stopAllOrderLocationWatches(){return orderTracking.stopAllOrderLocationWatches()}
+function startOrderLocationWatch(orderId,trackingType,initialPosition){return orderTracking.startOrderLocationWatch(orderId,trackingType,initialPosition)}
+function beginOrderLocationTracking(orderId,trackingType,button,onStarted){return orderTracking.beginOrderLocationTracking(orderId,trackingType,button,onStarted)}
+function endOrderLocationTracking(orderId,trackingType,button,onEnded){return orderTracking.endOrderLocationTracking(orderId,trackingType,button,onEnded)}
+function confirmPickupArrival(orderId,button){return orderTracking.confirmPickupArrival(orderId,button)}
+function renderOrderRouteEstimate(element){return orderTracking.renderOrderRouteEstimate(element)}
+function bindOrderTrackingRealtime(onChange){return orderTracking.bindOrderTrackingRealtime(onChange)}
 
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function money(v){return new Intl.NumberFormat("es-SV",{style:"currency",currency:"USD"}).format(Number(v)||0)}
@@ -414,7 +342,7 @@ async function courierPanel(){
    const items=Array.isArray(r.items)?r.items.map(x=>'<li>'+esc(x.nombre_producto)+' × '+formatQuantity(x.cantidad,x.unidad_medida)+'</li>').join(""):"";
    const address=[r.direccion_texto,r.colonia,r.municipio,r.departamento].filter(Boolean).join(", ");
    const tracking=trackingByOrder.get(String(r.order_id)),trackingActive=tracking?.status==="active"&&new Date(tracking.expires_at).getTime()>Date.now();
-   const trackingButton=r.assignment_status==="picked_up"&&r.order_status==="en_camino"?(trackingActive&&orderTrackingWatches.has(String(r.order_id))?'<span class="courier-tracking-active">● Ubicación compartida</span><button type="button" class="btn btn-outline" data-stop-delivery-tracking="'+esc(r.order_id)+'">Dejar de compartir</button>':'<button type="button" class="btn btn-outline" data-start-delivery-tracking="'+esc(r.order_id)+'">'+(trackingActive?"Reanudar ubicación":"Compartir ubicación")+"</button>"):"";
+   const trackingButton=r.assignment_status==="picked_up"&&r.order_status==="en_camino"?(trackingActive&&orderTracking.hasWatch(r.order_id)?'<span class="courier-tracking-active">● Ubicación compartida</span><button type="button" class="btn btn-outline" data-stop-delivery-tracking="'+esc(r.order_id)+'">Dejar de compartir</button>':'<button type="button" class="btn btn-outline" data-start-delivery-tracking="'+esc(r.order_id)+'">'+(trackingActive?"Reanudar ubicación":"Compartir ubicación")+"</button>"):"";
    return '<article class="order-card seller-order-card"><div class="seller-order-top"><b>Entrega '+esc(String(r.order_id).slice(0,8))+'</b><span class="status">'+esc(labels[r.assignment_status]||r.assignment_status)+'</span></div><div class="seller-order-section"><b>Cliente</b><span>'+esc(r.nombre_receptor||"Sin nombre")+'</span>'+(r.telefono_receptor?'<a href="tel:'+esc(r.telefono_receptor)+'">'+esc(r.telefono_receptor)+'</a>':"")+'<span>'+esc(address||"Dirección no disponible")+'</span>'+(r.referencias?'<span>Referencia: '+esc(r.referencias)+'</span>':"")+'</div><div class="seller-order-section"><b>Productos</b><ul>'+items+'</ul></div>'+(r.notas_comprador?'<div class="seller-order-note"><b>Indicaciones</b><p>'+esc(r.notas_comprador)+'</p></div>':"")+(r.assignment_status==="accepted"&&r.order_status!=="en_camino"?'<small>Esperando que el negocio marque el pedido como “En camino”.</small>':"")+(r.assignment_notes?'<div class="seller-order-note"><b>Notas del reparto</b><p>'+esc(r.assignment_notes)+'</p></div>':"")+'<small class="seller-order-date">Asignado: '+esc(new Date(r.assigned_at).toLocaleString("es-SV"))+'</small><div class="business-shortcuts">'+buttons+trackingButton+'</div></article>';
   }).join("");
   $("#courierRefresh")?.addEventListener("click",render);
