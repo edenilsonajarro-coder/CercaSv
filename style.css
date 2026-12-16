@@ -1585,9 +1585,13 @@ body.orders-page-mode #pageScreen .buyer-orders-first{padding:28px 20px}
 .business-performance-card p{margin-top:5px}
 .business-performance-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:12px;background:#eaf2ff;color:#0d47a1;font-size:23px;font-weight:900}
 .business-performance-card .btn{flex:0 0 auto}
-#desktopWorkspaceNav[data-workspace="vendedor"]{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 18px;border-bottom:1px solid #e7edf4;background:#fff}
-#desktopWorkspaceNav[data-workspace="vendedor"] .bottom-tab{min-width:112px;border-radius:12px}
-#desktopWorkspaceNav[data-workspace="vendedor"] .bottom-tab.active{background:#eaf2ff;color:#0d47a1}
+#desktopWorkspaceNav[hidden]{display:none!important}
+@media(min-width:761px){
+ #desktopWorkspaceNav[data-workspace="vendedor"]:not([hidden]){display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 18px;border-bottom:1px solid #e7edf4;background:#fff}
+ #desktopWorkspaceNav[data-workspace="vendedor"] .bottom-tab{min-width:112px;border-radius:12px}
+ #desktopWorkspaceNav[data-workspace="vendedor"] .bottom-tab.active{background:#eaf2ff;color:#0d47a1}
+}
+@media(max-width:760px){#desktopWorkspaceNav{display:none!important}}
 @keyframes businessPanelIn{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:760px){
  #bottomNav[data-workspace="vendedor"]{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:2px!important;padding-left:5px!important;padding-right:5px!important}
