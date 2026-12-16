@@ -1,5 +1,5 @@
 (function(global){"use strict";function create(deps){const {db,esc,notify,authModal,renderProfileSubpage,getUser,L}=deps;async function addressPanel(){
- if(!user){authModal();return}
+ if(!getUser()){authModal();return}
  renderProfileSubpage("Mis direcciones",'<div class="profile-addresses"><p class="profile-subpage-lead">Administra los lugares donde recibes tus compras. Puedes guardar varias direcciones y elegir una como predeterminada.</p><div id="addresses" class="profile-address-list"><p class="admin-empty">Cargando direcciones…</p></div><button class="btn btn-primary" id="newAddress">＋ Agregar dirección</button></div>',screen=>{
   const host=screen.querySelector("#addresses");
   const draw=async()=>{
