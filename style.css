@@ -1742,3 +1742,34 @@ body.orders-page-mode #pageScreen .buyer-orders-first{padding:28px 20px}
 @media(min-width:700px){
  #businessContent .business-home-quick-actions{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:minmax(90px,auto)}
 }
+
+
+/* Seller home: compact recent activity and consistent vertical rhythm */
+#businessContent .business-workspace-panel[data-business-section="inicio"]{gap:14px}
+#businessContent .business-workspace-panel[data-business-section="inicio"]>.business-section-heading{margin:2px 0 -2px}
+#businessContent .business-workspace-panel[data-business-section="inicio"]>.business-home-activity,
+#businessContent .business-workspace-panel[data-business-section="inicio"]>.business-home-attention{padding:14px;gap:9px}
+#businessContent .business-home-block-heading>div{display:grid;gap:3px}
+#businessContent .business-home-block-heading>div>small{color:#78857e;font-size:10px;font-weight:400}
+#businessContent .business-home-order-list{display:grid}
+#businessContent .business-home-order{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid #edf1ee}
+#businessContent .business-home-order-main{display:grid;gap:4px;min-width:0}
+#businessContent .business-home-order-main>b{font-size:13px;color:#244337;letter-spacing:.1px}
+#businessContent .business-home-order-main>small{font-size:10px;color:#78857e}
+#businessContent .business-home-order-meta{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex:0 0 auto}
+#businessContent .business-home-order-meta>strong{font-size:13px;color:#244337;white-space:nowrap}
+#businessContent .business-home-order-status{display:inline-flex;align-items:center;justify-content:center;min-height:23px;padding:4px 8px;border-radius:999px;background:#f0f2ef;color:#5e6e64;font-size:9px;font-weight:750;white-space:nowrap}
+#businessContent .business-home-order-status.is-new{background:#fff4df;color:#94631b}
+#businessContent .business-home-order-status.is-progress{background:#eaf1ff;color:#355b91}
+#businessContent .business-home-order-status.is-done{background:#eaf5ec;color:#347047}
+#businessContent .business-home-order-status.is-cancelled{background:#fbeceb;color:#a04b45}
+#businessContent .business-home-activity .business-section-empty{margin:0;padding:8px 0;color:#78857e;font-size:12px}
+@media(max-width:420px){
+ #businessContent .business-workspace-panel[data-business-section="inicio"]{gap:12px}
+ #businessContent .business-workspace-panel[data-business-section="inicio"]>.business-home-activity,
+ #businessContent .business-workspace-panel[data-business-section="inicio"]>.business-home-attention{padding:12px}
+ #businessContent .business-home-order{gap:7px;padding:10px 0}
+ #businessContent .business-home-order-meta{gap:6px;flex-wrap:wrap}
+ #businessContent .business-home-order-status{font-size:8px;padding:4px 7px}
+ #businessContent .business-home-order-meta>strong{font-size:12px}
+}
