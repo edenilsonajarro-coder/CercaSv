@@ -405,12 +405,14 @@ function organizeBusinessWorkspace(root,shop,list,sales,pending,permissions,scre
  const performance=makePanel("rendimiento","Rendimiento","Consulta las ventas y el comportamiento de tu tienda.");
  home.prepend(hero);if(summaryHeading)home.append(summaryHeading);home.append(metrics);adminHeading?.remove();
  const homeOutOfStock=list.filter(p=>Number(p.stock)<=0).length;
- const attention=document.createElement("section");attention.className="business-home-attention";
  const attentionItems=[];
  if(pending>0)attentionItems.push('<div><b>'+Number(pending)+' pedido(s) por atender</b><small>Revisa los pedidos nuevos y en preparación.</small></div><button type="button" class="btn btn-outline" data-home-section="pedidos">Ver pedidos</button>');
  if(homeOutOfStock>0)attentionItems.push('<div><b>'+homeOutOfStock+' producto(s) agotado(s)</b><small>Comprueba existencias antes de seguir vendiendo.</small></div><button type="button" class="btn btn-outline" data-home-section="inventario">Ver inventario</button>');
- attention.innerHTML=attentionItems.length?'<div class="business-home-block-heading"><b>Requiere atención</b><span>'+attentionItems.length+' aviso(s)</span></div>'+attentionItems.map(item=>'<article>'+item+'</article>').join(""):'<div class="business-home-clear"><b>Todo al día</b><small>No hay pedidos pendientes ni productos agotados.</small></div>';
- home.append(attention);
+ if(attentionItems.length){
+  const attention=document.createElement("section");attention.className="business-home-attention";
+  attention.innerHTML='<div class="business-home-block-heading"><b>Requiere atención</b><span>'+attentionItems.length+' aviso(s)</span></div>'+attentionItems.map(item=>'<article>'+item+'</article>').join("");
+  home.append(attention);
+ }
  if(permissions.canViewOrders){
   const statusLabels={recibido:"Nuevo",aceptado:"Aceptado",preparando:"Preparando",en_camino:"En camino",entregado:"Entregado",listo_recoger:"Listo para recoger",recogido:"Recogido",cancelado:"Cancelado",costo_acordado:"Costo acordado",despachado:"Despachado",recibido_comprador:"Recibido"};
   const recent=(sales||[]).slice(0,3),activity=document.createElement("section");activity.className="business-home-activity";
