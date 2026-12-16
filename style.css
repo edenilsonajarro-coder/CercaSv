@@ -1880,3 +1880,45 @@ body.orders-page-mode #pageScreen .buyer-orders-first{padding:28px 20px}
  #businessContent .business-workspace-panel[data-business-section="inicio"]>.business-metrics-enhanced>div{padding-inline:7px}
  #businessContent .business-workspace-panel[data-business-section="inicio"]>.business-metrics-enhanced small{font-size:9px}
 }
+
+
+/* Seller home · alerts only when action is needed */
+#businessContent .business-home-attention{
+ padding:13px 15px;
+ gap:7px;
+ border:1px solid #eee5d3;
+ border-left:3px solid #d7a64b;
+ border-radius:15px;
+ background:#fffdf8;
+ box-shadow:none;
+}
+#businessContent .business-home-attention .business-home-block-heading{
+ color:#5d4a2a;
+ font-size:13px;
+}
+#businessContent .business-home-attention .business-home-block-heading>span{
+ color:#92764a;
+ font-size:10px;
+}
+#businessContent .business-home-attention>article{
+ padding:9px 0;
+ border-top-color:#f1eadc;
+}
+#businessContent .business-home-attention article b{
+ color:#4d4638;
+ font-size:12px;
+}
+#businessContent .business-home-attention article small{
+ color:#817967;
+ font-size:10px;
+}
+#businessContent .business-home-attention article .btn{
+ min-height:32px;
+ padding:6px 10px;
+ font-size:10px;
+}
+@media(max-width:420px){
+ #businessContent .business-home-attention{padding:11px 12px}
+ #businessContent .business-home-attention>article{gap:7px}
+ #businessContent .business-home-attention article .btn{min-height:30px;padding:6px 8px}
+}
