@@ -396,6 +396,7 @@ async function openBusinessSection(section){
 function allowedBusinessSection(section){return workspaceState.normalizeBusinessSection(section)}
 function organizeBusinessWorkspace(root,shop,list,sales,pending,permissions,screen){
  const selector=root.querySelector(".business-switcher-label"),hero=root.querySelector(".business-store-hero");
+ root.querySelectorAll(".business-section-heading").forEach(el=>{if(el.querySelector("h2")?.textContent.trim()==="Resumen")el.remove()});
  const adminHeading=[...root.querySelectorAll(".business-section-heading:not(.business-products-heading)")].find(el=>el.querySelector("h2")?.textContent.trim()==="Administrar");
  const metrics=root.querySelector(".business-metrics-enhanced"),shortcuts=root.querySelector(".business-shortcuts-enhanced");
  const productsHeading=root.querySelector(".business-products-heading"),productList=root.querySelector(".business-product-list");
