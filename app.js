@@ -619,11 +619,18 @@ function profilePanel(){
    e.preventDefault();const f=new FormData(form),nombre=String(f.get("nombre")||"").trim(),telefono=String(f.get("telefono")||"").trim(),btn=screen.querySelector("#saveProfileBtn");
    if(!nombre){notify("Escribe tu nombre completo.");return}
    btn.disabled=true;btn.textContent="Guardando…";
-   const {data,error}=await db.from("perfiles").update({nombre_completo:nombre}).eq("id",user.id).select("id").maybeSingle();
-   if(error||!data){notify("No se pudo guardar el nombre"+(error?": "+error.message:". No se encontró tu perfil."));btn.disabled=false;btn.textContent="Guardar cambios";return}
-   const authUpdate=await db.auth.updateUser({data:{nombre_completo:nombre,telefono}});
-   if(authUpdate.error){notify("El nombre se guardó, pero no se pudo guardar el teléfono: "+authUpdate.error.message);btn.disabled=false;btn.textContent="Guardar cambios";return}
-   profile={...(profile||{}),nombre_completo:nombre};user=authUpdate.data.user||user;updateNav();showPage("account");notify("Datos personales actualizados.")
+   const previousName=profile?.nombre_completo||user.user_metadata?.nombre_completo||"";
+   try{
+    const {data,error}=await db.from("perfiles").update({nombre_completo:nombre}).eq("id",user.id).select("id").maybeSingle();
+    if(error)throw error;if(!data)throw new Error("No se encontró tu perfil.");
+    const authUpdate=await db.auth.updateUser({data:{nombre_completo:nombre,telefono}});
+    if(authUpdate.error){
+     const rollback=await db.from("perfiles").update({nombre_completo:previousName}).eq("id",user.id);
+     if(rollback.error)throw new Error("No se pudo guardar el teléfono: "+authUpdate.error.message+". Tampoco se pudo restaurar el nombre anterior: "+rollback.error.message);
+     throw authUpdate.error;
+    }
+    profile={...(profile||{}),nombre_completo:nombre};user=authUpdate.data.user||user;updateNav();showPage("account");notify("Datos personales actualizados.")
+   }catch(error){notify("No se pudieron guardar los datos: "+(error?.message||"Error de conexión"));btn.disabled=false;btn.textContent="Guardar cambios"}
   };
  });
 }
