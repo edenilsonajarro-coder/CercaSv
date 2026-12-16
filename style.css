@@ -1467,3 +1467,30 @@ body.profile-mode #pageScreen .buyer-order{border-color:#e1e8df;border-radius:18
  body.profile-mode #pageScreen .buyer-orders-intro{padding:26px 30px}
  body.profile-mode #pageScreen .buyer-order-stats{max-width:760px}
 }
+
+
+/* Pedidos adopta la misma composición de Mi perfil */
+body.profile-mode #pageScreen .buyer-orders-toolbar{margin-bottom:0;padding:0 0 14px}
+body.profile-mode #pageScreen .buyer-orders-hero{margin:0 0 22px;padding:22px 22px 0;border-radius:0 0 22px 22px;background:linear-gradient(135deg,#082b65,#0d47a1 65%,#155bb8);color:#fff;overflow:hidden}
+body.profile-mode #pageScreen .buyer-orders-hero .profile-hero-title{display:flex;flex-direction:column;gap:5px;margin:0 0 18px}
+body.profile-mode #pageScreen .buyer-orders-hero .profile-hero-title span{font-size:27px;font-weight:900;letter-spacing:-.6px}
+body.profile-mode #pageScreen .buyer-orders-hero .profile-hero-title small{color:#d9e8ff;font-size:13px;line-height:1.5}
+body.profile-mode #pageScreen .buyer-orders-overview{position:relative;margin:0 -2px;padding:19px 20px 20px;background:#fff;color:#17233b;border:1px solid #e4ebf5;border-radius:20px 20px 0 0;box-shadow:0 7px 18px #001b4520}
+body.profile-mode #pageScreen .buyer-orders-overview>span{display:block;margin-bottom:8px;color:#b99a45;font-size:11px;font-weight:850;letter-spacing:1.3px}
+body.profile-mode #pageScreen .buyer-orders-overview h2{margin:0 0 7px;color:#20513d;font-size:clamp(19px,2.4vw,24px);font-weight:900;letter-spacing:-.4px}
+body.profile-mode #pageScreen .buyer-orders-overview p{margin:0;color:#637168;font-size:13px;line-height:1.6}
+body.profile-mode #pageScreen .buyer-order-stats{margin:20px 0 18px}
+body.profile-mode #pageScreen .buyer-order-stats button{transition:transform .16s ease,box-shadow .16s ease}
+body.profile-mode #pageScreen .buyer-order-stats button:active{transform:scale(.98)}
+@media(max-width:760px){
+ body.profile-mode #pageScreen .buyer-orders-toolbar{padding:0 16px 12px}
+ body.profile-mode #pageScreen .buyer-orders-hero{padding:20px 16px 0;border-radius:0 0 20px 20px;margin-bottom:18px}
+ body.profile-mode #pageScreen .buyer-orders-hero .profile-hero-title span{font-size:26px}
+ body.profile-mode #pageScreen .buyer-orders-overview{padding:17px 16px 18px}
+ body.profile-mode #pageScreen .buyer-order-stats{margin-top:18px}
+}
+@media(min-width:761px){
+ body.profile-mode #pageScreen .buyer-orders-hero{padding:26px 28px 0}
+ body.profile-mode #pageScreen .buyer-orders-hero .profile-hero-title span{font-size:30px}
+ body.profile-mode #pageScreen .buyer-orders-overview{padding:24px 26px}
+}
