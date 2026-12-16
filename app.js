@@ -440,14 +440,14 @@ function organizeBusinessWorkspace(root,shop,list,sales,pending,permissions){
   addButton?{id:"add",icon:"＋",title:"Agregar producto",description:"Publica un producto nuevo.",target:addButton}:null,
   purchaseButton?{id:"purchase",icon:"▤",title:"Registrar compra",description:"Añade existencias de proveedor.",target:purchaseButton}:null,
   movementButton?{id:"movement",icon:"↕",title:"Ajustar inventario",description:"Registra mermas o correcciones.",target:movementButton}:null,
-  membersButton?{id:"members",icon:"♙",title:"Colaboradores",description:"Gestiona accesos del equipo.",target:membersButton}:null
+  previewButton?{id:"preview",icon:"◉",title:"Ver tienda pública",description:"Comprueba cómo te ven los compradores.",target:previewButton}:null
  ].filter(Boolean);
  quickActions.forEach(action=>{
   const button=document.createElement("button");button.type="button";button.className="business-shortcut business-home-quick-action";button.dataset.homeQuickAction=action.id;
   button.innerHTML='<span aria-hidden="true">'+action.icon+'</span><b>'+esc(action.title)+'</b><small>'+esc(action.description)+'</small>';
   button.addEventListener("click",()=>action.target?.click());homeActions.append(button);
  });
- if(homeActions.children.length){const heading=document.createElement("div");heading.className="business-section-heading";heading.innerHTML='<div><h2>Accesos rápidos</h2><p>Las tareas más habituales de tu tienda</p></div>';home.append(heading,homeActions)}
+ if(homeActions.children.length){const heading=document.createElement("div");heading.className="business-section-heading";heading.innerHTML='<div><h2>Accesos rápidos</h2><p>Atajos para las tareas frecuentes de tu tienda</p></div>';home.append(heading,homeActions)}
  [addButton,brandButton,previewButton,membersButton].filter(Boolean).forEach(button=>button.remove());
  shortcuts.remove();
  [home,products,orders,inventory,performance].forEach(panel=>root.append(panel));
