@@ -2052,3 +2052,6 @@ body.orders-page-mode #pageScreen .buyer-orders-first{padding:28px 20px}
  .business-products-toolbar .btn{flex:1}
  .business-product-select{flex-basis:21px}
 }
+
+.business-select-all{display:inline-flex;align-items:center;gap:5px;color:#53665b;font-size:10px;font-weight:700;white-space:nowrap}
+.business-select-all input{width:17px;height:17px;margin:0;accent-color:#20533f}
