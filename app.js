@@ -435,9 +435,20 @@ function organizeBusinessWorkspace(root,shop,list,sales,pending,permissions){
  if(productsHeading&&productList)products.append(productsHeading,productList);else products.insertAdjacentHTML("beforeend",'<p class="business-section-empty">Tu rol no tiene permisos para administrar el catálogo.</p>');
  if(permissions.canViewStats)performance.insertAdjacentHTML("beforeend",'<div id="businessPerformanceContent"><div class="business-performance-card"><div class="business-performance-icon">↗</div><div><b>Estadísticas de ventas</b><p>Ventas entregadas, pedidos, ticket promedio y productos más vendidos. Las ventas no equivalen a ganancias.</p></div><button type="button" class="btn btn-primary" id="businessOpenAnalytics">Cargar rendimiento</button></div></div>');
  else performance.insertAdjacentHTML("beforeend",'<p class="business-section-empty">Tu rol no tiene acceso a las estadísticas.</p>');
- const homeActions=document.createElement("div");homeActions.className="business-shortcuts business-shortcuts-enhanced";
- [addButton,brandButton,previewButton,membersButton].filter(Boolean).forEach(button=>homeActions.append(button));
- if(homeActions.children.length){const heading=document.createElement("div");heading.className="business-section-heading";heading.innerHTML='<div><h2>Accesos rápidos</h2><p>Acciones frecuentes de tu tienda</p></div>';home.append(heading,homeActions)}
+ const homeActions=document.createElement("div");homeActions.className="business-shortcuts business-shortcuts-enhanced business-home-quick-actions";
+ const quickActions=[
+  addButton?{id:"add",icon:"＋",title:"Agregar producto",description:"Publica un producto nuevo.",target:addButton}:null,
+  purchaseButton?{id:"purchase",icon:"▤",title:"Registrar compra",description:"Añade existencias de proveedor.",target:purchaseButton}:null,
+  movementButton?{id:"movement",icon:"↕",title:"Ajustar inventario",description:"Registra mermas o correcciones.",target:movementButton}:null,
+  membersButton?{id:"members",icon:"♙",title:"Colaboradores",description:"Gestiona accesos del equipo.",target:membersButton}:null
+ ].filter(Boolean);
+ quickActions.forEach(action=>{
+  const button=document.createElement("button");button.type="button";button.className="business-shortcut business-home-quick-action";button.dataset.homeQuickAction=action.id;
+  button.innerHTML='<span aria-hidden="true">'+action.icon+'</span><b>'+esc(action.title)+'</b><small>'+esc(action.description)+'</small>';
+  button.addEventListener("click",()=>action.target?.click());homeActions.append(button);
+ });
+ if(homeActions.children.length){const heading=document.createElement("div");heading.className="business-section-heading";heading.innerHTML='<div><h2>Accesos rápidos</h2><p>Las tareas más habituales de tu tienda</p></div>';home.append(heading,homeActions)}
+ [addButton,brandButton,previewButton,membersButton].filter(Boolean).forEach(button=>button.remove());
  shortcuts.remove();
  [home,products,orders,inventory,performance].forEach(panel=>root.append(panel));
  root.querySelectorAll("[data-business-section]").forEach(panel=>{panel.hidden=panel.dataset.businessSection!==allowedBusinessSection(activeBusinessSection)});
