@@ -722,10 +722,30 @@ function addressForm(a={}){
    if(departamento!=="Cabañas"){notify("Por ahora las direcciones disponibles están limitadas a Cabañas.");return}
    const payload={usuario_id:user.id,etiqueta:String(f.get("etiqueta")||"").trim(),departamento,municipio:String(f.get("municipio")||"").trim(),colonia:String(f.get("colonia")||"").trim(),direccion:String(f.get("direccion")||"").trim(),referencias:String(f.get("referencias")||"").trim(),predeterminada:f.has("predeterminada"),latitud:lat,longitud:lng};
    const button=screen.querySelector("#saveAddressButton");button.disabled=true;button.textContent="Guardando…";
-   if(payload.predeterminada){const {error}=await db.from("direcciones_entrega").update({predeterminada:false}).eq("usuario_id",user.id);if(error){notify("No se pudo actualizar la dirección predeterminada: "+error.message);button.disabled=false;button.textContent="Guardar dirección";return}}
-   const res=a.id?await db.from("direcciones_entrega").update(payload).eq("id",a.id).eq("usuario_id",user.id):await db.from("direcciones_entrega").insert(payload);
-   if(res.error){notify("No se pudo guardar la dirección: "+res.error.message);button.disabled=false;button.textContent="Guardar dirección";return}
-   notify("Dirección guardada");addressPanel();
+   let previousDefaults=[];
+   try{
+    if(payload.predeterminada){
+     const snapshot=await db.from("direcciones_entrega").select("id").eq("usuario_id",user.id).eq("predeterminada",true);
+     if(snapshot.error)throw snapshot.error;
+     previousDefaults=(snapshot.data||[]).filter(row=>!a.id||String(row.id)!==String(a.id)).map(row=>row.id);
+     if(previousDefaults.length){
+      const cleared=await db.from("direcciones_entrega").update({predeterminada:false}).eq("usuario_id",user.id).in("id",previousDefaults);
+      if(cleared.error)throw cleared.error;
+     }
+    }
+    const res=a.id?await db.from("direcciones_entrega").update(payload).eq("id",a.id).eq("usuario_id",user.id):await db.from("direcciones_entrega").insert(payload);
+    if(res.error){
+     if(previousDefaults.length){
+      const restored=await db.from("direcciones_entrega").update({predeterminada:true}).eq("usuario_id",user.id).in("id",previousDefaults);
+      if(restored.error)throw new Error(res.error.message+" Además, no se pudo restaurar la dirección anterior: "+restored.error.message);
+     }
+     throw res.error;
+    }
+    notify("Dirección guardada");addressPanel();
+   }catch(error){
+    notify("No se pudo guardar la dirección: "+(error?.message||"Error inesperado"));
+    button.disabled=false;button.textContent="Guardar dirección";
+   }
   };
  });
 }
