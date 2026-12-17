@@ -507,6 +507,7 @@ function renderWorkspaceNav(){
   ]
  };
  const config=configs[activeWorkspace]||configs.comprador;
+  document.body.dataset.workspace=activeWorkspace;
  const renderInto=target=>{
   if(!target)return;
   target.innerHTML=config.map(([key,label,icon])=>'<button type="button" class="bottom-tab '+(key===activeWorkspaceTab?"active":"")+'" data-workspace-tab="'+key+'" aria-label="'+label+'" aria-current="'+(key===activeWorkspaceTab?"page":"false")+'"><span class="bottom-tab-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span></button>').join("")+(target===desktop?'<button type="button" class="desktop-workspace-switch" id="desktopWorkspaceSwitch">Cambiar espacio</button>':"");
