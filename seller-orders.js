@@ -3,17 +3,48 @@
 let sellerOrderTrackingChannel=null;
 function create(deps){
  const {db,modal,notify,$,esc,money,renderOrderRouteEstimate}=deps;
+ let sellerOrdersRealtimeChannel=null,sellerOrdersRealtimeBusinessId=null,sellerOrdersRefreshTimer=null,sellerOrdersLoadVersion=0;
+ function stopSellerOrdersRealtime(){
+  if(sellerOrdersRefreshTimer)clearTimeout(sellerOrdersRefreshTimer);
+  sellerOrdersRefreshTimer=null;
+  if(sellerOrdersRealtimeChannel)db.removeChannel(sellerOrdersRealtimeChannel);
+  sellerOrdersRealtimeChannel=null;sellerOrdersRealtimeBusinessId=null;
+ }
+ function ensureSellerOrdersRealtime(shop,options={}){
+  if(options.readOnly===true)return stopSellerOrdersRealtime();
+  if(sellerOrdersRealtimeChannel&&sellerOrdersRealtimeBusinessId===String(shop.id))return;
+  stopSellerOrdersRealtime();
+  sellerOrdersRealtimeBusinessId=String(shop.id);
+  const refresh=()=>{
+   if(!$("#modal #refreshSellerOrders"))return;
+   if(sellerOrdersRefreshTimer)clearTimeout(sellerOrdersRefreshTimer);
+   sellerOrdersRefreshTimer=setTimeout(()=>{
+    sellerOrdersRefreshTimer=null;
+    if($("#modal #refreshSellerOrders"))sellerOrders(shop,options);
+   },350);
+  };
+  sellerOrdersRealtimeChannel=db.channel("seller-orders-live-"+String(shop.id))
+   .on("postgres_changes",{event:"*",schema:"public",table:"pedidos",filter:"negocio_id=eq."+shop.id},refresh)
+   .on("postgres_changes",{event:"*",schema:"public",table:"delivery_assignments",filter:"business_id=eq."+shop.id},refresh)
+   .subscribe(status=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Seller orders Realtime:",status)});
+ }
  async function sellerOrders(shop,options={}){
+ const requestVersion=++sellerOrdersLoadVersion;
  const readOnly=options.readOnly===true;
+ ensureSellerOrdersRealtime(shop,options);
  modal("Pedidos recibidos",'<div class="seller-analytics-loading">Cargando pedidos de tu tienda…</div>',{fullScreen:true});
  const {data,error}=await db.from("pedidos").select("*,detalle_pedido(*)").eq("negocio_id",shop.id).order("creado_en",{ascending:false});
+ if(requestVersion!==sellerOrdersLoadVersion)return;
  if(error){notify("No se pudieron cargar los pedidos: "+error.message);const host=$("#modal .modal-content");if(host){host.innerHTML='<div class="empty-products"><h3>No pudimos cargar los pedidos</h3><p>'+esc(error.message)+'</p><button type="button" class="btn btn-outline" id="retrySellerOrders">Reintentar</button></div>';host.querySelector("#retrySellerOrders")?.addEventListener("click",()=>sellerOrders(shop,options))}return}
  const labels={recibido:"Nuevo pedido",aceptado:"Aceptado",preparando:"Preparando",en_camino:"En camino",entregado:"Entregado",listo_recoger:"Listo para recoger",recogido:"Recogido",costo_acordado:"Costo acordado",despachado:"Despachado",recibido_comprador:"Recibido por comprador",cancelado:"Cancelado"};
  const orders=data||[];
  const pickupOrders=orders.filter(o=>o.metodo_entrega==="recogida"&&o.estado==="listo_recoger");
  const trackingByOrder=new Map();
  if(pickupOrders.length){const {data:trackingRows,error:trackingError}=await db.from("order_tracking").select("order_id,status,latitude,longitude,updated_at,expires_at").in("order_id",pickupOrders.map(o=>o.id));if(trackingError)console.warn("Seller pickup tracking:",trackingError.message);(trackingRows||[]).forEach(row=>trackingByOrder.set(String(row.order_id),row))}
- const {data:assignmentRows}=!readOnly&&orders.length?await db.from("delivery_assignments").select("order_id,status").in("order_id",orders.map(o=>o.id)):({data:[]});
+ const {data:assignmentRows,error:assignmentQueryError}=!readOnly&&orders.length?await db.from("delivery_assignments").select("order_id,status").in("order_id",orders.map(o=>o.id)):({data:[],error:null});
+ if(requestVersion!==sellerOrdersLoadVersion)return;
+ if(assignmentQueryError)console.error("Seller delivery assignments:",assignmentQueryError.message);
+ const assignmentError=Boolean(assignmentQueryError);
  const assignmentByOrder=new Map((assignmentRows||[]).filter(x=>["assigned","accepted","picked_up"].includes(x.status)).map(x=>[String(x.order_id),x]));
  const nextByMethod={
   delivery:{recibido:["aceptado","cancelado"],aceptado:["preparando","cancelado"],preparando:["en_camino"],en_camino:["entregado"]},
@@ -29,7 +60,7 @@ function create(deps){
   const pickupTracking=trackingByOrder.get(String(o.id)),pickupTrackingActive=pickupTracking?.status==="active"&&new Date(pickupTracking.expires_at).getTime()>Date.now();
   const pickupTrackingBlock=method==="recogida"&&o.estado==="listo_recoger"?(pickupTracking?.status==="arrived"?'<div class="order-live-tracking is-arrived"><b>El cliente llegó a la tienda</b><small>El comprador confirmó su llegada. Puedes completar la entrega.</small></div>':pickupTrackingActive?'<div class="order-live-tracking" data-route-estimate="'+esc(o.id)+'" data-tracking-type="pickup"><b>El cliente va en camino</b><strong class="tracking-eta">Calculando tiempo estimado…</strong><a class="tracking-map-link" href="https://www.openstreetmap.org/?mlat='+esc(pickupTracking.latitude)+'&mlon='+esc(pickupTracking.longitude)+'#map=17/'+esc(pickupTracking.latitude)+'/'+esc(pickupTracking.longitude)+'" target="_blank" rel="noopener noreferrer">Ver ubicación del cliente ↗</a><small class="tracking-attribution">© openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors</small></div>':'<div class="order-live-tracking is-waiting"><b>Pedido listo para recoger</b><small>Esperando que el cliente confirme que va en camino.</small></div>'):"";
   const assignmentLabels={assigned:"Asignado",accepted:"Aceptado por repartidor",picked_up:"Pedido recogido"};
-  const assignmentBlock=!readOnly&&method==="delivery"&&["preparando","en_camino"].includes(o.estado)?(activeAssignment?'<div class="seller-order-section"><b>Reparto</b><span>'+esc(assignmentLabels[activeAssignment.status]||activeAssignment.status)+'</span></div>':'<form class="parcel-quote-form" data-assign-courier="'+esc(o.id)+'"><label>Correo de la cuenta del repartidor<input name="courier_email" type="email" required maxlength="254" placeholder="repartidor@correo.com"></label><button type="submit" class="btn btn-outline">Asignar repartidor</button></form>'):"";
+  const assignmentBlock=!readOnly&&method==="delivery"&&["preparando","en_camino"].includes(o.estado)?(assignmentError?'<div class="seller-order-note"><b>No se pudo verificar el reparto</b><p>Actualiza los pedidos antes de asignar un repartidor.</p></div>':activeAssignment?'<div class="seller-order-section"><b>Reparto</b><span>'+esc(assignmentLabels[activeAssignment.status]||activeAssignment.status)+'</span></div>':'<form class="parcel-quote-form" data-assign-courier="'+esc(o.id)+'"><label>Correo de la cuenta del repartidor<input name="courier_email" type="email" required maxlength="254" placeholder="repartidor@correo.com"></label><button type="submit" class="btn btn-outline">Asignar repartidor</button></form>'):"";
   return '<article class="order-card seller-order-card"><div class="seller-order-top"><b>Pedido '+esc(o.id.slice(0,8))+'</b><span class="status">'+esc(labels[o.estado]||o.estado)+'</span></div><p class="seller-order-total">'+money(o.total)+' <small>· Productos '+money(o.subtotal)+' + envío '+money(o.costo_envio)+'</small></p><div class="seller-order-section"><b>Entrega · '+methodName+'</b><span>'+esc(o.nombre_receptor||"Cliente")+' · '+esc(o.municipio||"")+', '+esc(o.departamento||"")+'</span><span>'+esc(o.direccion_texto||"")+'</span>'+(o.colonia?'<span>Colonia: '+esc(o.colonia)+'</span>':"")+(o.referencias?'<span>Referencia: '+esc(o.referencias)+'</span>':"")+'</div><div class="seller-order-section"><b>Productos</b>'+o.detalle_pedido.map(d=>'<span>'+esc(d.nombre_producto)+' × '+esc(d.cantidad)+' · '+money(d.total_linea)+'</span>').join("")+'</div>'+quoteBlock+(o.notas_comprador?'<div class="seller-order-note"><b>Indicaciones del comprador</b><p>'+esc(o.notas_comprador)+'</p></div>':"")+assignmentBlock+pickupTrackingBlock+'<small class="seller-order-date">'+esc(new Date(o.creado_en).toLocaleString("es-SV"))+'</small>'+(choices.length>1?'<label class="seller-order-status-label">Actualizar estado<select data-status="'+esc(o.id)+'">'+choices.map(st=>'<option value="'+esc(st)+'" '+(st===o.estado?"selected":"")+'>'+esc(labels[st]||st)+'</option>').join("")+'</select></label>':method==="encomienda"&&o.estado==="aceptado"?'<small>Envía la propuesta de encomienda para que el comprador confirme el costo.</small>':"")+'</article>';
  }).join(""):'<div class="empty-products"><h3>Aún no tienes pedidos</h3><p>Cuando un cliente compre en tu tienda, aparecerá aquí.</p></div>'));
  $("#refreshSellerOrders")?.addEventListener("click",()=>sellerOrders(shop));
