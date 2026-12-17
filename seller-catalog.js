@@ -75,10 +75,9 @@
  function bindProductActions(deps){
   const {root,list,shop,canCreateProducts,screen,db,notify,load,renderBusinessPage,cleanupUnreferencedProductImages}=deps;
   root.querySelectorAll("[data-quick-save]").forEach(b=>b.onclick=async()=>{
-   const id=b.dataset.quickSave,product=list.find(p=>String(p.id)===String(id)),priceInput=root.querySelector('[data-quick-price="'+id+'"]'),stockInput=root.querySelector('[data-quick-stock="'+id+'"]');
-   if(!product||!priceInput||!stockInput)return;
-   const stock=Number(stockInput.value),price=Number(priceInput.value);
-   if(stock!==Number(product.stock||0)){notify("Para cambiar existencias usa Registrar merma o ajuste. Así queda guardado el motivo.");return}
+   const id=b.dataset.quickSave,product=list.find(p=>String(p.id)===String(id)),priceInput=root.querySelector('[data-quick-price="'+id+'"]');
+   if(!product||!priceInput)return;
+   const price=Number(priceInput.value);
    if(!canCreateProducts||!Number.isFinite(price)||price<=0){notify(!canCreateProducts?"Tu rol no puede cambiar precios desde esta pantalla.":"El precio debe ser mayor que cero.");return}
    const payload={precio:price};b.disabled=true;b.textContent="Guardando…";
    const {error}=await db.from("productos").update(payload).eq("id",id).eq("negocio_id",shop.id);
