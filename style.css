@@ -2277,3 +2277,33 @@ body.orders-page-mode #pageScreen .buyer-orders-first{padding:28px 20px}
 @media(max-width:350px){
  #businessContent .business-products-tools{grid-template-columns:1fr}
 }
+
+
+/* Cabecera compacta del espacio vendedor: no duplicar accesos de comprador */
+body[data-workspace="vendedor"] .topline{display:none!important}
+body[data-workspace="vendedor"] header .nav{
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+ grid-template-areas:"brand profile"!important;align-items:center!important;
+ gap:10px!important;padding:9px 0!important
+}
+body[data-workspace="vendedor"] header .nav .brand{grid-area:brand;min-width:0;gap:9px}
+body[data-workspace="vendedor"] header .nav .mark{width:42px;height:42px;flex:0 0 42px}
+body[data-workspace="vendedor"] header .nav .brand-name{font-size:24px;line-height:1.05}
+body[data-workspace="vendedor"] header .nav .brand-lockup small{display:block;font-size:9px}
+body[data-workspace="vendedor"] header .nav .nav-actions{display:flex!important;grid-area:profile;gap:0!important;min-width:0}
+body[data-workspace="vendedor"] header .nav .nav-actions .location-action,
+body[data-workspace="vendedor"] header .nav .nav-actions .notification-action,
+body[data-workspace="vendedor"] header .nav .nav-actions .cart-action,
+body[data-workspace="vendedor"] header .nav .nav-actions #sellerBtn{display:none!important}
+body[data-workspace="vendedor"] header .nav .nav-actions #loginBtn{
+ display:inline-flex!important;min-height:40px;padding:8px 14px;border-radius:12px;
+ background:#ffffff20;border:1px solid #ffffff30;color:#e5f3eb;
+ font-size:12px;font-weight:800;white-space:nowrap
+}
+body[data-workspace="vendedor"] header .search{display:none!important}
+@media(min-width:761px){body[data-workspace="vendedor"] header .wrap{width:min(1120px,calc(100% - 40px))}}
+@media(max-width:390px){
+ body[data-workspace="vendedor"] header .nav .mark{width:38px;height:38px;flex-basis:38px}
+ body[data-workspace="vendedor"] header .nav .brand-name{font-size:22px}
+ body[data-workspace="vendedor"] header .nav .nav-actions #loginBtn{min-height:38px;padding:7px 11px;font-size:11px}
+}
