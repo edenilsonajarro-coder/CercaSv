@@ -308,7 +308,7 @@ function watchNotifications(){
   .on("postgres_changes",{event:"UPDATE",schema:"public",table:"notificaciones",filter:"usuario_id=eq."+nextId},()=>refreshNotificationCount())
   .subscribe(status=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Notification realtime status:",status)});
 }
-async function refreshAuth(){const version=++authRefreshVersion;profileLoaded=false;const {data,error}=await db.auth.getSession();if(version!==authRefreshVersion)return;if(error){console.error('Session refresh:',error);user=null;profile=null;profileLoaded=true;watchNotifications();updateNav();await restoreSavedWorkspace();await enforcePasswordChange();return}const sessionUser=data.session?.user||null;user=sessionUser;profile=null;if(!sessionUser){accountFavoriteIds=new Set();profileLoaded=true;watchNotifications();updateNav();await restoreSavedWorkspace();return}const result=await db.from('perfiles').select('*').eq('id',sessionUser.id).maybeSingle();if(version!==authRefreshVersion)return;if(result.error)console.error('Profile refresh:',result.error);profile=result.data||null;profileLoaded=true;const active=await registerAccountActivity();if(version!==authRefreshVersion)return;if(active)watchNotifications();updateNav();await restoreSavedWorkspace();refreshAccountFavoriteCache();await enforcePasswordChange();}
+async function refreshAuth(){const version=++authRefreshVersion;profileLoaded=false;const {data,error}=await db.auth.getSession();if(version!==authRefreshVersion)return;if(error){console.error('Session refresh:',error);user=null;profile=null;profileLoaded=true;watchNotifications();updateNav();await restoreSavedWorkspace();await enforcePasswordChange();return}const sessionUser=data.session?.user||null;user=sessionUser;profile=null;if(!sessionUser){accountFavoriteIds=new Set();profileLoaded=true;watchNotifications();updateNav();await restoreSavedWorkspace();return}const result=await db.from('perfiles').select('*').eq('id',sessionUser.id).maybeSingle();if(version!==authRefreshVersion)return;if(result.error)console.error('Profile refresh:',result.error);profile=result.data||null;if(profile){const {data:localCourierMemberships,error:localCourierError}=await db.from('business_memberships').select('id').eq('user_id',sessionUser.id).eq('role','courier').eq('active',true).limit(1);if(localCourierError)console.warn('Local courier membership:',localCourierError.message);else if(localCourierMemberships?.length){profile.roles=[...new Set([...(profile.roles||[]),'repartidor'])]}}profileLoaded=true;const active=await registerAccountActivity();if(version!==authRefreshVersion)return;if(active)watchNotifications();updateNav();await restoreSavedWorkspace();refreshAccountFavoriteCache();await enforcePasswordChange();}
 
 let passwordGateActive=false;
 async function enforcePasswordChange(){
@@ -321,8 +321,13 @@ async function enforcePasswordChange(){
  form.addEventListener("submit",async e=>{e.preventDefault();const data=new FormData(form),password=String(data.get("password")||"");if(password!==String(data.get("confirm")||"")){error.textContent="Las contraseñas no coinciden.";return}button.disabled=true;button.textContent="Actualizando…";try{const {data:result,error:failure}=await db.functions.invoke("cercasv-admin-password-reset",{body:{action:"complete_password_change",password}});if(failure||!result?.success)throw new Error(result?.error||failure?.message||"No se pudo guardar la contraseña.");await db.auth.signOut();user=null;profile=null;profileLoaded=false;passwordGateActive=false;root.remove();updateNav();authModal("login")}catch(err){error.textContent=err.message||"No se pudo guardar la contraseña.";button.disabled=false;button.textContent="Guardar mi contraseña"}});
 }
 
+let courierPresenceHeartbeat=null;
 async function courierPanel(){
  if(!user){authModal();return}
+ if(courierPresenceHeartbeat)clearInterval(courierPresenceHeartbeat);
+ const publishCourierPresence=()=>db.rpc("cercasv_set_courier_presence",{p_is_online:true,p_is_available:true}).then(({error})=>{if(error)console.warn("Courier presence:",error.message)});
+ await publishCourierPresence();
+ courierPresenceHeartbeat=setInterval(()=>{if(user&&activeWorkspace==="repartidor")publishCourierPresence()},30000);
  modal("Mis repartos",'<div id="courierAssignments"><p class="admin-empty">Cargando tus asignaciones…</p></div>',{fullScreen:true});
  const host=$("#courierAssignments");if(!host)return;
  const render=async()=>{
@@ -928,12 +933,12 @@ async function manageBusinessMembers(shop,screen){
   host.innerHTML='<p class="admin-empty">Cargando colaboradores…</p>';
   let members;
   try{members=await loadMembers()}catch(error){host.innerHTML='<p class="admin-empty">No se pudieron cargar los colaboradores: '+esc(error.message)+'</p>';return}
-  const roles={owner:"Propietario",admin:"Administrador",operator:"Operaciones",inventory:"Inventario",orders:"Pedidos",finance:"Finanzas"};
+  const roles={owner:"Propietario",admin:"Administrador",operator:"Operaciones",inventory:"Inventario",orders:"Pedidos",finance:"Finanzas",courier:"Repartidor local"};
   host.innerHTML=members.map(m=>{
    const owner=m.role==="owner";
    const name=m.profile?.nombre_completo||"Usuario";
    const email=m.profile?.correo||("Cuenta "+String(m.user_id).slice(0,8));
-   return '<article class="business-member-row" data-member="'+esc(m.id)+'"><div class="business-member-identity"><b>'+esc(name)+'</b><small>'+esc(email)+'</small></div><div class="business-member-controls">'+(owner?'<span class="business-member-owner">Propietario</span>':'<label class="business-member-role"><span>Permiso</span><select data-member-role="'+esc(m.id)+'">'+["admin","operator","inventory","orders","finance"].map(r=>'<option value="'+r+'" '+(m.role===r?"selected":"")+'>'+roles[r]+'</option>').join("")+'</select></label>')+'<label class="business-member-active"><input type="checkbox" data-member-active="'+esc(m.id)+'" '+(m.active?"checked":"")+(owner?" disabled":"")+'> Activo</label>'+(!owner?'<button type="button" class="btn btn-outline" data-member-remove="'+esc(m.id)+'">Quitar</button>':'')+'</div></article>';
+   return '<article class="business-member-row" data-member="'+esc(m.id)+'"><div class="business-member-identity"><b>'+esc(name)+'</b><small>'+esc(email)+'</small></div><div class="business-member-controls">'+(owner?'<span class="business-member-owner">Propietario</span>':'<label class="business-member-role"><span>Permiso</span><select data-member-role="'+esc(m.id)+'">'+["admin","operator","inventory","orders","finance","courier"].map(r=>'<option value="'+r+'" '+(m.role===r?"selected":"")+'>'+roles[r]+'</option>').join("")+'</select></label>')+'<label class="business-member-active"><input type="checkbox" data-member-active="'+esc(m.id)+'" '+(m.active?"checked":"")+(owner?" disabled":"")+'> Activo</label>'+(!owner?'<button type="button" class="btn btn-outline" data-member-remove="'+esc(m.id)+'">Quitar</button>':'')+'</div></article>';
   }).join("")||'<p class="admin-empty">Todavía no hay colaboradores en este negocio.</p>';
   host.querySelectorAll("[data-member-role]").forEach(el=>el.addEventListener("change",async()=>{
    const {error}=await db.from("business_memberships").update({role:el.value}).eq("id",el.dataset.memberRole).eq("business_id",shop.id);
