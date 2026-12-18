@@ -328,7 +328,8 @@ async function courierPanel(){
  const publishCourierPresence=()=>db.rpc("cercasv_set_courier_presence",{p_is_online:true,p_is_available:true}).then(({error})=>{if(error)console.warn("Courier presence:",error.message)});
  await publishCourierPresence();
  courierPresenceHeartbeat=setInterval(()=>{if(user&&activeWorkspace==="repartidor")publishCourierPresence()},30000);
- modal("Mis repartos",'<div id="courierAssignments"><p class="admin-empty">Cargando tus asignaciones…</p></div>',{fullScreen:true});
+ modal("Mis repartos",'<div class="seller-orders-toolbar"><b>Estado de conexión</b><button type="button" class="btn btn-outline" id="courierAvailabilityToggle">Disponible</button></div><div id="courierAssignments"><p class="admin-empty">Cargando tus asignaciones…</p></div>',{fullScreen:true});
+ $("#courierAvailabilityToggle")?.addEventListener("click",async e=>{const button=e.currentTarget;button.disabled=true;const next=button.dataset.available!=="true";const {error}=await db.rpc("cercasv_set_courier_presence",{p_is_online:true,p_is_available:next});if(error){notify(error.message||"No se pudo cambiar la disponibilidad")}else{button.dataset.available=String(next);button.textContent=next?"Disponible":"No disponible";notify(next?"Ahora puedes recibir asignaciones":"Has pausado nuevas asignaciones")}button.disabled=false});
  const host=$("#courierAssignments");if(!host)return;
  const render=async()=>{
   host.innerHTML='<p class="admin-empty">Actualizando asignaciones…</p>';
