@@ -321,14 +321,14 @@ async function enforcePasswordChange(){
  form.addEventListener("submit",async e=>{e.preventDefault();const data=new FormData(form),password=String(data.get("password")||"");if(password!==String(data.get("confirm")||"")){error.textContent="Las contraseñas no coinciden.";return}button.disabled=true;button.textContent="Actualizando…";try{const {data:result,error:failure}=await db.functions.invoke("cercasv-admin-password-reset",{body:{action:"complete_password_change",password}});if(failure||!result?.success)throw new Error(result?.error||failure?.message||"No se pudo guardar la contraseña.");await db.auth.signOut();user=null;profile=null;profileLoaded=false;passwordGateActive=false;root.remove();updateNav();authModal("login")}catch(err){error.textContent=err.message||"No se pudo guardar la contraseña.";button.disabled=false;button.textContent="Guardar mi contraseña"}});
 }
 
-let courierPresenceHeartbeat=null,courierPresenceAvailable=true;
+let courierPresenceHeartbeat=null,courierPresenceAvailable=false;
 async function courierPanel(){
  if(!user){authModal();return}
  if(courierPresenceHeartbeat)clearInterval(courierPresenceHeartbeat);
  const publishCourierPresence=()=>db.rpc("cercasv_set_courier_presence",{p_is_online:true,p_is_available:courierPresenceAvailable}).then(({error})=>{if(error)console.warn("Courier presence:",error.message)});
  await publishCourierPresence();
  courierPresenceHeartbeat=setInterval(()=>{if(user&&activeWorkspace==="repartidor")publishCourierPresence()},30000);
- modal("Mis repartos",'<div class="seller-orders-toolbar"><b>Estado de conexión</b><button type="button" class="btn btn-outline" id="courierAvailabilityToggle" data-available="true">Disponible</button></div><div id="courierAssignments"><p class="admin-empty">Cargando tus asignaciones…</p></div>',{fullScreen:true});
+ modal("Mis repartos",'<div class="seller-orders-toolbar"><b>Estado de conexión</b><button type="button" class="btn btn-outline" id="courierAvailabilityToggle" data-available="false">No disponible</button></div><div id="courierAssignments"><p class="admin-empty">Cargando tus asignaciones…</p></div>',{fullScreen:true});
  $("#courierAvailabilityToggle")?.addEventListener("click",async e=>{const button=e.currentTarget;button.disabled=true;const next=button.dataset.available!=="true";const {error}=await db.rpc("cercasv_set_courier_presence",{p_is_online:true,p_is_available:next});if(error){notify(error.message||"No se pudo cambiar la disponibilidad")}else{courierPresenceAvailable=next;button.dataset.available=String(next);button.textContent=next?"Disponible":"No disponible";notify(next?"Ahora puedes recibir asignaciones":"Has pausado nuevas asignaciones")}button.disabled=false});
  const host=$("#courierAssignments");if(!host)return;
  const render=async()=>{
