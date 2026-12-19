@@ -2659,3 +2659,102 @@ body[data-workspace="vendedor"] header .nav{
  #modal:has(#productForm) .modal-content{padding-inline:13px!important}
  #modal:has(#productForm) .product-editor-grid{grid-template-columns:1fr!important}
 }
+
+
+/* CercaSV · Pedidos vendedor: panel de operación */
+#modal:has(.seller-orders-app){background:rgba(4,14,28,.76)!important;backdrop-filter:blur(7px)!important}
+#modal:has(.seller-orders-app) .modal-fullscreen,
+#modal:has(.seller-orders-app) .modal{width:min(1240px,calc(100vw - 34px))!important;max-width:1240px!important;height:min(92dvh,900px)!important;max-height:92dvh!important;padding:0!important;overflow:hidden!important;border:1px solid #dce6f2!important;border-radius:22px!important;background:#f5f8fc!important;color:#15243b!important;display:flex!important;flex-direction:column!important}
+#modal:has(.seller-orders-app) .modal-header{flex:0 0 auto!important;padding:15px 22px!important;margin:0!important;background:#fff!important;border-bottom:1px solid #e4eaf2!important}
+#modal:has(.seller-orders-app) .modal-header h2{margin:0!important;color:#132b4d!important;font-size:16px!important}
+#modal:has(.seller-orders-app) .modal-close{top:10px!important;right:14px!important;background:#edf3fa!important;color:#19385e!important}
+#modal:has(.seller-orders-app) .modal-content{flex:1 1 auto!important;min-height:0!important;overflow:auto!important;padding:22px!important;background:#f5f8fc!important}
+.seller-orders-app{max-width:1180px;margin:0 auto;color:#172943}
+.seller-orders-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+.seller-orders-kicker{font-size:10px;font-weight:850;letter-spacing:1.2px;color:#3972b9}
+.seller-orders-heading h2{font-size:29px;letter-spacing:-.8px;margin:3px 0;color:#102b50}
+.seller-orders-heading p{margin:0;color:#697a91;font-size:13px}
+.seller-orders-heading .btn{border-radius:11px;background:#fff;color:#174c8c;border:1px solid #dce6f1}
+.seller-orders-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin-bottom:17px}
+.seller-orders-stats button{min-width:0;text-align:left;border:1px solid #e1e9f3;border-radius:14px;padding:12px 13px;background:#fff;display:flex;flex-direction:column;gap:3px;cursor:pointer;box-shadow:0 3px 12px #19375a08}
+.seller-orders-stats button:first-child{background:#eaf3ff;border-color:#cbdff8}
+.seller-orders-stats b{font-size:24px;line-height:1.1;color:#143f78}
+.seller-orders-stats span{font-size:11px;color:#63758d;font-weight:700}
+.seller-orders-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.seller-orders-tabs{display:flex;gap:5px;padding:4px;border:1px solid #e1e8f1;border-radius:13px;background:#fff}
+.seller-orders-tabs button{border:0;border-radius:9px;background:transparent;color:#60718a;padding:9px 13px;font-size:12px;font-weight:800;cursor:pointer}
+.seller-orders-tabs button.active{background:#1457a5;color:#fff;box-shadow:0 4px 10px #1457a533}
+#sellerOrderSearch{width:min(340px,45%);min-height:41px;border:1px solid #dce5f0;border-radius:11px;background:#fff;padding:9px 13px;color:#172943;outline:none}
+#sellerOrderSearch:focus{border-color:#5592d5;box-shadow:0 0 0 3px #5592d51c}
+.seller-orders-workspace{display:grid;grid-template-columns:minmax(280px,.78fr) minmax(0,1.55fr);gap:13px;align-items:stretch;min-height:420px}
+.seller-orders-list,.seller-orders-detail{min-width:0;border:1px solid #e1e8f1;border-radius:16px;background:#fff;box-shadow:0 5px 18px #19375a08}
+.seller-orders-list{padding:12px;max-height:590px;overflow:auto}
+.seller-orders-list-title{display:flex;justify-content:space-between;align-items:center;padding:3px 3px 10px;color:#1a3558}
+.seller-orders-list-title small{font-size:11px;color:#8391a4}
+.seller-order-list-item{display:block;width:100%;margin:0 0 8px;padding:12px;text-align:left;border:1px solid #e6edf5;border-radius:12px;background:#fff;color:#172943;cursor:pointer}
+.seller-order-list-item:hover{border-color:#b8d2f0;background:#f9fbff}
+.seller-order-list-item.selected{border-color:#4a8ed7;background:#edf5ff;box-shadow:inset 3px 0 #1766bb}
+.seller-order-list-top,.seller-order-list-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.seller-order-list-top b{font-size:13px;color:#173b6b}
+.seller-order-list-customer{display:block;margin:8px 0 7px;font-size:13px;font-weight:750;color:#263b57}
+.seller-order-list-bottom small{font-size:10px;color:#718198}
+.seller-order-list-bottom strong{font-size:13px;color:#173b6b}
+.seller-order-state{font-style:normal;font-size:9px;font-weight:850;padding:4px 7px;border-radius:99px;background:#edf3fb;color:#35608e;white-space:nowrap}
+.seller-order-state.recibido{background:#e5f0ff;color:#1457a5}.seller-order-state.preparando,.seller-order-state.aceptado{background:#fff2d9;color:#956000}.seller-order-state.en_camino{background:#eee8ff;color:#6743a4}.seller-order-state.entregado,.seller-order-state.recogido{background:#e3f6eb;color:#187345}.seller-order-state.cancelado{background:#fde9e9;color:#a52c2c}
+.seller-orders-detail{padding:19px;overflow:hidden}
+.seller-order-detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.seller-order-detail-head>div>small{font-size:9px;letter-spacing:1px;font-weight:850;color:#6f829b}
+.seller-order-detail-head h3{font-size:19px;margin:5px 0;color:#17375f;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.seller-order-detail-head p{margin:0;font-size:11px;color:#8190a4}
+.seller-order-grand-total{font-size:22px;color:#153f75;white-space:nowrap}
+.seller-order-progress{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:23px 0 18px;position:relative}
+.seller-order-progress span{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;font-size:9px;font-weight:750;color:#8b98a9}
+.seller-order-progress span:before{content:"";position:absolute;top:6px;left:-50%;width:100%;height:2px;background:#e2e8f0;z-index:0}
+.seller-order-progress span:first-child:before{display:none}
+.seller-order-progress i{width:14px;height:14px;border-radius:50%;border:2px solid #c6d0dc;background:#fff;z-index:1}
+.seller-order-progress span.done i,.seller-order-progress span.current i{background:#1768bb;border-color:#1768bb;box-shadow:0 0 0 3px #e5f1ff}
+.seller-order-progress span.done:before,.seller-order-progress span.current:before{background:#1768bb}
+.seller-order-progress span.current{color:#1759a0}
+.seller-order-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.seller-order-info{display:flex;flex-direction:column;gap:7px;min-width:0;padding:12px;border:1px solid #e5ebf3;border-radius:12px;background:#fbfcfe;font-size:12px;color:#40536d}
+.seller-order-info>b{font-size:12px;color:#1b385d}
+.seller-order-info p{margin:3px 0 0;color:#63758d;font-style:italic}
+.seller-order-products>div,.seller-order-totals>div{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.seller-order-products>div span,.seller-order-totals>div span{min-width:0}
+.seller-order-products>div strong,.seller-order-totals>div strong{white-space:nowrap;color:#1b385d}
+.seller-order-totals .total{padding-top:8px;border-top:1px solid #e3eaf3;font-weight:850}
+.seller-order-totals .total strong{font-size:16px;color:#1457a5}
+.seller-order-info form{display:grid;gap:8px;margin-top:5px}
+.seller-order-info label,.seller-order-actions label{display:grid;gap:5px;font-size:11px;font-weight:800;color:#52657e}
+.seller-order-info input,.seller-order-info select,.seller-order-actions select{width:100%;min-height:39px;border:1px solid #dce5ef;border-radius:9px;background:#fff;padding:8px 10px;color:#172943}
+.seller-order-info .btn{width:100%;min-height:39px}
+.seller-order-info small,.seller-order-alert{font-size:10px;color:#75859a;line-height:1.45}
+.seller-order-alert{margin-top:10px;padding:11px;border-radius:10px;background:#fff4e7;color:#875400}
+.seller-order-actions{margin-top:12px;padding:12px;border-radius:12px;background:#edf5ff;border:1px solid #d7e7f8}
+.seller-order-actions select{max-width:100%;margin-top:5px}
+.seller-orders-empty{display:flex;min-height:260px;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#73839a;padding:20px}
+.seller-orders-empty>span{font-size:32px;color:#8eafd5}.seller-orders-empty h3{margin:8px 0 5px;color:#234263}.seller-orders-empty p{margin:0;font-size:12px}.seller-orders-empty.compact{min-height:170px}.seller-orders-empty.compact b{font-size:12px}.seller-orders-empty.compact small{font-size:10px}
+.seller-order-info .tracking-map-link{color:#1768bb;font-weight:800}
+.seller-orders-loading{padding:40px;text-align:center;color:#6d7d91}
+@media(max-width:900px){.seller-orders-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.seller-orders-workspace{grid-template-columns:minmax(240px,.75fr) minmax(0,1.25fr)}}
+@media(max-width:680px){
+ #modal:has(.seller-orders-app).modal-backdrop-full{padding:0!important;align-items:stretch!important}
+ #modal:has(.seller-orders-app) .modal-fullscreen,#modal:has(.seller-orders-app) .modal{width:100%!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;min-height:100dvh!important;border:0!important;border-radius:0!important}
+ #modal:has(.seller-orders-app) .modal-header{padding:calc(12px + env(safe-area-inset-top)) 16px 12px!important}
+ #modal:has(.seller-orders-app) .modal-content{padding:15px 13px calc(18px + env(safe-area-inset-bottom))!important}
+ .seller-orders-heading{align-items:flex-start;margin-bottom:13px}.seller-orders-heading h2{font-size:25px}.seller-orders-heading p{max-width:230px;font-size:11px;line-height:1.4}.seller-orders-heading .btn{font-size:11px;padding:9px}
+ .seller-orders-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}
+ .seller-orders-stats button{padding:9px;border-radius:11px}.seller-orders-stats b{font-size:20px}.seller-orders-stats span{font-size:9px}
+ .seller-orders-toolbar{display:grid;gap:8px}.seller-orders-tabs{width:100%;justify-content:space-between}.seller-orders-tabs button{flex:1;padding:9px 5px;font-size:11px}
+ #sellerOrderSearch{width:100%;min-height:42px}
+ .seller-orders-workspace{grid-template-columns:minmax(0,1fr);gap:9px}
+ .seller-orders-list{max-height:270px;padding:9px}
+ .seller-orders-list-title{padding-bottom:7px}
+ .seller-order-list-item{padding:10px;margin-bottom:6px}
+ .seller-order-list-customer{margin:5px 0;font-size:12px}
+ .seller-orders-detail{padding:13px}
+ .seller-order-detail-head h3{font-size:16px}.seller-order-grand-total{font-size:19px}
+ .seller-order-progress{margin:17px 0 14px}.seller-order-progress span{font-size:8px;gap:5px}.seller-order-progress i{width:12px;height:12px}
+ .seller-order-detail-grid{gap:7px}.seller-order-info{padding:10px;font-size:11px}.seller-order-info>b{font-size:11px}
+}
+@media(max-width:370px){.seller-order-detail-grid{grid-template-columns:1fr}.seller-orders-stats b{font-size:18px}}
