@@ -2768,3 +2768,10 @@ body[data-workspace="vendedor"] #cartBtn,
  .business-orders-mount .seller-orders-workspace{grid-template-columns:minmax(0,1fr)}
  .business-orders-mount .seller-orders-list{max-height:320px}
 }
+
+/* Ajustes de limpieza del módulo Pedidos del vendedor */
+body[data-workspace="vendedor"] .nav-actions #cartBtn{display:none!important;visibility:hidden!important;width:0!important;min-width:0!important;padding:0!important;margin:0!important}
+.business-workspace-panel[data-business-section="pedidos"]>.business-panel-heading{display:none!important}
+.business-orders-mount .seller-orders-workspace{min-height:0}
+.business-orders-mount .seller-orders-workspace.is-empty{grid-template-columns:minmax(0,1fr);min-height:0}
+.business-orders-mount .seller-orders-workspace.is-empty .seller-orders-list{max-height:none;min-height:180px}
