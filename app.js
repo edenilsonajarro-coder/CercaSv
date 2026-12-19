@@ -444,11 +444,10 @@ function organizeBusinessWorkspace(root,shop,list,sales,pending,permissions,scre
  const movementButton=shortcuts.querySelector("#businessInventoryManual"),historyButton=shortcuts.querySelector("#businessInventoryHistory");
  const addButton=shortcuts.querySelector("#businessAddProduct"),brandButton=shortcuts.querySelector("#businessEditBrandCard");
  const previewButton=shortcuts.querySelector("#businessPreviewCard"),membersButton=shortcuts.querySelector("#businessMembers");
- if(orderButton){const box=document.createElement("div");box.className="business-section-action";box.innerHTML='<div><b>Pedidos por atender</b><small>'+Number(pending)+' pedido(s) requieren seguimiento.</small></div>';box.append(orderButton);orders.append(box);
-  const statusLabels={recibido:"Nuevo",aceptado:"Aceptado",preparando:"Preparando",en_camino:"En camino",entregado:"Entregado",listo_recoger:"Listo para recoger",recogido:"Recogido",cancelado:"Cancelado",costo_acordado:"Costo acordado",despachado:"Despachado",recibido_comprador:"Recibido"};
-  const recent=(sales||[]).slice(0,6);
-  orders.insertAdjacentHTML("beforeend",'<div class="business-recent-orders"><h3>Actividad reciente</h3>'+(recent.length?recent.map(o=>'<article><div><b>Pedido #'+esc(String(o.id).slice(0,8))+'</b><small>'+esc(statusLabels[o.estado]||o.estado)+' · '+esc(new Date(o.creado_en).toLocaleString("es-SV",{dateStyle:"short",timeStyle:"short"}))+'</small></div><strong>'+money(o.total)+'</strong></article>').join(""):'<p class="business-section-empty">Todavía no hay pedidos registrados.</p>')+'</div>');
+ if(permissions.canViewOrders){
+  orders.insertAdjacentHTML("beforeend",'<div class="business-orders-mount"><div class="seller-orders-loading">Cargando gestión de pedidos…</div></div>');
  }else orders.insertAdjacentHTML("beforeend",'<p class="business-section-empty">Tu rol no tiene acceso a los pedidos de esta tienda.</p>');
+ if(orderButton)orderButton.remove();
  if(purchaseButton||movementButton||historyButton){const actions=document.createElement("div");actions.className="business-shortcuts business-shortcuts-enhanced business-inventory-actions";[purchaseButton,movementButton,historyButton].filter(Boolean).forEach(button=>actions.append(button));inventory.append(actions)}
  else inventory.insertAdjacentHTML("beforeend",'<p class="business-section-empty">Tu rol no tiene permisos para administrar el inventario.</p>');
  const outOfStock=list.filter(p=>Number(p.stock)<=0).length,inStock=list.filter(p=>Number(p.stock)>0).length;
@@ -491,6 +490,7 @@ function organizeBusinessWorkspace(root,shop,list,sales,pending,permissions,scre
  [home,products,orders,inventory,performance].forEach(panel=>root.append(panel));
  root.querySelectorAll("[data-business-section]").forEach(panel=>{panel.hidden=panel.dataset.businessSection!==allowedBusinessSection(activeBusinessSection)});
  root.querySelectorAll("[data-home-section]").forEach(button=>button.addEventListener("click",()=>openBusinessSection(button.dataset.homeSection)));
+ if(permissions.canViewOrders)sellerOrders(shop,{container:"#businessContent .business-orders-mount"});
  root.querySelector("#businessOpenAnalytics")?.addEventListener("click",()=>sellerAnalytics(shop,30,root.querySelector("#businessPerformanceContent")));
  if(activeBusinessSection==="rendimiento"&&permissions.canViewStats)sellerAnalytics(shop,30,root.querySelector("#businessPerformanceContent"));
  if(selector)root.prepend(selector);
