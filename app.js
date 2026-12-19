@@ -420,7 +420,8 @@ function organizeBusinessWorkspace(root,shop,list,sales,pending,permissions,scre
  const home=makePanel("inicio","Inicio","Resumen operativo y tareas que necesitan atención.");
  const products=makePanel("productos","Productos","Administra el catálogo, los precios y la publicación.");
  products.querySelector(".business-panel-heading")?.insertAdjacentHTML("beforeend",'<div class="business-products-toolbar"><button type="button" class="btn btn-primary" id="businessAddProductInline">＋ Añadir producto</button><div class="business-products-tools"><label class="business-product-search"><span aria-hidden="true">⌕</span><input type="search" id="businessProductSearch" placeholder="Buscar producto…" autocomplete="off"></label><select id="businessProductFilter" aria-label="Filtrar productos"><option value="todos">Todos los estados</option><option value="publicado">Publicados</option><option value="pausado">Pausados</option><option value="agotado">Agotados</option></select></div><div class="business-products-selection"><label class="business-select-all"><input type="checkbox" id="businessSelectAll"> Seleccionar visibles</label><span id="businessProductCount" aria-live="polite">'+list.length+' productos</span><button type="button" class="btn btn-outline" id="businessDeleteSelected" disabled>Eliminar seleccionados</button></div></div>');
- const orders=makePanel("pedidos","Pedidos","Atiende las compras y actualiza su estado.");
+ const orders=makePanel("pedidos","","");
+ orders.querySelector(".business-panel-heading")?.remove();
  const inventory=makePanel("inventario","Inventario","Controla existencias, compras y movimientos.");
  const performance=makePanel("rendimiento","Rendimiento","Consulta las ventas y el comportamiento de tu tienda.");
  home.prepend(hero);home.append(metrics);adminHeading?.remove();
@@ -535,7 +536,8 @@ function renderWorkspaceNav(){
   target.dataset.workspace=activeWorkspace;
  };
  renderInto(nav);renderInto(desktop);
- const sellerCartButton=$("#cartBtn");if(sellerCartButton)sellerCartButton.hidden=activeWorkspace==="vendedor";
+ const sellerCartButton=$("#cartBtn");
+ if(sellerCartButton){const hideSellerCart=activeWorkspace==="vendedor";sellerCartButton.hidden=hideSellerCart;sellerCartButton.style.setProperty("display",hideSellerCart?"none":"",hideSellerCart?"important":"");sellerCartButton.setAttribute("aria-hidden",hideSellerCart?"true":"false")}
  if(desktop){desktop.hidden=!user;$("#desktopWorkspaceSwitch")?.addEventListener("click",workspaceSelector)}
 }
 function updateNav(){
