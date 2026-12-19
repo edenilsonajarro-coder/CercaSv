@@ -536,8 +536,15 @@ function renderWorkspaceNav(){
   target.dataset.workspace=activeWorkspace;
  };
  renderInto(nav);renderInto(desktop);
- const sellerCartButton=$("#cartBtn");
- if(sellerCartButton){const hideSellerCart=activeWorkspace==="vendedor";sellerCartButton.hidden=hideSellerCart;sellerCartButton.style.setProperty("display",hideSellerCart?"none":"",hideSellerCart?"important":"");sellerCartButton.setAttribute("aria-hidden",hideSellerCart?"true":"false")}
+ const sellerCartButton=$("#cartBtn"),sellerButton=$("#sellerBtn");
+ if(sellerCartButton){
+  const hideSellerCart=activeWorkspace==="vendedor";
+  sellerCartButton.hidden=hideSellerCart;
+  sellerCartButton.setAttribute("aria-hidden",hideSellerCart?"true":"false");
+  sellerCartButton.style.cssText=hideSellerCart?"display:none!important;visibility:hidden!important;width:0!important;min-width:0!important;height:0!important;padding:0!important;margin:0!important;overflow:hidden!important":"";
+  if(hideSellerCart)sellerCartButton.remove();
+  else if(!sellerCartButton.isConnected&&sellerButton)sellerButton.before(sellerCartButton);
+ }
  if(desktop){desktop.hidden=!user;$("#desktopWorkspaceSwitch")?.addEventListener("click",workspaceSelector)}
 }
 function updateNav(){
