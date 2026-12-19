@@ -2758,3 +2758,13 @@ body[data-workspace="vendedor"] header .nav{
  .seller-order-detail-grid{gap:7px}.seller-order-info{padding:10px;font-size:11px}.seller-order-info>b{font-size:11px}
 }
 @media(max-width:370px){.seller-order-detail-grid{grid-template-columns:1fr}.seller-orders-stats b{font-size:18px}}
+
+/* CercaSV · Navegación vendedor: el carrito no forma parte de este encabezado */
+body[data-workspace="vendedor"] #cartBtn,
+#cartBtn[hidden]{display:none!important}
+.business-orders-mount{min-width:0}
+.business-orders-mount>.seller-orders-app{max-width:none}
+@media(max-width:680px){
+ .business-orders-mount .seller-orders-workspace{grid-template-columns:minmax(0,1fr)}
+ .business-orders-mount .seller-orders-list{max-height:320px}
+}
