@@ -16,11 +16,11 @@ function create(deps){
   stopSellerOrdersRealtime();
   sellerOrdersRealtimeBusinessId=String(shop.id);
   const refresh=()=>{
-   if(!$("#modal #refreshSellerOrders"))return;
+   if(!(options.container?document.querySelector(options.container+" #refreshSellerOrders"):$("#modal #refreshSellerOrders")))return;
    if(sellerOrdersRefreshTimer)clearTimeout(sellerOrdersRefreshTimer);
    sellerOrdersRefreshTimer=setTimeout(()=>{
     sellerOrdersRefreshTimer=null;
-    if($("#modal #refreshSellerOrders"))sellerOrders(shop,options);
+    if(options.container?document.querySelector(options.container+" #refreshSellerOrders"):$("#modal #refreshSellerOrders"))sellerOrders(shop,options);
    },350);
   };
   sellerOrdersRealtimeChannel=db.channel("seller-orders-live-"+String(shop.id))
@@ -34,10 +34,10 @@ function create(deps){
  const requestVersion=++sellerOrdersLoadVersion;
  const readOnly=options.readOnly===true;
  ensureSellerOrdersRealtime(shop,options);
- modal("Pedidos recibidos",'<div class="seller-analytics-loading">Cargando pedidos de tu tienda…</div>',{fullScreen:true});
+ if(options.container){const mount=document.querySelector(options.container);if(!mount)return;mount.innerHTML='<div class="seller-orders-loading">Cargando pedidos de tu tienda…</div>';}else modal("Pedidos",'<div class="seller-analytics-loading">Cargando pedidos de tu tienda…</div>',{fullScreen:true});
  const {data,error}=await db.from("pedidos").select("*,detalle_pedido(*)").eq("negocio_id",shop.id).order("creado_en",{ascending:false});
  if(requestVersion!==sellerOrdersLoadVersion)return;
- if(error){notify("No se pudieron cargar los pedidos: "+error.message);const host=$("#modal .modal-content");if(host){host.innerHTML='<div class="empty-products"><h3>No pudimos cargar los pedidos</h3><p>'+esc(error.message)+'</p><button type="button" class="btn btn-outline" id="retrySellerOrders">Reintentar</button></div>';host.querySelector("#retrySellerOrders")?.addEventListener("click",()=>sellerOrders(shop,options))}return}
+ if(error){notify("No se pudieron cargar los pedidos: "+error.message);const host=options.container?document.querySelector(options.container):$("#modal .modal-content");if(host){host.innerHTML='<div class="empty-products"><h3>No pudimos cargar los pedidos</h3><p>'+esc(error.message)+'</p><button type="button" class="btn btn-outline" id="retrySellerOrders">Reintentar</button></div>';host.querySelector("#retrySellerOrders")?.addEventListener("click",()=>sellerOrders(shop,options))}return}
  const labels={recibido:"Nuevo",aceptado:"Confirmado",preparando:"Preparando",en_camino:"En reparto",entregado:"Entregado",listo_recoger:"Listo para recoger",recogido:"Retirado",costo_acordado:"Costo acordado",despachado:"Despachado",recibido_comprador:"Recibido por comprador",cancelado:"Cancelado"};
  const orders=data||[];
  const pickupOrders=orders.filter(o=>o.metodo_entrega==="recogida"&&o.estado==="listo_recoger");
@@ -86,7 +86,7 @@ function create(deps){
   const list=filtered();if(!list.some(o=>String(o.id)===String(selectedId)))selectedId=list[0]?.id||null;
   const selected=orders.find(o=>String(o.id)===String(selectedId));
   const listHtml=list.length?list.map(o=>'<button type="button" class="seller-order-list-item '+(String(o.id)===String(selectedId)?"selected":"")+'" data-select-order="'+esc(o.id)+'"><span class="seller-order-list-top"><b>#'+esc(String(o.id).slice(0,8))+'</b><em class="seller-order-state '+esc(o.estado)+'">'+esc(labels[o.estado]||o.estado)+'</em></span><span class="seller-order-list-customer">'+esc(o.nombre_receptor||"Cliente")+'</span><span class="seller-order-list-bottom"><small>'+methodLabel(o)+' · '+esc(new Date(o.creado_en).toLocaleDateString("es-SV"))+'</small><strong>'+money(o.total)+'</strong></span></button>').join(""):'<div class="seller-orders-empty compact"><span>⌕</span><b>No encontramos pedidos</b><small>Prueba otra búsqueda o cambia el filtro.</small></div>';
-  const host=$("#modal .modal-content");if(!host)return;
+  const host=options.container?document.querySelector(options.container):$("#modal .modal-content");if(!host)return;
   host.innerHTML='<div class="seller-orders-app"><div class="seller-orders-heading"><div><span class="seller-orders-kicker">GESTIÓN DE TU NEGOCIO</span><h2>Pedidos</h2><p>Recibe, prepara y da seguimiento a cada compra.</p></div><button class="btn btn-outline" id="refreshSellerOrders" type="button">↻ Actualizar</button></div><div class="seller-orders-stats"><button data-tab="active"><b>'+orders.filter(o=>!isHistory(o)).length+'</b><span>Activos</span></button><button data-tab="new"><b>'+counts.new+'</b><span>Nuevos</span></button><button data-tab="preparing"><b>'+counts.preparing+'</b><span>Preparando</span></button><button data-tab="ready"><b>'+counts.ready+'</b><span>Listos</span></button><button data-tab="delivery"><b>'+counts.delivery+'</b><span>En reparto</span></button><button data-tab="history"><b>'+counts.history+'</b><span>Historial</span></button></div><div class="seller-orders-toolbar"><div class="seller-orders-tabs"><button data-tab="active" class="'+(activeTab==="active"?"active":"")+'">Activos</button><button data-tab="delivery" class="'+(activeTab==="delivery"?"active":"")+'">En reparto</button><button data-tab="history" class="'+(activeTab==="history"?"active":"")+'">Historial</button></div><input id="sellerOrderSearch" type="search" placeholder="Buscar por pedido o cliente…" value="'+esc(searchTerm)+'" aria-label="Buscar pedidos"></div><div class="seller-orders-workspace"><div class="seller-orders-list"><div class="seller-orders-list-title"><b>Pedidos</b><small>'+list.length+' resultado(s)</small></div>'+listHtml+'</div><div class="seller-orders-detail">'+detailHtml(selected)+'</div></div></div>';
   host.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click",()=>{const tab=btn.dataset.tab;if(["active","delivery","history"].includes(tab)){activeTab=tab;quickFilter="all"}else{activeTab="active";quickFilter=tab}render();}));
   host.querySelectorAll("[data-select-order]").forEach(btn=>btn.addEventListener("click",()=>{selectedId=btn.dataset.selectOrder;render()}));
@@ -97,11 +97,10 @@ function create(deps){
   host.querySelectorAll("[data-assign-courier]").forEach(form=>form.onsubmit=async e=>{e.preventDefault();const button=form.querySelector("button"),courierId=String(new FormData(form).get("courier_id")||"").trim();if(!courierId){notify("Selecciona un repartidor disponible.");return}button.disabled=true;button.textContent="Guardando…";const {error}=await db.rpc("cercasv_assign_delivery_by_id",{p_order_id:form.dataset.assignCourier,p_courier_id:courierId});if(error){notify(error.message||"No se pudo asignar el repartidor.");button.disabled=false;button.textContent="Asignar repartidor";return}notify("Repartidor asignado correctamente.");sellerOrders(shop,options)});
   host.querySelectorAll("[data-status]").forEach(select=>select.onchange=async()=>{const oldStatus=orders.find(o=>o.id===select.dataset.status)?.estado;select.disabled=true;const {error}=await db.rpc("actualizar_estado_pedido",{p_pedido_id:select.dataset.status,p_nuevo_estado:select.value});if(error){notify(error.message||"No se pudo actualizar el pedido.");select.disabled=false;select.value=oldStatus||select.value}else{notify("Estado del pedido actualizado.");sellerOrders(shop,options)}});
  };
- modal("Pedidos",'<div class="seller-orders-loading">Cargando pedidos de tu tienda…</div>',{fullScreen:true});
+ if(!options.container)modal("Pedidos",'<div class="seller-orders-loading">Cargando pedidos de tu tienda…</div>',{fullScreen:true});
  render();
- $( "#modal" )?.querySelector("#refreshSellerOrders")?.addEventListener("click",()=>sellerOrders(shop,options));
  if(sellerOrderTrackingChannel)db.removeChannel(sellerOrderTrackingChannel);
- sellerOrderTrackingChannel=db.channel("seller-order-tracking-"+String(shop.id)).on("postgres_changes",{event:"*",schema:"public",table:"order_tracking"},payload=>{const orderId=String(payload.new?.order_id||payload.old?.order_id||"");if($("#modal .seller-orders-app")&&orders.some(o=>String(o.id)===orderId))sellerOrders(shop,options)}).subscribe();
+ sellerOrderTrackingChannel=db.channel("seller-order-tracking-"+String(shop.id)).on("postgres_changes",{event:"*",schema:"public",table:"order_tracking"},payload=>{const orderId=String(payload.new?.order_id||payload.old?.order_id||"");if((options.container?document.querySelector(options.container+" .seller-orders-app"):$("#modal .seller-orders-app"))&&orders.some(o=>String(o.id)===orderId))sellerOrders(shop,options)}).subscribe();
 
 }
  return Object.freeze({sellerOrders});
