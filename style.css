@@ -2864,3 +2864,7 @@ body[data-workspace="vendedor"] .nav-actions #cartBtn{display:none!important;vis
 .product-stock-readonly strong{font-size:16px;color:#1e4778}
 .product-stock-readonly small{font-size:10px;font-weight:500;color:#8794a6}
 @media(max-width:680px){.inventory-control-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.inventory-control-stats article{padding:11px}.inventory-control-stats strong{font-size:19px}.inventory-control-heading{align-items:stretch}.inventory-search{width:100%}}
+
+.business-products-primary-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.business-products-primary-actions .btn{min-height:39px}
+@media(max-width:680px){.business-products-primary-actions{width:100%}.business-products-primary-actions .btn{flex:1;min-width:0;padding:9px 10px;font-size:11px}}
