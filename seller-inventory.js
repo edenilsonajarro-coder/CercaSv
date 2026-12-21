@@ -51,7 +51,22 @@ async function inventoryHistoryModal(shop){
  const purchases=(purchasesResult.data||[]).map(p=>'<article class="inventory-purchase-row"><div><b>'+esc(p.supplier_name)+'</b><small>'+esc(p.reference||"Sin referencia")+' · '+new Date(p.created_at).toLocaleDateString("es-SV")+'</small></div><strong>'+money(p.total_cost)+'</strong></article>').join("");
  modal("Historial de inventario",'<div class="inventory-history"><section><h3>Compras a proveedores</h3>'+(purchases||'<p class="inventory-empty">Todavía no hay compras registradas.</p>')+'</section><section><h3>Movimientos recientes</h3>'+(rows||'<p class="inventory-empty">Todavía no hay movimientos.</p>')+'</section><p class="inventory-history-note">Se muestran hasta 30 compras y 100 movimientos recientes. Los movimientos de venta, cancelación, compra y ajuste se generan desde las operaciones del sistema.</p></div>');
 }
- return Object.freeze({supplierPurchaseModal,manualInventoryMovementModal,inventoryHistoryModal});
+
+ async function renderWorkspace({shop,list,inventory,permissions}){
+  const host=document.createElement("section");host.className="inventory-control-center";
+  host.innerHTML='<div class="inventory-control-heading"><div><h3>Control de existencias</h3><p>Consulta el stock actual y su costo de adquisición registrado.</p></div><label class="inventory-search"><span>⌕</span><input type="search" id="inventoryProductSearch" placeholder="Buscar producto…" autocomplete="off"></label></div><div class="inventory-control-stats"><article><span>Productos registrados</span><strong>'+list.length+'</strong></article><article><span>Con existencias</span><strong>'+list.filter(p=>Number(p.stock)>0).length+'</strong></article><article><span>Agotados</span><strong>'+list.filter(p=>Number(p.stock)<=0).length+'</strong></article><article><span>Valor estimado</span><strong id="inventoryEstimatedValue">Calculando…</strong><small>Según el último costo de compra registrado</small></article></div><div class="inventory-table-wrap"><table class="inventory-stock-table"><thead><tr><th>Producto</th><th>Existencias</th><th>Precio venta</th><th>Último costo unitario</th><th>Valor estimado</th></tr></thead><tbody id="inventoryStockRows">'+list.map(p=>'<tr data-inventory-product="'+esc(String(p.nombre||"").toLocaleLowerCase())+'" data-inventory-stock="'+(Number(p.stock)>0?"available":"empty")+'"><td><b>'+esc(p.nombre)+'</b><small>'+esc(unitLabel(p.unidad_medida))+'</small></td><td><strong class="'+(Number(p.stock)<=0?"is-empty":"")+'">'+formatQuantity(p.stock,p.unidad_medida||"unidad")+'</strong></td><td>'+money(p.precio)+'</td><td data-last-cost>Sin registro</td><td data-stock-value>—</td></tr>').join("")+'</tbody></table></div><div class="inventory-data-note">El valor estimado es orientativo: utiliza el último costo unitario registrado en compras. No representa una valoración contable ni descuenta mermas anteriores del costo histórico.</div>';
+  inventory.append(host);
+  const search=host.querySelector("#inventoryProductSearch"),rows=[...host.querySelectorAll("[data-inventory-product]")];
+  search?.addEventListener("input",()=>{const q=search.value.trim().toLocaleLowerCase();rows.forEach(row=>row.hidden=!row.dataset.inventoryProduct.includes(q))});
+  const {data:costRows,error}=await db.from("supplier_purchase_items").select("product_id,cost_per_sales_unit,created_at").eq("business_id",shop.id).order("created_at",{ascending:false}).limit(500);
+  const latest=new Map();(costRows||[]).forEach(item=>{const id=String(item.product_id);if(!latest.has(id))latest.set(id,Number(item.cost_per_sales_unit)||0)});
+  let total=0,known=false;
+  list.forEach(p=>{const tr=rows.find(row=>row.querySelector("b")?.textContent===p.nombre&&row.dataset.inventoryProduct===String(p.nombre||"").toLocaleLowerCase());if(!tr)return;const id=String(p.id),cost=latest.get(id);if(cost!==undefined){known=true;const value=Number(p.stock||0)*cost;total+=value;tr.querySelector("[data-last-cost]").textContent=money(cost);tr.querySelector("[data-stock-value]").textContent=money(value)}});
+  host.querySelector("#inventoryEstimatedValue").textContent=known?money(total):"Sin datos";
+  if(error){host.querySelector("#inventoryEstimatedValue").textContent="No disponible";host.querySelector(".inventory-data-note").textContent="No se pudieron consultar los costos de compra. El resto de existencias sigue disponible."}
+  if(!permissions.canViewInventory){host.innerHTML='<p class="business-section-empty">Tu rol no tiene acceso al inventario.</p>'}
+ }
+ return Object.freeze({supplierPurchaseModal,manualInventoryMovementModal,inventoryHistoryModal,renderWorkspace});
 }
 global.CercaSvSellerInventory=Object.freeze({create});
 })(window);
