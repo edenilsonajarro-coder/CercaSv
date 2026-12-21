@@ -21,12 +21,12 @@ function create(deps){
    sellerOrdersRefreshTimer=setTimeout(()=>{
     sellerOrdersRefreshTimer=null;
     if(options.container?document.querySelector(options.container+" #refreshSellerOrders"):$("#modal #refreshSellerOrders"))sellerOrders(shop,options);
-   },350);
+   },900);
   };
   sellerOrdersRealtimeChannel=db.channel("seller-orders-live-"+String(shop.id))
    .on("postgres_changes",{event:"*",schema:"public",table:"pedidos",filter:"negocio_id=eq."+shop.id},refresh)
    .on("postgres_changes",{event:"*",schema:"public",table:"delivery_assignments",filter:"business_id=eq."+shop.id},refresh)
-   .on("postgres_changes",{event:"*",schema:"public",table:"courier_presence"},refresh)
+   // La presencia cambia con frecuencia; no recargamos todos los pedidos por cada heartbeat.
    .on("postgres_changes",{event:"*",schema:"public",table:"business_memberships",filter:"business_id=eq."+shop.id},refresh)
    .subscribe(status=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Seller orders Realtime:",status)});
  }
@@ -41,11 +41,20 @@ function create(deps){
  const labels={recibido:"Nuevo",aceptado:"Confirmado",preparando:"Preparando",en_camino:"En reparto",entregado:"Entregado",listo_recoger:"Listo para recoger",recogido:"Retirado",costo_acordado:"Costo acordado",despachado:"Despachado",recibido_comprador:"Recibido por comprador",cancelado:"Cancelado"};
  const orders=data||[];
  const pickupOrders=orders.filter(o=>o.metodo_entrega==="recogida"&&o.estado==="listo_recoger");
- const trackingByOrder=new Map();
- if(pickupOrders.length){const {data:trackingRows,error:trackingError}=await db.from("order_tracking").select("order_id,status,latitude,longitude,updated_at,expires_at").in("order_id",pickupOrders.map(o=>o.id));if(trackingError)console.warn("Seller pickup tracking:",trackingError.message);(trackingRows||[]).forEach(row=>trackingByOrder.set(String(row.order_id),row))}
- const {data:assignmentRows,error:assignmentQueryError}=!readOnly&&orders.length?await db.from("delivery_assignments").select("order_id,status,courier_id").in("order_id",orders.map(o=>o.id)):({data:[],error:null});
  const deliveryOrders=orders.filter(o=>o.metodo_entrega==="delivery"&&["preparando","en_camino"].includes(o.estado));
- const {data:courierRows,error:courierListError}=!readOnly&&deliveryOrders.length?await db.rpc("cercasv_get_available_couriers",{p_business_id:shop.id}):({data:[],error:null});
+ const orderIds=orders.map(o=>o.id);
+ // Consultas independientes en paralelo: el tiempo total deja de ser la suma de cada petición.
+ const [trackingResult,assignmentResult,courierResult]=await Promise.all([
+  pickupOrders.length?db.from("order_tracking").select("order_id,status,latitude,longitude,updated_at,expires_at").in("order_id",pickupOrders.map(o=>o.id)):Promise.resolve({data:[],error:null}),
+  !readOnly&&orderIds.length?db.from("delivery_assignments").select("order_id,status,courier_id").in("order_id",orderIds):Promise.resolve({data:[],error:null}),
+  !readOnly&&deliveryOrders.length?db.rpc("cercasv_get_available_couriers",{p_business_id:shop.id}):Promise.resolve({data:[],error:null})
+ ]);
+ if(requestVersion!==sellerOrdersLoadVersion)return;
+ const {data:trackingRows,error:trackingError}=trackingResult;
+ const {data:assignmentRows,error:assignmentQueryError}=assignmentResult;
+ const {data:courierRows,error:courierListError}=courierResult;
+ if(trackingError)console.warn("Seller pickup tracking:",trackingError.message);
+ const trackingByOrder=new Map((trackingRows||[]).map(row=>[String(row.order_id),row]));
  const courierIds=[...new Set((assignmentRows||[]).filter(x=>["assigned","accepted","picked_up"].includes(x.status)).map(x=>x.courier_id).filter(Boolean))];
  const {data:courierProfiles}=courierIds.length?await db.from("perfiles").select("id,nombre_completo").in("id",courierIds):({data:[]});
  const courierNameById=new Map((courierProfiles||[]).map(p=>[String(p.id),p.nombre_completo]));
