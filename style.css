@@ -2968,3 +2968,11 @@ body[data-workspace="vendedor"] .nav-actions #cartBtn{display:none!important;vis
 .admin-product-count{margin:0 0 10px;color:var(--muted);font-size:11px}
 #adminProductsList [hidden]{display:none!important}
 @media(max-width:600px){.admin-product-tools{grid-template-columns:minmax(0,1fr)}}
+
+
+/* Fase 4: filtros de usuarios y negocios */
+.admin-entity-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(155px,220px);gap:9px;margin:12px 0 7px}
+.admin-entity-tools input,.admin-entity-tools select{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit}
+.admin-entity-count{margin:0 0 10px;color:var(--muted);font-size:11px}
+#adminShopsList [hidden],#adminUsersList [hidden]{display:none!important}
+@media(max-width:600px){.admin-entity-tools{grid-template-columns:minmax(0,1fr)}}
