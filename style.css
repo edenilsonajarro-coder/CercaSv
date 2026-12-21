@@ -2904,3 +2904,16 @@ body[data-workspace="vendedor"] .nav-actions #cartBtn{display:none!important;vis
  .inventory-control-heading{align-items:stretch}
  .inventory-search{width:100%}
 }
+
+
+/* CercaSV · Inventario fase 2: filtros y mínimos configurables */
+.inventory-filter-bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.inventory-filter{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #dfe7f0;border-radius:9px;background:#fff;color:#52647a;font-size:11px;font-weight:700;cursor:pointer}
+.inventory-filter b{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#f0f4f8;color:#53677f;font-size:10px}
+.inventory-filter.is-active{border-color:#b9d2ee;background:#edf5ff;color:#174f88}
+.inventory-filter.is-active b{background:#d8eaff;color:#174f88}
+.inventory-table-state.is-low{background:#fff5df;color:#94600f}
+.inventory-min-input{width:68px;min-height:32px;padding:5px 7px;border:1px solid #dce5ef;border-radius:7px;background:#fff;color:#273d56;font:inherit;font-size:11px}
+.inventory-save-min{padding:6px 8px;min-height:30px;font-size:10px;white-space:nowrap}
+.inventory-stock-table{min-width:850px}
+@media(max-width:680px){.inventory-filter-bar{gap:6px}.inventory-filter{padding:8px 9px;font-size:10px}.inventory-stock-table{min-width:850px}}
