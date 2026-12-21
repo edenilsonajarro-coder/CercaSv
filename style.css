@@ -2960,3 +2960,11 @@ body[data-workspace="vendedor"] .nav-actions #cartBtn{display:none!important;vis
 .purchase-add-existing .btn,.purchase-add-new .btn{width:100%;min-height:39px}
 .purchase-lines-count{color:var(--muted);font-size:10px;font-weight:700}
 @media(max-width:680px){.purchase-add-menu-content{grid-template-columns:minmax(0,1fr)}.purchase-add-existing,.purchase-add-new{padding:11px}.purchase-add-menu>summary{padding:12px}}
+
+
+/* Fase 4: herramientas del catálogo administrativo */
+.admin-product-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,220px);gap:9px;margin:12px 0 7px}
+.admin-product-tools input,.admin-product-tools select{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit}
+.admin-product-count{margin:0 0 10px;color:var(--muted);font-size:11px}
+#adminProductsList [hidden]{display:none!important}
+@media(max-width:600px){.admin-product-tools{grid-template-columns:minmax(0,1fr)}}
