@@ -413,6 +413,7 @@ function organizeBusinessWorkspace(root,shop,list,sales,pending,permissions,scre
  const metrics=root.querySelector(".business-metrics-enhanced"),shortcuts=root.querySelector(".business-shortcuts-enhanced");
  const productsHeading=root.querySelector(".business-products-heading"),productList=root.querySelector(".business-product-list");
  if(!shortcuts||!hero||!metrics)return;
+ root.querySelectorAll("#businessAddProduct,#businessAddProductTop,#businessAddProductInline").forEach(button=>button.remove());
  const makePanel=(key,title,description)=>{
   const panel=document.createElement("section");panel.className="business-workspace-panel";panel.dataset.businessSection=key;
   panel.innerHTML='<header class="business-panel-heading"><div><span>GESTIÓN DEL NEGOCIO</span><h2>'+esc(title)+'</h2><p>'+esc(description)+'</p></div></header>';return panel;
@@ -452,7 +453,7 @@ function organizeBusinessWorkspace(root,shop,list,sales,pending,permissions,scre
  if(orderButton)orderButton.remove();
  if(purchaseButton||movementButton||historyButton){const actions=document.createElement("div");actions.className="business-shortcuts business-shortcuts-enhanced business-inventory-actions";[purchaseButton,movementButton,historyButton].filter(Boolean).forEach(button=>actions.append(button));inventory.append(actions)}
  else inventory.insertAdjacentHTML("beforeend",'<p class="business-section-empty">Tu rol no tiene permisos para administrar el inventario.</p>');
- window.CercaSvSellerInventory.create({db,$,esc,money,modal,notify,unitLabel,formatQuantity,unitStep,load,renderBusinessPage}).renderWorkspace({shop,list,inventory,permissions});
+ window.CercaSvSellerInventory.create({db,$,esc,money,modal,notify,unitLabel,formatQuantity,unitStep,load,renderBusinessPage,createProductFromInventory:()=>productForm(shop,{stock:0})}).renderWorkspace({shop,list,inventory,permissions});
  if(productsHeading&&productList){
   if(list.length){
    const productStats=document.createElement("div");productStats.className="business-products-overview";
