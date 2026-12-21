@@ -453,7 +453,7 @@ function organizeBusinessWorkspace(root,shop,list,sales,pending,permissions,scre
  if(orderButton)orderButton.remove();
  if(purchaseButton||movementButton||historyButton){const actions=document.createElement("div");actions.className="business-shortcuts business-shortcuts-enhanced business-inventory-actions";[purchaseButton,movementButton,historyButton].filter(Boolean).forEach(button=>actions.append(button));inventory.append(actions)}
  else inventory.insertAdjacentHTML("beforeend",'<p class="business-section-empty">Tu rol no tiene permisos para administrar el inventario.</p>');
- window.CercaSvSellerInventory.create({db,$,esc,money,modal,notify,unitLabel,formatQuantity,unitStep,load,renderBusinessPage,createProductFromInventory:onSaved=>productForm(shop,{stock:0,onSaved})}).renderWorkspace({shop,list,inventory,permissions});
+ window.CercaSvSellerInventory.create({db,$,esc,money,modal,notify,unitLabel,formatQuantity,unitStep,load,renderBusinessPage,createProductFromInventory:(name,onSaved)=>productForm(shop,{stock:0,nombre:name,onSaved})}).renderWorkspace({shop,list,inventory,permissions});
  if(productsHeading&&productList){
   if(list.length){
    const productStats=document.createElement("div");productStats.className="business-products-overview";
