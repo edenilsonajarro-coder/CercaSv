@@ -2868,3 +2868,21 @@ body[data-workspace="vendedor"] .nav-actions #cartBtn{display:none!important;vis
 .business-products-primary-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .business-products-primary-actions .btn{min-height:39px}
 @media(max-width:680px){.business-products-primary-actions{width:100%}.business-products-primary-actions .btn{flex:1;min-width:0;padding:9px 10px;font-size:11px}}
+
+
+/* CercaSV · Inventario: listado compacto y adaptable, sin tabla horizontal */
+.inventory-product-list{display:grid;gap:9px;min-width:0}
+.inventory-product-card{min-width:0;padding:13px 14px;border:1px solid #e3eaf2;border-radius:13px;background:#fff;box-shadow:0 3px 12px rgba(23,41,67,.035)}
+.inventory-product-card[hidden]{display:none!important}
+.inventory-product-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid #edf1f5}
+.inventory-product-card-head b{display:block;color:#243b58;font-size:13px}
+.inventory-product-card-head small{display:block;margin-top:3px;color:#8995a6;font-size:10px}
+.inventory-stock-state{flex:0 0 auto;padding:4px 8px;border-radius:20px;font-size:9px;font-weight:800}
+.inventory-stock-state.is-available{color:#236746;background:#eaf5ee}
+.inventory-stock-state.is-empty{color:#9a5c22;background:#fff3e3}
+.inventory-product-card-data{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding-top:10px}
+.inventory-product-card-data>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.inventory-product-card-data small{color:#8390a1;font-size:9px}
+.inventory-product-card-data strong{color:#31465f;font-size:12px;overflow-wrap:anywhere}
+.inventory-product-card-data strong.is-empty{color:#a46624}
+@media(max-width:680px){.inventory-control-center{gap:11px;margin-top:14px}.inventory-product-list{gap:8px}.inventory-product-card{padding:11px}.inventory-product-card-data{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 14px}.inventory-product-card-data strong{font-size:12px}.inventory-control-stats article:last-child{grid-column:span 2}}
