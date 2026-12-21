@@ -2930,3 +2930,15 @@ body[data-workspace="vendedor"] .nav-actions #cartBtn{display:none!important;vis
 .inventory-save-min{padding:6px 8px;min-height:30px;font-size:10px;white-space:nowrap}
 .inventory-stock-table{min-width:850px}
 @media(max-width:680px){.inventory-filter-bar{gap:6px}.inventory-filter{padding:8px 9px;font-size:10px}.inventory-stock-table{min-width:850px}}
+
+
+/* Fase 3: comparativa de costos y alta de producto desde compras */
+.purchase-product-create{display:flex;align-items:end;gap:8px;flex-wrap:wrap;min-width:0}
+.purchase-product-create label{display:grid;gap:5px;min-width:190px;color:var(--ink);font-size:11px;font-weight:700}
+.purchase-product-create input{width:100%;min-width:0;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit}
+.purchase-product-create .btn{min-height:38px;white-space:normal}
+.inventory-stock-table{min-width:850px}
+.inventory-stock-table td.cost-change-up{color:#a33b31;font-weight:800}
+.inventory-stock-table td.cost-change-down{color:#24724c;font-weight:800}
+.inventory-stock-table td.cost-change-flat{color:#718096;font-weight:700}
+@media(max-width:680px){.purchase-product-create{width:100%;display:grid;grid-template-columns:minmax(0,1fr)}.purchase-product-create label{min-width:0}.purchase-product-create .btn{width:100%}}
