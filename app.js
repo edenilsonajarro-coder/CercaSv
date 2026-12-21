@@ -456,7 +456,7 @@ function organizeBusinessWorkspace(root,shop,list,sales,pending,permissions,scre
  inventory.querySelector(".business-panel-heading")?.insertAdjacentHTML("afterend",'<div class="business-inventory-overview"><div><strong>'+list.length+'</strong><span>Productos registrados</span></div><div><strong>'+inStock+'</strong><span>Con existencias</span></div><div><strong>'+outOfStock+'</strong><span>Agotados</span></div></div>');
  const stockRows=[...list].sort((a,b)=>Number(a.stock)-Number(b.stock)).slice(0,8);
  inventory.insertAdjacentHTML("beforeend",'<div class="business-stock-list"><h3>Existencias por producto</h3>'+(stockRows.length?stockRows.map(p=>'<article><div><b>'+esc(p.nombre)+'</b><small>'+esc(unitLabel(p.unidad_medida))+'</small></div><strong class="'+(Number(p.stock)<=0?"is-empty":"")+'">'+formatQuantity(p.stock,p.unidad_medida||"unidad")+'</strong></article>').join(""):'<p class="business-section-empty">No hay productos registrados.</p>')+'</div>');
- window.CercaSvSellerInventory.create({db,$,esc,money,modal,notify,unitLabel,formatQuantity,unitStep,load,renderBusinessPage}).renderWorkspace({shop,list,inventory,permissions});
+ window.CercaSvSellerInventory.create({db,$,esc,money,modal,notify,unitLabel,formatQuantity,unitStep,load,renderBusinessPage}).renderWorkspace({shop,list,inventory,permissions:{...permissions,canViewInventory:permissions.canViewInventory??true}});
  if(productsHeading&&productList){
   if(list.length){
    const productStats=document.createElement("div");productStats.className="business-products-overview";
