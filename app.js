@@ -455,6 +455,7 @@ function organizeBusinessWorkspace(root,shop,list,sales,pending,permissions,scre
  inventory.querySelector(".business-panel-heading")?.insertAdjacentHTML("afterend",'<div class="business-inventory-overview"><div><strong>'+list.length+'</strong><span>Productos registrados</span></div><div><strong>'+inStock+'</strong><span>Con existencias</span></div><div><strong>'+outOfStock+'</strong><span>Agotados</span></div></div>');
  const stockRows=[...list].sort((a,b)=>Number(a.stock)-Number(b.stock)).slice(0,8);
  inventory.insertAdjacentHTML("beforeend",'<div class="business-stock-list"><h3>Existencias por producto</h3>'+(stockRows.length?stockRows.map(p=>'<article><div><b>'+esc(p.nombre)+'</b><small>'+esc(unitLabel(p.unidad_medida))+'</small></div><strong class="'+(Number(p.stock)<=0?"is-empty":"")+'">'+formatQuantity(p.stock,p.unidad_medida||"unidad")+'</strong></article>').join(""):'<p class="business-section-empty">No hay productos registrados.</p>')+'</div>');
+ window.CercaSvSellerInventory.create({db,$,esc,money,modal,notify,unitLabel,formatQuantity,unitStep,load,renderBusinessPage}).renderWorkspace({shop,list,inventory,permissions});
  if(productsHeading&&productList){
   if(list.length){
    const productStats=document.createElement("div");productStats.className="business-products-overview";
@@ -757,7 +758,7 @@ return}if(shop.estado!=="aprobado"){const statusLabels={pendiente:"Pendiente de 
 async function compressProductImage(file){return window.CercaSvSellerCatalog.compressProductImage(file)}
 function productStoragePath(url){return window.CercaSvSellerCatalog.productStoragePath(url)}
 async function cleanupUnreferencedProductImages(urls,excludeProductId=null,businessId=null){return window.CercaSvSellerCatalog.cleanupUnreferencedProductImages(db,urls,excludeProductId,businessId)}
-async function productForm(shop,p={}){const render=window.CercaSvSellerCatalog.createProductForm({db,esc,modal,$,saleUnitOptions,unitStep,notify,compressProductImage,cleanupUnreferencedProductImages,storeCache,load,activeWorkspace,renderBusinessPage});return render(shop,p)}
+async function productForm(shop,p={}){const render=window.CercaSvSellerCatalog.createProductForm({db,esc,modal,$,saleUnitOptions,unitStep,formatQuantity,notify,compressProductImage,cleanupUnreferencedProductImages,storeCache,load,activeWorkspace,renderBusinessPage});return render(shop,p)}
 async function sellerAnalytics(shop,days=30,target=null){
  const loading='<div class="seller-analytics-loading">Calculando el rendimiento de tu tienda…</div>';
  if(target)target.innerHTML=loading;else modal("Estadísticas de tu tienda",loading,{fullScreen:true});
