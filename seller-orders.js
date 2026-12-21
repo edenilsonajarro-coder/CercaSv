@@ -4,6 +4,7 @@ let sellerOrderTrackingChannel=null;
 function create(deps){
  const {db,modal,notify,$,esc,money,renderOrderRouteEstimate}=deps;
  let sellerOrdersRealtimeChannel=null,sellerOrdersRealtimeBusinessId=null,sellerOrdersRefreshTimer=null,sellerOrdersLoadVersion=0;
+ const sellerCourierNameCache=new Map();
  function stopSellerOrdersRealtime(){
   if(sellerOrdersRefreshTimer)clearTimeout(sellerOrdersRefreshTimer);
   sellerOrdersRefreshTimer=null;
@@ -34,8 +35,18 @@ function create(deps){
  const requestVersion=++sellerOrdersLoadVersion;
  const readOnly=options.readOnly===true;
  ensureSellerOrdersRealtime(shop,options);
- if(options.container){const mount=document.querySelector(options.container);if(!mount)return;mount.innerHTML='<div class="seller-orders-loading">Cargando pedidos de tu tienda…</div>';}else modal("Pedidos",'<div class="seller-analytics-loading">Cargando pedidos de tu tienda…</div>',{fullScreen:true});
- const {data,error}=await db.from("pedidos").select("*,detalle_pedido(*)").eq("negocio_id",shop.id).order("creado_en",{ascending:false});
+ const currentHost=options.container?document.querySelector(options.container):$("#modal .modal-content");
+ if(options.container&&!currentHost)return;
+ const hasRenderedOrders=Boolean(currentHost?.querySelector(".seller-orders-app"));
+ // Solo mostramos el estado de carga en la primera apertura. Las actualizaciones mantienen
+ // visible la última versión hasta que los datos nuevos estén listos.
+ if(!hasRenderedOrders){
+  if(options.container)currentHost.innerHTML='<div class="seller-orders-loading">Cargando pedidos de tu tienda…</div>';
+  else modal("Pedidos",'<div class="seller-analytics-loading">Cargando pedidos de tu tienda…</div>',{fullScreen:true});
+ }
+ const {data,error}=await db.from("pedidos")
+  .select("id,metodo_entrega,estado,nombre_receptor,municipio,direccion_texto,creado_en,departamento,telefono_receptor,notas_comprador,colonia,referencias,empresa_encomienda,estado_envio,costo_envio,subtotal,total,detalle_pedido(*)")
+  .eq("negocio_id",shop.id).order("creado_en",{ascending:false});
  if(requestVersion!==sellerOrdersLoadVersion)return;
  if(error){notify("No se pudieron cargar los pedidos: "+error.message);const host=options.container?document.querySelector(options.container):$("#modal .modal-content");if(host){host.innerHTML='<div class="empty-products"><h3>No pudimos cargar los pedidos</h3><p>'+esc(error.message)+'</p><button type="button" class="btn btn-outline" id="retrySellerOrders">Reintentar</button></div>';host.querySelector("#retrySellerOrders")?.addEventListener("click",()=>sellerOrders(shop,options))}return}
  const labels={recibido:"Nuevo",aceptado:"Confirmado",preparando:"Preparando",en_camino:"En reparto",entregado:"Entregado",listo_recoger:"Listo para recoger",recogido:"Retirado",costo_acordado:"Costo acordado",despachado:"Despachado",recibido_comprador:"Recibido por comprador",cancelado:"Cancelado"};
@@ -55,9 +66,15 @@ function create(deps){
  const {data:courierRows,error:courierListError}=courierResult;
  if(trackingError)console.warn("Seller pickup tracking:",trackingError.message);
  const trackingByOrder=new Map((trackingRows||[]).map(row=>[String(row.order_id),row]));
- const courierIds=[...new Set((assignmentRows||[]).filter(x=>["assigned","accepted","picked_up"].includes(x.status)).map(x=>x.courier_id).filter(Boolean))];
- const {data:courierProfiles}=courierIds.length?await db.from("perfiles").select("id,nombre_completo").in("id",courierIds):({data:[]});
- const courierNameById=new Map((courierProfiles||[]).map(p=>[String(p.id),p.nombre_completo]));
+ const courierIds=[...new Set((assignmentRows||[]).filter(x=>["assigned","accepted","picked_up"].includes(x.status)).map(x=>String(x.courier_id||"")).filter(Boolean))];
+ // Cache de nombres durante la sesión: solo consulta perfiles que aún no conocemos.
+ const missingCourierIds=courierIds.filter(id=>!sellerCourierNameCache.has(id));
+ if(missingCourierIds.length){
+  const {data:courierProfiles,error:courierProfilesError}=await db.from("perfiles").select("id,nombre_completo").in("id",missingCourierIds);
+  if(courierProfilesError)console.warn("Seller courier profiles:",courierProfilesError.message);
+  (courierProfiles||[]).forEach(p=>sellerCourierNameCache.set(String(p.id),p.nombre_completo));
+ }
+ const courierNameById=sellerCourierNameCache;
  if(requestVersion!==sellerOrdersLoadVersion)return;
  if(assignmentQueryError)console.error("Seller delivery assignments:",assignmentQueryError.message);
  const assignmentByOrder=new Map((assignmentRows||[]).filter(x=>["assigned","accepted","picked_up"].includes(x.status)).map(x=>[String(x.order_id),x]));
