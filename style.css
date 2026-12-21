@@ -2942,3 +2942,21 @@ body[data-workspace="vendedor"] .nav-actions #cartBtn{display:none!important;vis
 .inventory-stock-table td.cost-change-down{color:#24724c;font-weight:800}
 .inventory-stock-table td.cost-change-flat{color:#718096;font-weight:700}
 @media(max-width:680px){.purchase-product-create{width:100%;display:grid;grid-template-columns:minmax(0,1fr)}.purchase-product-create label{min-width:0}.purchase-product-create .btn{width:100%}}
+
+
+/* Compras: menú unificado para agregar productos existentes o nuevos */
+.purchase-add-menu{border:1px solid var(--line);border-radius:13px;background:#f8fafc;overflow:hidden}
+.purchase-add-menu>summary{display:flex;align-items:center;gap:8px;padding:13px 15px;cursor:pointer;list-style:none;color:var(--ink);font-size:12px;font-weight:800}
+.purchase-add-menu>summary::-webkit-details-marker{display:none}
+.purchase-add-menu>summary:after{content:"＋";margin-left:auto;color:var(--muted);font-size:17px}
+.purchase-add-menu[open]>summary:after{content:"−"}
+.purchase-add-menu-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 10px 10px}
+.purchase-add-existing,.purchase-add-new{display:grid;align-content:start;gap:10px;min-width:0;padding:13px;border:1px solid var(--line);border-radius:11px;background:#fff}
+.purchase-add-existing>div,.purchase-add-new>div{display:grid;gap:4px}
+.purchase-add-existing b,.purchase-add-new b{color:var(--ink);font-size:12px}
+.purchase-add-existing small,.purchase-add-new small{color:var(--muted);font-size:10px;line-height:1.45}
+.purchase-add-existing label,.purchase-add-new label{display:grid;gap:5px;color:var(--ink);font-size:11px;font-weight:700}
+.purchase-add-existing input,.purchase-add-existing select,.purchase-add-new input{width:100%;min-width:0;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit}
+.purchase-add-existing .btn,.purchase-add-new .btn{width:100%;min-height:39px}
+.purchase-lines-count{color:var(--muted);font-size:10px;font-weight:700}
+@media(max-width:680px){.purchase-add-menu-content{grid-template-columns:minmax(0,1fr)}.purchase-add-existing,.purchase-add-new{padding:11px}.purchase-add-menu>summary{padding:12px}}
