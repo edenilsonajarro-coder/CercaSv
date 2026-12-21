@@ -2886,3 +2886,21 @@ body[data-workspace="vendedor"] .nav-actions #cartBtn{display:none!important;vis
 .inventory-product-card-data strong{color:#31465f;font-size:12px;overflow-wrap:anywhere}
 .inventory-product-card-data strong.is-empty{color:#a46624}
 @media(max-width:680px){.inventory-control-center{gap:11px;margin-top:14px}.inventory-product-list{gap:8px}.inventory-product-card{padding:11px}.inventory-product-card-data{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 14px}.inventory-product-card-data strong{font-size:12px}.inventory-control-stats article:last-child{grid-column:span 2}}
+
+
+/* CercaSV · Inventario: tabla general compacta */
+.inventory-stock-table{min-width:610px}
+.inventory-stock-table th,.inventory-stock-table td{padding:11px 12px}
+.inventory-stock-table td{font-variant-numeric:tabular-nums}
+.inventory-table-state{display:inline-flex;align-items:center;padding:4px 7px;border-radius:20px;font-size:9px;font-weight:800}
+.inventory-table-state.is-available{background:#eaf5ee;color:#236746}
+.inventory-table-state.is-empty{background:#fff3e3;color:#9a5c22}
+.inventory-table-wrap{scrollbar-width:thin;overscroll-behavior-x:contain}
+@media(max-width:680px){
+ .inventory-stock-table{min-width:610px}
+ .inventory-stock-table th{font-size:9px;padding:10px}
+ .inventory-stock-table td{font-size:10px;padding:11px 10px}
+ .inventory-stock-table td:first-child{min-width:125px}
+ .inventory-control-heading{align-items:stretch}
+ .inventory-search{width:100%}
+}
