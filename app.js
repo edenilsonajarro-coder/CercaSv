@@ -419,7 +419,7 @@ function organizeBusinessWorkspace(root,shop,list,sales,pending,permissions,scre
  };
  const home=makePanel("inicio","Inicio","Resumen operativo y tareas que necesitan atención.");
  const products=makePanel("productos","Productos","Administra el catálogo, los precios y la publicación.");
- products.querySelector(".business-panel-heading")?.insertAdjacentHTML("beforeend",'<div class="business-products-toolbar"><div class="business-products-primary-actions"><button type="button" class="btn btn-primary" id="businessAddProductInline">＋ Añadir producto</button><button type="button" class="btn btn-outline" id="businessPreviewProducts">◉ Ver como comprador</button></div><div class="business-products-tools"><label class="business-product-search"><span aria-hidden="true">⌕</span><input type="search" id="businessProductSearch" placeholder="Buscar producto…" autocomplete="off"></label><select id="businessProductFilter" aria-label="Filtrar productos"><option value="todos">Todos los estados</option><option value="publicado">Publicados</option><option value="pausado">Pausados</option><option value="agotado">Agotados</option></select></div><div class="business-products-selection"><label class="business-select-all"><input type="checkbox" id="businessSelectAll"> Seleccionar visibles</label><span id="businessProductCount" aria-live="polite">'+list.length+' productos</span><button type="button" class="btn btn-outline" id="businessDeleteSelected" disabled>Eliminar seleccionados</button></div></div>');
+ products.querySelector(".business-panel-heading")?.insertAdjacentHTML("beforeend",'<div class="business-products-toolbar"><div class="business-products-primary-actions"><button type="button" class="btn btn-outline" id="businessPreviewProducts">◉ Ver como comprador</button></div><div class="business-products-tools"><label class="business-product-search"><span aria-hidden="true">⌕</span><input type="search" id="businessProductSearch" placeholder="Buscar producto…" autocomplete="off"></label><select id="businessProductFilter" aria-label="Filtrar productos"><option value="todos">Todos los estados</option><option value="publicado">Publicados</option><option value="pausado">Pausados</option><option value="agotado">Agotados</option></select></div><div class="business-products-selection"><label class="business-select-all"><input type="checkbox" id="businessSelectAll"> Seleccionar visibles</label><span id="businessProductCount" aria-live="polite">'+list.length+' productos</span><button type="button" class="btn btn-outline" id="businessDeleteSelected" disabled>Eliminar seleccionados</button></div></div>');
  const orders=makePanel("pedidos","","");
  orders.querySelector(".business-panel-heading")?.remove();
  const inventory=makePanel("inventario","Inventario","Controla existencias, compras y movimientos.");
@@ -473,7 +473,6 @@ function organizeBusinessWorkspace(root,shop,list,sales,pending,permissions,scre
  else performance.insertAdjacentHTML("beforeend",'<p class="business-section-empty">Tu rol no tiene acceso a las estadísticas.</p>');
  const homeActions=document.createElement("div");homeActions.className="business-shortcuts business-shortcuts-enhanced business-home-quick-actions";
  const quickActions=[
-  addButton?{id:"add",icon:"＋",title:"Agregar producto",description:"Publica un producto nuevo.",run:()=>productForm(shop)}:null,
   purchaseButton?{id:"purchase",icon:"▤",title:"Registrar compra",description:"Añade existencias de proveedor.",run:()=>supplierPurchaseModal(shop,screen,list)}:null,
   movementButton?{id:"movement",icon:"↕",title:"Ajustar inventario",description:"Registra mermas o correcciones.",run:()=>manualInventoryMovementModal(shop,list,screen)}:null,
   previewButton?{id:"preview",icon:"◉",title:"Ver tienda pública",description:"Comprueba cómo te ven los compradores.",run:()=>openStore(shop.id)}:null
@@ -1024,7 +1023,7 @@ async function renderBusinessPage(screen){
  const openBrand=()=>editBusinessStore(shop,screen),openPreview=()=>openStore(shop.id);
  ["#businessEditBrand","#businessEditBrandMain","#businessEditBrandCard"].forEach(sel=>$(sel)?.addEventListener("click",openBrand));
  ["#businessPreview","#businessPreviewCard"].forEach(sel=>$(sel)?.addEventListener("click",openPreview));
- ["#businessAddProduct","#businessAddProductTop"].forEach(sel=>$(sel)?.addEventListener("click",()=>productForm(shop)));
+ 
  root.querySelector("#businessOrders")?.addEventListener("click",()=>sellerOrders(shop,{readOnly:!canUpdateOrders}));
  $("#businessMembers")?.addEventListener("click",()=>manageBusinessMembers(shop,screen));
  $("#businessInventoryPurchase")?.addEventListener("click",()=>supplierPurchaseModal(shop,screen,list));
@@ -1032,8 +1031,7 @@ async function renderBusinessPage(screen){
  $("#businessInventoryHistory")?.addEventListener("click",()=>inventoryHistoryModal(shop));
  root.querySelectorAll("[data-edit-business]").forEach(b=>b.onclick=()=>productForm(shop,list.find(p=>String(p.id)===b.dataset.editBusiness)));
  window.CercaSvSellerCatalog.bindProductActions({root,list,shop,canCreateProducts,screen,db,notify,load,renderBusinessPage,cleanupUnreferencedProductImages});
- const addInline=root.querySelector("#businessAddProductInline");
- addInline?.addEventListener("click",()=>productForm(shop));
+ 
  const searchInput=root.querySelector("#businessProductSearch"),statusFilter=root.querySelector("#businessProductFilter"),countLabel=root.querySelector("#businessProductCount");
  const productCards=[...root.querySelectorAll(".business-product-row")];
  const applyProductFilters=()=>{
