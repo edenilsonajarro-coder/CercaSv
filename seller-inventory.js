@@ -57,7 +57,7 @@ async function inventoryHistoryModal(shop){
  const [movesResult,purchasesResult,itemsResult]=await Promise.all([
   db.from("inventory_movements").select("id,product_name,sales_unit,movement_type,quantity_change,stock_before,stock_after,reference_type,notes,created_at").eq("business_id",shop.id).order("created_at",{ascending:false}).limit(100),
   db.from("supplier_purchases").select("id,supplier_name,reference,total_cost,created_at").eq("business_id",shop.id).order("created_at",{ascending:false}).limit(30),
-  db.from("supplier_purchase_items").select("purchase_id,product_name,sales_unit,purchase_quantity,purchase_unit,conversion_factor,stock_added,total_cost,cost_per_sales_unit").eq("business_id",shop.id).order("created_at",{ascending:true}).limit(3000)
+  db.from("supplier_purchase_items").select("purchase_id,product_name,sales_unit,purchase_quantity,purchase_unit,conversion_factor,stock_added,total_cost,cost_per_sales_unit").eq("business_id",shop.id).order("created_at",{ascending:false}).limit(3000)
  ]);
  if(movesResult.error||purchasesResult.error||itemsResult.error){const failure=movesResult.error||purchasesResult.error||itemsResult.error;notify("No se pudo cargar el historial: "+failure.message);const host=$("#modal .modal-content");if(host){host.innerHTML='<div class="empty-products"><h3>No pudimos cargar el historial</h3><p>'+esc(failure.message)+'</p><button type="button" class="btn btn-outline" id="retryInventoryHistory">Reintentar</button></div>';host.querySelector("#retryInventoryHistory")?.addEventListener("click",()=>inventoryHistoryModal(shop))}return}
  const labels={initial:"Existencia inicial",purchase:"Compra",sale:"Venta",cancellation:"Cancelación",adjustment:"Ajuste manual",waste:"Merma",return:"Devolución"};
