@@ -982,7 +982,7 @@ async function manageBusinessMembers(shop,screen){
 }
 
 
-async function supplierPurchaseModal(shop,screen,products){return window.CercaSvSellerInventory.create({db,$,esc,money,modal,notify,unitLabel,formatQuantity,unitStep,load,renderBusinessPage}).supplierPurchaseModal(shop,screen,products)}
+async function supplierPurchaseModal(shop,screen,products){return window.CercaSvSellerInventory.create({db,$,esc,money,modal,notify,unitLabel,formatQuantity,unitStep,load,renderBusinessPage,createProductFromInventory:(name,onSaved)=>productForm(shop,{stock:0,nombre:name,onSaved})}).supplierPurchaseModal(shop,screen,products)}
 async function manualInventoryMovementModal(shop,products,screen){return window.CercaSvSellerInventory.create({db,$,esc,money,modal,notify,unitLabel,formatQuantity,unitStep,load,renderBusinessPage}).manualInventoryMovementModal(shop,products,screen)}
 async function inventoryHistoryModal(shop){return window.CercaSvSellerInventory.create({db,$,esc,money,modal,notify,unitLabel,formatQuantity,unitStep,load,renderBusinessPage}).inventoryHistoryModal(shop)}
 
