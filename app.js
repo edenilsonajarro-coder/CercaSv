@@ -472,18 +472,33 @@ function organizeBusinessWorkspace(root,shop,list,sales,pending,permissions,scre
  }
  if(permissions.canViewStats)performance.insertAdjacentHTML("beforeend",'<div id="businessPerformanceContent"><div class="business-performance-card"><div class="business-performance-icon">↗</div><div><b>Estadísticas de ventas</b><p>Ventas entregadas, pedidos, ticket promedio y productos más vendidos. Las ventas no equivalen a ganancias.</p></div><button type="button" class="btn btn-primary" id="businessOpenAnalytics">Cargar rendimiento</button></div></div>');
  else performance.insertAdjacentHTML("beforeend",'<p class="business-section-empty">Tu rol no tiene acceso a las estadísticas.</p>');
- const homeActions=document.createElement("div");homeActions.className="business-shortcuts business-shortcuts-enhanced business-home-quick-actions";
- const quickActions=[
-  purchaseButton?{id:"purchase",icon:"▤",title:"Registrar compra",description:"Añade existencias de proveedor.",run:()=>supplierPurchaseModal(shop,screen,list)}:null,
-  movementButton?{id:"movement",icon:"↕",title:"Ajustar inventario",description:"Registra mermas o correcciones.",run:()=>manualInventoryMovementModal(shop,list,screen)}:null,
-  previewButton?{id:"preview",icon:"◉",title:"Ver tienda pública",description:"Comprueba cómo te ven los compradores.",run:()=>openStore(shop.id)}:null
- ].filter(Boolean);
- quickActions.forEach(action=>{
-  const button=document.createElement("button");button.type="button";button.className="business-shortcut business-home-quick-action";button.dataset.homeQuickAction=action.id;
-  button.innerHTML='<span aria-hidden="true">'+action.icon+'</span><b>'+esc(action.title)+'</b><small>'+esc(action.description)+'</small>';
-  button.addEventListener("click",()=>action.run?.());homeActions.append(button);
- });
- if(homeActions.children.length){const heading=document.createElement("div");heading.className="business-section-heading";heading.innerHTML='<div><h2>Accesos rápidos</h2><p>Atajos para las tareas frecuentes de tu tienda</p></div>';home.append(heading,homeActions)}
+ const teamSection=document.createElement("section");teamSection.className="business-home-team";
+ teamSection.innerHTML='<div class="business-home-block-heading"><div><b>Equipo y reparto</b><small>Personas autorizadas para trabajar con tu negocio</small></div></div><div class="business-home-team-content"><p class="business-home-team-loading">Consultando equipo y disponibilidad…</p></div>';
+ home.append(teamSection);
+ (async()=>{
+  const host=teamSection.querySelector(".business-home-team-content");
+  const canManage=["owner","admin"].includes(shop?._membershipRole);
+  const mode=String(shop?.delivery_dispatch_mode||"open");
+  const modeLabel={open:"Flota CercaSV",team:"Repartidores de tu negocio",mixed:"Flota mixta"}[mode]||"Modalidad no definida";
+  let couriers=[],presence=[];
+  try{
+   const {data,error}=await db.from("business_memberships").select("id,user_id,active").eq("business_id",shop.id).eq("role","courier");
+   if(error)throw error;
+   couriers=(data||[]).filter(x=>x.active);
+   const ids=couriers.map(x=>x.user_id);
+   if(ids.length){
+    const result=await db.from("courier_presence").select("user_id,is_online,is_available,last_seen").in("user_id",ids);
+    if(result.error)throw result.error;
+    presence=result.data||[];
+   }
+   const online=couriers.filter(c=>{const p=presence.find(x=>String(x.user_id)===String(c.user_id));return p?.is_online&&p?.is_available&&p?.last_seen&&Date.now()-new Date(p.last_seen).getTime()<90000}).length;
+   host.innerHTML='<div class="business-home-team-stats"><div><strong>'+couriers.length+'</strong><span>Repartidores locales activos</span></div><div><strong>'+online+'</strong><span>Conectados y disponibles</span></div></div><div class="business-home-team-mode"><span>Modalidad de reparto</span><b>'+esc(modeLabel)+'</b></div><p class="business-home-team-note">'+(couriers.length?'Tu negocio tiene '+couriers.length+' repartidor(es) local(es) asignado(s).':'Todavía no has agregado un repartidor local a este negocio.')+'</p>'+(canManage?'<button type="button" class="btn btn-primary" id="businessManageCouriers">'+(couriers.length?"Gestionar equipo y repartidores":"＋ Configurar repartidor local")+'</button>':'');
+   host.querySelector("#businessManageCouriers")?.addEventListener("click",()=>manageBusinessMembers(shop,screen));
+  }catch(error){
+   host.innerHTML='<p class="business-home-team-note">No se pudo consultar el equipo: '+esc(error.message||"Error de conexión")+'</p>'+(canManage?'<button type="button" class="btn btn-outline" id="businessManageCouriers">Gestionar equipo</button>':'');
+   host.querySelector("#businessManageCouriers")?.addEventListener("click",()=>manageBusinessMembers(shop,screen));
+  }
+ })();
  [addButton,brandButton,previewButton,membersButton].filter(Boolean).forEach(button=>button.remove());
  shortcuts.remove();
  [home,products,orders,inventory,performance].forEach(panel=>root.append(panel));
