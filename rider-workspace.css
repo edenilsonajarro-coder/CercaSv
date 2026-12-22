@@ -184,3 +184,34 @@ body[data-workspace="repartidor"] .desktop-workspace-nav{display:grid;grid-templ
  .rider-active-deliveries-heading{align-items:flex-start;flex-direction:column;gap:5px}
  .rider-active-deliveries-heading>small{text-align:left}
 }
+
+
+/* Directorio de negocios del Rider */
+.rider-business-directory{display:grid;gap:14px}
+.rider-business-directory-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.rider-business-directory-head h2{margin:5px 0;color:#1e344a;font-size:20px}
+.rider-business-directory-head p{margin:0;color:#718096;font-size:12px;line-height:1.5}
+.rider-business-map-wrap{display:grid;gap:8px;padding:12px;border:1px solid #dce8e1;border-radius:16px;background:#fff}
+.rider-business-map-wrap .rider-navigation-map{height:340px;margin:0}
+.rider-business-map-empty{display:grid;place-items:center;min-height:170px;padding:20px;color:#708075;font-size:12px;text-align:center}
+.rider-business-list{display:grid;gap:9px}
+.rider-business-card{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #e1e9e4;border-radius:14px;background:#fff}
+.rider-business-card-icon{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:12px;background:#eaf4ee;color:#286b50;font-size:22px}
+.rider-business-card-copy{display:grid;gap:3px;flex:1;min-width:0}
+.rider-business-card-copy>b{color:#263d50;font-size:13px}
+.rider-business-card-copy>span{color:#47775e;font-size:11px;font-weight:700}
+.rider-business-card-copy>small{color:#8190a0;font-size:10px;line-height:1.4}
+.rider-business-card>.btn{flex:0 0 auto;font-size:10px}
+.rider-business-no-location{color:#8793a1;font-size:10px}
+.rider-business-empty,.rider-business-loading{display:grid;justify-items:center;gap:7px;padding:22px 14px;border:1px dashed #d8e2e9;border-radius:14px;background:#fff;text-align:center}
+.rider-business-empty>span{color:#4d8b6c;font-size:26px}
+.rider-business-empty>b{color:#34495b;font-size:13px}
+.rider-business-empty>p,.rider-business-loading>p{margin:0;color:#8190a0;font-size:11px;line-height:1.5}
+@media(max-width:520px){
+ .rider-business-directory-head{align-items:stretch;flex-direction:column}
+ .rider-business-directory-head>.btn{width:100%;justify-content:center}
+ .rider-business-map-wrap{padding:8px}
+ .rider-business-map-wrap .rider-navigation-map{height:280px}
+ .rider-business-card{align-items:flex-start;gap:9px;padding:11px}
+ .rider-business-card>.btn{padding:8px;font-size:10px}
+}
