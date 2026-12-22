@@ -215,3 +215,62 @@ body[data-workspace="repartidor"] .desktop-workspace-nav{display:grid;grid-templ
  .rider-business-card{align-items:flex-start;gap:9px;padding:11px}
  .rider-business-card>.btn{padding:8px;font-size:10px}
 }
+
+
+/* Fases 1 y 2 · jornada y tarjetas operativas */
+.courier-presence-card-v2{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:13px;min-width:min(100%,350px);padding:16px;border:1px solid #d9e7df;border-radius:17px;background:#fff;box-shadow:0 8px 24px rgba(31,67,49,.055)}
+.courier-presence-main{display:flex;align-items:flex-start;gap:11px}
+.courier-presence-main .courier-presence-indicator{flex:0 0 10px;width:10px;height:10px;margin-top:5px;border-radius:50%;background:#d39a3e;box-shadow:0 0 0 4px #fbf2df}
+.courier-presence-main .courier-presence-indicator.is-active{background:#319568;box-shadow:0 0 0 4px #e5f3eb}
+.courier-presence-main .courier-presence-indicator.is-paused{background:#d39a3e;box-shadow:0 0 0 4px #fbf2df}
+.courier-presence-main .courier-presence-indicator.is-idle{background:#8995a1;box-shadow:0 0 0 4px #edf0f3}
+.courier-presence-copy{display:grid;gap:5px;min-width:0;flex:1}
+.courier-presence-title-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.courier-presence-title-row>b{color:#1e344a;font-size:14px}
+.courier-presence-title-row>span{padding:4px 7px;border-radius:20px;font-size:9px;font-weight:850;letter-spacing:.35px}
+.courier-presence-state.is-active{background:#e7f4eb;color:#27734f}
+.courier-presence-state.is-paused{background:#fff3df;color:#96651a}
+.courier-presence-state.is-idle{background:#edf1f4;color:#667687}
+.courier-presence-copy>small{color:#788696;font-size:10px;line-height:1.45}
+.courier-work-not-started{display:flex;align-items:center;gap:10px;padding:11px;border-radius:11px;background:#f5f7f8}
+.courier-work-not-started-icon{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:9px;background:#e9eef1;color:#526b7c;font-size:18px}
+.courier-work-not-started>div{display:grid;gap:3px}
+.courier-work-not-started b{color:#405365;font-size:11px}
+.courier-work-not-started small{color:#82909c;font-size:10px;line-height:1.4}
+.courier-work-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.courier-work-stat{display:grid;gap:4px;padding:11px;border:1px solid #e5eee8;border-radius:11px;background:#f7faf8}
+.courier-work-stat small{color:#758394;font-size:10px;line-height:1.35}
+.courier-work-stat strong{color:#215e45;font-size:19px;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.courier-work-stat.is-pause-time{border-color:#f0e5cf;background:#fffaf1}
+.courier-work-stat.is-pause-time strong{color:#94651d}
+.courier-presence-card-v2 .courier-presence-actions{display:flex;gap:8px;flex-wrap:wrap}
+.courier-presence-card-v2 .courier-presence-actions .btn{flex:1 1 130px;min-height:39px;justify-content:center;font-size:11px}
+.courier-delivery-card{display:grid;gap:0;overflow:hidden;border:1px solid #dfe8e3;border-radius:16px;background:#fff;box-shadow:0 5px 18px rgba(31,67,49,.035)}
+.courier-delivery-card .courier-delivery-card-head{align-items:center;padding:14px 15px;border-bottom:1px solid #edf1ee}
+.courier-delivery-card .courier-delivery-card-head>div{display:grid;gap:4px}
+.courier-delivery-card .courier-delivery-card-head>div>small{color:#83908b;font-size:9px;font-weight:850;letter-spacing:.8px}
+.courier-delivery-card .courier-delivery-card-head>div>b{color:#20394c;font-size:15px;letter-spacing:.15px}
+.courier-delivery-card .courier-status-badge{padding:6px 9px;border-radius:20px;font-size:10px;font-weight:850;white-space:nowrap}
+.courier-delivery-card .courier-delivery-customer,.courier-delivery-card .courier-delivery-products{display:grid;gap:7px;margin:0;padding:14px 15px;border-bottom:1px solid #edf1ee}
+.courier-delivery-card .courier-delivery-customer>b,.courier-delivery-card .courier-delivery-products>b{color:#47745b;font-size:9px;font-weight:850;letter-spacing:.65px}
+.courier-delivery-card .courier-delivery-customer>span,.courier-delivery-card .courier-delivery-customer>a{color:#405365;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.courier-delivery-card .courier-delivery-customer>span:nth-of-type(2){color:#263d50;font-weight:650}
+.courier-delivery-card .courier-delivery-products ul{display:grid;gap:5px;margin:0;padding-left:17px;color:#536577;font-size:11px;line-height:1.45}
+.courier-delivery-card .courier-navigation-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:4px}
+.courier-delivery-card .courier-navigation-links .btn{justify-content:center;min-width:0;padding:9px 7px;font-size:10px}
+.courier-delivery-card .seller-order-note{margin:10px 14px 0;padding:10px 11px;border-radius:10px;background:#f7f9f8}
+.courier-delivery-card .seller-order-date{display:block;margin:12px 15px 0;color:#87938e;font-size:9px}
+.courier-delivery-card .courier-delivery-actions{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:13px 15px;background:#fafcfb;border-top:1px solid #edf1ee}
+.courier-delivery-card .courier-delivery-actions .btn{flex:1 1 145px;min-height:39px;justify-content:center;font-size:10px}
+.courier-delivery-card .courier-tracking-active{display:flex;align-items:center;color:#27734f;font-size:10px;font-weight:800}
+@media(max-width:700px){
+ .courier-presence-card-v2{min-width:0;width:100%;padding:13px}
+ .courier-work-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .courier-delivery-card .courier-delivery-card-head,.courier-delivery-card .courier-delivery-customer,.courier-delivery-card .courier-delivery-products{padding:12px}
+ .courier-delivery-card .courier-delivery-actions{padding:11px 12px}
+}
+@media(max-width:390px){
+ .courier-work-stats{grid-template-columns:1fr}
+ .courier-delivery-card .courier-navigation-links{grid-template-columns:1fr}
+ .courier-delivery-card .courier-delivery-actions .btn{flex-basis:100%}
+}
