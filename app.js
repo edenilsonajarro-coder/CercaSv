@@ -345,10 +345,10 @@ async function courierPanel(){
   const trackingByOrder=new Map();
   if(rows.length){const {data:trackingRows,error:trackingError}=await db.from("order_tracking").select("order_id,status,updated_at,expires_at").in("order_id",rows.map(r=>r.order_id));if(trackingError)console.warn("Courier tracking:",trackingError.message);(trackingRows||[]).forEach(row=>trackingByOrder.set(String(row.order_id),row))}
   if(!rows.length){host.innerHTML='<div class="empty-products"><h3>No tienes repartos asignados</h3><p>Cuando un negocio te asigne una entrega, aparecerá aquí.</p><button type="button" class="btn btn-outline" id="courierRefresh">Actualizar</button></div>';$("#courierRefresh")?.addEventListener("click",render);return}
-  const labels={assigned:"Asignado",accepted:"Aceptado",picked_up:"Pedido recogido",delivered:"Entregado",incident:"Incidencia",cancelled:"Cancelado"};
+  const labels={assigned:"Asignado",accepted:"Aceptado",picked_up:"Pedido recogido",delivered:"Entregado",incident:"Incidencia",rejected:"Rechazado",cancelled:"Cancelado"};
   host.innerHTML='<div class="seller-orders-toolbar"><b>'+rows.length+' asignación(es)</b><button type="button" class="btn btn-outline" id="courierRefresh">Actualizar</button></div>'+rows.map(r=>{
-   const next=r.assignment_status==="assigned"?["accepted","incident"]:r.assignment_status==="accepted"?(r.order_status==="en_camino"?["picked_up","incident"]:["incident"]):r.assignment_status==="picked_up"?["delivered","incident"]:[];
-   const buttons=next.map(st=>'<button type="button" class="btn '+(st==="incident"?"btn-outline":"btn-primary")+'" data-courier-status="'+st+'" data-assignment="'+esc(r.assignment_id)+'">'+({accepted:"Aceptar reparto",picked_up:"Confirmar recogida",delivered:"Marcar entregado",incident:"Reportar incidencia"}[st])+'</button>').join("");
+   const next=r.assignment_status==="assigned"?["accepted","rejected","incident"]:r.assignment_status==="accepted"?(r.order_status==="en_camino"?["picked_up","incident"]:["incident"]):r.assignment_status==="picked_up"?["delivered","incident"]:[];
+   const buttons=next.map(st=>'<button type="button" class="btn '+(st==="incident"||st==="rejected"?"btn-outline":"btn-primary")+'" data-courier-status="'+st+'" data-assignment="'+esc(r.assignment_id)+'">'+({accepted:"Aceptar reparto",rejected:"Rechazar reparto",picked_up:"Confirmar recogida",delivered:"Marcar entregado",incident:"Reportar incidencia"}[st])+'</button>').join("");
    const items=Array.isArray(r.items)?r.items.map(x=>'<li>'+esc(x.nombre_producto)+' × '+formatQuantity(x.cantidad,x.unidad_medida)+'</li>').join(""):"";
    const address=[r.direccion_texto,r.colonia,r.municipio,r.departamento].filter(Boolean).join(", ");
    const tracking=trackingByOrder.get(String(r.order_id)),trackingActive=tracking?.status==="active"&&new Date(tracking.expires_at).getTime()>Date.now();
@@ -361,12 +361,12 @@ async function courierPanel(){
   host.querySelectorAll("[data-courier-status]").forEach(button=>button.addEventListener("click",async()=>{
    const next=button.dataset.courierStatus;
    let note=null;
-   if(next==="incident"){note=prompt("Describe brevemente la incidencia:");if(note===null)return;if(!note.trim()){notify("Debes describir la incidencia.");return}}
+   if(next==="incident"||next==="rejected"){note=prompt(next==="rejected"?"Indica por qué rechazas este reparto:":"Describe brevemente la incidencia:");if(note===null)return;if(!note.trim()){notify(next==="rejected"?"Debes indicar el motivo del rechazo.":"Debes describir la incidencia.");return}}
    button.disabled=true;
    const {error}=await db.rpc("cercasv_update_delivery_assignment",{p_assignment_id:button.dataset.assignment,p_new_status:next,p_notes:note});
    if(error){notify(error.message||"No se pudo actualizar el reparto.");button.disabled=false;return}
    if(next==="delivered"){const assignment=await db.from("delivery_assignments").select("order_id").eq("id",button.dataset.assignment).maybeSingle();stopOrderLocationWatch(assignment.data?.order_id)}
-   notify(({accepted:"Reparto aceptado",picked_up:"Recogida confirmada",delivered:"Entrega completada",incident:"Incidencia registrada"})[next]);
+   notify(({accepted:"Reparto aceptado",rejected:"Reparto rechazado. El negocio podrá asignarlo a otra persona.",picked_up:"Recogida confirmada",delivered:"Entrega completada",incident:"Incidencia registrada"})[next]);
    await render();
   }));
  };
