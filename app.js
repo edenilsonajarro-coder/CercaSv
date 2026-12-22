@@ -321,9 +321,11 @@ async function enforcePasswordChange(){
  form.addEventListener("submit",async e=>{e.preventDefault();const data=new FormData(form),password=String(data.get("password")||"");if(password!==String(data.get("confirm")||"")){error.textContent="Las contraseñas no coinciden.";return}button.disabled=true;button.textContent="Actualizando…";try{const {data:result,error:failure}=await db.functions.invoke("cercasv-admin-password-reset",{body:{action:"complete_password_change",password}});if(failure||!result?.success)throw new Error(result?.error||failure?.message||"No se pudo guardar la contraseña.");await stopCourierPresence();await db.auth.signOut();user=null;profile=null;profileLoaded=false;passwordGateActive=false;root.remove();updateNav();authModal("login")}catch(err){error.textContent=err.message||"No se pudo guardar la contraseña.";button.disabled=false;button.textContent="Guardar mi contraseña"}});
 }
 
-let courierPresenceHeartbeat=null,courierPresenceAvailable=false;
+let courierPresenceHeartbeat=null,courierPresenceAvailable=false,courierDeliveryRealtimeChannel=null,courierDeliveryRefreshTimer=null;
 async function stopCourierPresence(){
  if(courierPresenceHeartbeat){clearInterval(courierPresenceHeartbeat);courierPresenceHeartbeat=null}
+ if(courierDeliveryRefreshTimer){clearTimeout(courierDeliveryRefreshTimer);courierDeliveryRefreshTimer=null}
+ if(courierDeliveryRealtimeChannel){db.removeChannel(courierDeliveryRealtimeChannel);courierDeliveryRealtimeChannel=null}
  if(user){try{await db.rpc("cercasv_set_courier_presence",{p_is_online:false,p_is_available:false})}catch(error){console.warn("Courier offline:",error?.message||error)}}
 }
 async function courierPanel(){
@@ -371,6 +373,14 @@ async function courierPanel(){
   }));
  };
  await render();
+ if(courierDeliveryRealtimeChannel)db.removeChannel(courierDeliveryRealtimeChannel);
+ courierDeliveryRealtimeChannel=db.channel("courier-deliveries-live-"+String(user.id))
+  .on("postgres_changes",{event:"*",schema:"public",table:"delivery_assignments",filter:"courier_id=eq."+user.id},()=>{
+   if(activeWorkspace!=="repartidor"||!document.querySelector("#courierAssignments"))return;
+   if(courierDeliveryRefreshTimer)clearTimeout(courierDeliveryRefreshTimer);
+   courierDeliveryRefreshTimer=setTimeout(()=>{courierDeliveryRefreshTimer=null;if(activeWorkspace==="repartidor"&&document.querySelector("#courierAssignments"))render()},500);
+  })
+  .subscribe(status=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Courier deliveries Realtime:",status)});
 }
 
 function persistWorkspaceState(){workspaceState.save({workspace:activeWorkspace,tab:activeWorkspaceTab,businessSection:activeBusinessSection})}
