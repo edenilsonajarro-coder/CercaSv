@@ -394,14 +394,18 @@ function defaultWorkspaceForUser(){return workspaceState.defaultWorkspace(hasRol
 async function restoreSavedWorkspace(){
  if(!workspaceRestorePending||!profileLoaded)return;
  workspaceRestorePending=false;
- if(!user){activeWorkspace="comprador";activeWorkspaceTab="inicio";activeBusinessSection="inicio";showPage("home");renderWorkspaceNav();persistWorkspaceState();return}
- if(!workspaceAllowed(activeWorkspace)){activeWorkspace=defaultWorkspaceForUser();activeWorkspaceTab=WORKSPACE_TABS[activeWorkspace][0]}
- if(!WORKSPACE_TABS[activeWorkspace]?.includes(activeWorkspaceTab))activeWorkspaceTab=WORKSPACE_TABS[activeWorkspace][0];
- if(activeWorkspace==="vendedor"){activeBusinessSection=allowedBusinessSection(savedWorkspaceState.businessSection||activeWorkspaceTab);activeWorkspaceTab=activeBusinessSection;showPage("business");renderWorkspaceNav()}
- else if(activeWorkspace==="admin"){renderWorkspaceNav();if(activeWorkspaceTab==="cuenta")showPage("account");else{const tab={negocios:"shops",productos:"products",pedidos:"orders",usuarios:"users"}[activeWorkspaceTab]||"shops";await adminPanel(tab)}}
- else if(activeWorkspace==="repartidor"){renderWorkspaceNav();if(activeWorkspaceTab==="cuenta")showPage("account");else await courierPanel()}
- else{renderWorkspaceNav();if(activeWorkspaceTab==="pedidos")showPage("orders");else if(activeWorkspaceTab==="cuenta")showPage("account");else showPage("home")}
- persistWorkspaceState();
+ try{
+  if(!user){activeWorkspace="comprador";activeWorkspaceTab="inicio";activeBusinessSection="inicio";showPage("home");renderWorkspaceNav();persistWorkspaceState();return}
+  if(!workspaceAllowed(activeWorkspace)){activeWorkspace=defaultWorkspaceForUser();activeWorkspaceTab=WORKSPACE_TABS[activeWorkspace][0]}
+  if(!WORKSPACE_TABS[activeWorkspace]?.includes(activeWorkspaceTab))activeWorkspaceTab=WORKSPACE_TABS[activeWorkspace][0];
+  if(activeWorkspace==="vendedor"){activeBusinessSection=allowedBusinessSection(savedWorkspaceState.businessSection||activeWorkspaceTab);activeWorkspaceTab=activeBusinessSection;showPage("business");renderWorkspaceNav()}
+  else if(activeWorkspace==="admin"){renderWorkspaceNav();if(activeWorkspaceTab==="cuenta")showPage("account");else{const tab={negocios:"shops",productos:"products",pedidos:"orders",usuarios:"users"}[activeWorkspaceTab]||"shops";await adminPanel(tab)}}
+  else if(activeWorkspace==="repartidor"){renderWorkspaceNav();if(activeWorkspaceTab==="cuenta")showPage("account");else await courierPanel()}
+  else{renderWorkspaceNav();if(activeWorkspaceTab==="pedidos")showPage("orders");else if(activeWorkspaceTab==="cuenta")showPage("account");else showPage("home")}
+  persistWorkspaceState();
+ }finally{
+  document.body.classList.remove("workspace-booting");
+ }
 }
 function workspaceSelector(){
  if(!user){authModal();return}
