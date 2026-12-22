@@ -154,3 +154,33 @@ body[data-workspace="repartidor"] .desktop-workspace-nav{display:grid;grid-templ
 .rider-daily-summary-grid article strong{color:#245b43;font-size:19px;font-variant-numeric:tabular-nums}
 .rider-daily-summary-error{grid-column:1/-1;margin:0;color:#8b5a36;font-size:11px;line-height:1.5}
 @media(max-width:520px){.rider-daily-summary{padding:12px}.rider-daily-summary-grid{gap:6px}.rider-daily-summary-grid article{padding:9px 7px}.rider-daily-summary-grid article strong{font-size:16px}}
+
+
+/* Jerarquía visual del espacio Trabajo */
+.courier-workspace{display:grid;gap:16px}
+.courier-page-heading{align-items:start}
+.courier-page-heading>div:first-child{min-width:0}
+.courier-work-overview{display:grid;gap:13px;margin:0;padding:16px;border:1px solid #dce8e1;border-radius:17px;background:linear-gradient(145deg,#f8fbf9,#fff)}
+.courier-work-overview>header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.courier-work-overview>header h2{margin:5px 0;color:#1e344a;font-size:19px;letter-spacing:-.25px}
+.courier-work-overview>header p{max-width:500px;margin:0;color:#718096;font-size:11px;line-height:1.5}
+.courier-work-overview>header .btn{flex:0 0 auto;font-size:11px;white-space:nowrap}
+.courier-work-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.courier-work-metrics article{padding:12px 13px;border:1px solid #e8efeb;background:#fff}
+.courier-work-metrics article strong{font-size:25px;font-variant-numeric:tabular-nums}
+.courier-work-metrics article span{font-size:10px;font-weight:700}
+.rider-active-deliveries-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:5px 0 -5px;padding:2px 1px}
+.rider-active-deliveries-heading>div{display:flex;align-items:center;gap:9px;min-width:0}
+.rider-active-deliveries-heading b{color:#253b4d;font-size:14px}
+.rider-active-deliveries-heading span{padding:4px 8px;border-radius:20px;background:#eaf4ee;color:#286b50;font-size:10px;font-weight:800;white-space:nowrap}
+.rider-active-deliveries-heading>small{color:#8793a1;font-size:10px;text-align:right}
+.courier-workspace .courier-delivery-card[hidden]{display:none!important}
+.courier-workspace .courier-delivery-card{margin:0}
+.courier-workspace .courier-list-toolbar{margin:0}
+@media(max-width:700px){
+ .courier-work-overview{padding:13px}
+ .courier-work-overview>header{display:grid}
+ .courier-work-overview>header .btn{width:100%;justify-content:center}
+ .rider-active-deliveries-heading{align-items:flex-start;flex-direction:column;gap:5px}
+ .rider-active-deliveries-heading>small{text-align:left}
+}
