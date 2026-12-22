@@ -100,3 +100,45 @@ body[data-workspace="repartidor"] .desktop-workspace-nav{display:grid;grid-templ
  .courier-presence-actions{width:100%}
  .courier-presence-actions .btn{flex:1}
 }
+
+
+/* Historial de jornadas Rider */
+.rider-work-history{display:grid;gap:13px;margin-top:18px}
+.rider-work-history>header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rider-work-history>header h2{margin:5px 0;color:#1e344a;font-size:20px}
+.rider-work-history>header p{margin:0;color:#718096;font-size:12px;line-height:1.45}
+.rider-work-history>header .btn{flex:0 0 auto;font-size:11px}
+.rider-work-history-content{display:grid;gap:10px}
+.rider-work-history-session{display:grid;gap:12px;padding:14px;border:1px solid #e1e9ef;border-radius:14px;background:#fff}
+.rider-work-history-session-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.rider-work-history-session-head>div{display:grid;gap:4px;min-width:0}
+.rider-work-history-session-head>div>b{color:#253b4d;font-size:13px}
+.rider-work-history-session-head>div>small{color:#8190a0;font-size:10px}
+.rider-work-history-status{padding:5px 9px;border-radius:20px;font-size:10px;font-weight:800;white-space:nowrap}
+.rider-work-history-status.is-active{background:#e6f4eb;color:#246b47}
+.rider-work-history-status.is-paused{background:#fff4df;color:#96651a}
+.rider-work-history-status.is-ended{background:#edf1f5;color:#5e6d7d}
+.rider-work-history-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rider-work-history-stats>div{display:grid;gap:4px;padding:10px;border-radius:10px;background:#f5f8fa}
+.rider-work-history-stats small{color:#788797;font-size:10px}
+.rider-work-history-stats strong{color:#1f3c52;font-size:16px;font-variant-numeric:tabular-nums}
+.rider-work-history-last-reason{margin:0;color:#647386;font-size:11px;line-height:1.5}
+.rider-work-history-session details{border-top:1px solid #edf1f4;padding-top:10px}
+.rider-work-history-session summary{color:#345b49;font-size:11px;font-weight:800;cursor:pointer}
+.rider-work-history-session ol{display:grid;gap:12px;margin:13px 0 2px;padding:0;list-style:none}
+.rider-work-history-session li{display:flex;gap:9px;align-items:flex-start}
+.rider-work-history-dot{flex:0 0 8px;width:8px;height:8px;margin-top:4px;border-radius:50%;background:#4c9870}
+.rider-work-history-session li>div{display:grid;gap:3px;min-width:0}
+.rider-work-history-session li b{color:#34495b;font-size:11px}
+.rider-work-history-session li small{color:#8793a1;font-size:10px}
+.rider-work-history-session li p{margin:2px 0 0;color:#657587;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+.rider-work-history-no-events{color:#8793a1;font-size:10px}
+.rider-work-history-empty{display:grid;justify-items:center;gap:6px;padding:24px 14px;border:1px dashed #d8e2e9;border-radius:14px;background:#fff;text-align:center}
+.rider-work-history-empty>span{color:#4d8b6c;font-size:26px}
+.rider-work-history-empty>b{color:#34495b;font-size:13px}
+.rider-work-history-empty>p{margin:0;color:#8190a0;font-size:11px}
+@media(max-width:520px){
+ .rider-work-history>header{align-items:flex-start;flex-direction:column}
+ .rider-work-history>header .btn{width:100%;justify-content:center}
+ .rider-work-history-session{padding:12px}
+}
