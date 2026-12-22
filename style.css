@@ -3061,3 +3061,44 @@ body.workspace-booting>footer{visibility:hidden}
 body.workspace-booting:before{content:"";position:fixed;inset:0;z-index:99998;background:var(--page-bg,#f5f7fa)}
 body.workspace-booting:after{content:"";position:fixed;z-index:99999;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border:3px solid #d8e2ec;border-top-color:#2d7658;border-radius:50%;animation:cercasv-workspace-boot-spin .8s linear infinite}
 @keyframes cercasv-workspace-boot-spin{to{transform:rotate(360deg)}}
+
+
+/* CercaSV Rider · espacio independiente y navegación operativa */
+body[data-workspace="repartidor"] .courier-workspace{width:min(100%,1180px);margin:0 auto;padding:clamp(16px,2.5vw,28px) 0 34px}
+.courier-page-heading{display:grid;gap:18px;margin-bottom:20px}
+.courier-page-heading h1{margin:5px 0 4px;color:#18324a;font-size:clamp(25px,3vw,34px);letter-spacing:-.035em}
+.courier-page-heading p{margin:0;color:#718096;font-size:13px;line-height:1.5}
+.courier-eyebrow{color:#247a59;font-size:10px;font-weight:850;letter-spacing:.13em}
+.courier-presence-card{display:flex;align-items:center;gap:11px;min-width:0;padding:13px 15px;border:1px solid #e1e9ef;border-radius:15px;background:#fff;box-shadow:0 5px 18px rgba(24,50,74,.045)}
+.courier-presence-card>div{display:grid;gap:3px;flex:1;min-width:0}
+.courier-presence-card b{color:#24384d;font-size:12px}
+.courier-presence-card small{color:#77879a;font-size:11px;line-height:1.35}
+.courier-presence-card .btn{min-height:36px;padding:8px 13px;font-size:11px}
+.courier-presence-indicator{width:10px;height:10px;flex:0 0 10px;border-radius:50%;background:#a5afba}
+.courier-presence-indicator.is-available{background:#22a06b;box-shadow:0 0 0 4px rgba(34,160,107,.12)}
+.courier-presence-indicator.is-paused{background:#d49a3a;box-shadow:0 0 0 4px rgba(212,154,58,.12)}
+.courier-list-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 12px}
+.courier-list-toolbar>div{display:grid;gap:4px}
+.courier-list-toolbar b{color:#23384d;font-size:14px}
+.courier-list-toolbar small{color:#8190a1;font-size:11px}
+.courier-list-toolbar .btn{min-height:36px;white-space:nowrap}
+.courier-delivery-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.courier-delivery-card{align-content:start;gap:13px;margin:0;padding:16px;border-color:#e3eaf0;border-radius:16px;box-shadow:0 5px 18px rgba(24,50,74,.045)}
+.courier-delivery-card .seller-order-top>div{display:grid;gap:3px}
+.courier-delivery-card .seller-order-top>div small{color:#8997a7;font-size:9px;font-weight:800;letter-spacing:.1em}
+.courier-delivery-card .seller-order-top>div b{color:#1d3852;font-size:14px}
+.courier-status-badge{display:inline-flex;align-items:center;justify-content:center;padding:6px 9px;border-radius:20px;background:#edf2f6;color:#52647a;font-size:10px;font-weight:800;white-space:nowrap}
+.courier-status-badge.is-assigned{background:#fff4df;color:#93611a}
+.courier-status-badge.is-accepted,.courier-status-badge.is-picked_up{background:#eaf2ff;color:#285e9b}
+.courier-status-badge.is-delivered{background:#e8f6ed;color:#267348}
+.courier-status-badge.is-incident,.courier-status-badge.is-rejected,.courier-status-badge.is-cancelled{background:#fff0ef;color:#a64a43}
+.courier-delivery-card .seller-order-section{font-size:12px}
+.courier-delivery-card .business-shortcuts{display:flex;flex-wrap:wrap;gap:8px;padding-top:3px}
+.courier-delivery-card .business-shortcuts .btn{flex:1 1 145px;min-height:38px}
+.courier-empty-state{display:grid;justify-items:center;gap:9px;padding:34px 18px;border:1px dashed #d8e2e9;border-radius:16px;background:#fff;text-align:center}
+.courier-empty-state>span{font-size:34px}
+.courier-empty-state h2{margin:0;color:#263d53;font-size:17px}
+.courier-empty-state p{max-width:390px;margin:0 0 7px;color:#78889a;font-size:12px;line-height:1.55}
+@media(min-width:760px){.courier-page-heading{grid-template-columns:minmax(0,1fr) minmax(300px,390px);align-items:center}}
+@media(max-width:700px){body[data-workspace="repartidor"] .courier-workspace{padding:15px 0 26px}.courier-delivery-list{grid-template-columns:minmax(0,1fr)}.courier-delivery-card{padding:14px}.courier-list-toolbar{align-items:flex-start}.courier-list-toolbar small{max-width:230px}}
+@media(max-width:380px){.courier-presence-card{gap:8px;padding:11px}.courier-presence-card .btn{padding-inline:10px}.courier-delivery-card .business-shortcuts .btn{flex-basis:100%}}
