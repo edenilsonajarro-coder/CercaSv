@@ -142,3 +142,15 @@ body[data-workspace="repartidor"] .desktop-workspace-nav{display:grid;grid-templ
  .rider-work-history>header .btn{width:100%;justify-content:center}
  .rider-work-history-session{padding:12px}
 }
+
+
+/* Resumen diario de trabajo Rider */
+.rider-daily-summary{display:grid;gap:12px;margin:16px 0 0;padding:15px;border:1px solid #dce8e1;border-radius:15px;background:#fff}
+.rider-daily-summary>header h2{margin:5px 0;color:#1e344a;font-size:19px}
+.rider-daily-summary>header p{margin:0;color:#718096;font-size:11px;line-height:1.45}
+.rider-daily-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.rider-daily-summary-grid article{display:grid;gap:5px;min-width:0;padding:11px;border-radius:11px;background:#f4f8f5}
+.rider-daily-summary-grid article small{color:#738394;font-size:10px;line-height:1.35}
+.rider-daily-summary-grid article strong{color:#245b43;font-size:19px;font-variant-numeric:tabular-nums}
+.rider-daily-summary-error{grid-column:1/-1;margin:0;color:#8b5a36;font-size:11px;line-height:1.5}
+@media(max-width:520px){.rider-daily-summary{padding:12px}.rider-daily-summary-grid{gap:6px}.rider-daily-summary-grid article{padding:9px 7px}.rider-daily-summary-grid article strong{font-size:16px}}
