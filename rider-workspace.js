@@ -28,7 +28,7 @@
   if(nav)nav.classList.add("rider-nav-actions");
  }
  function restoreHeader(){
-  ["#loginBtn","#locationBtn","#sellerBtn"].forEach(selector=>{
+  ["#loginBtn","#locationBtn","#cartBtn","#sellerBtn"].forEach(selector=>{
    const element=$(selector);
    if(element){element.hidden=false;element.removeAttribute("aria-hidden");element.style.display=""}
   });
