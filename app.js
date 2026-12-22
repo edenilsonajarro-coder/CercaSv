@@ -321,27 +321,94 @@ async function enforcePasswordChange(){
  form.addEventListener("submit",async e=>{e.preventDefault();const data=new FormData(form),password=String(data.get("password")||"");if(password!==String(data.get("confirm")||"")){error.textContent="Las contraseñas no coinciden.";return}button.disabled=true;button.textContent="Actualizando…";try{const {data:result,error:failure}=await db.functions.invoke("cercasv-admin-password-reset",{body:{action:"complete_password_change",password}});if(failure||!result?.success)throw new Error(result?.error||failure?.message||"No se pudo guardar la contraseña.");await stopCourierPresence();await db.auth.signOut();user=null;profile=null;profileLoaded=false;passwordGateActive=false;root.remove();updateNav();authModal("login")}catch(err){error.textContent=err.message||"No se pudo guardar la contraseña.";button.disabled=false;button.textContent="Guardar mi contraseña"}});
 }
 
-let courierPresenceHeartbeat=null,courierPresenceAvailable=false,courierDeliveryRealtimeChannel=null,courierDeliveryRefreshTimer=null,courierRiderNavigationMap=null;
+let courierPresenceHeartbeat=null,courierPresenceAvailable=false,courierDeliveryRealtimeChannel=null,courierDeliveryRefreshTimer=null,courierRiderNavigationMap=null,courierWorkSession=null,courierWorkClock=null;
+function formatWorkDuration(seconds){
+ const total=Math.max(0,Math.floor(Number(seconds)||0)),hours=Math.floor(total/3600),minutes=Math.floor(total%3600/60),secs=total%60;
+ return [hours,minutes,secs].map(value=>String(value).padStart(2,"0")).join(":");
+}
+function courierWorkElapsed(){
+ if(!courierWorkSession)return 0;
+ const stored=Number(courierWorkSession.total_active_seconds)||0;
+ return stored+(courierWorkSession.status==="active"?Math.max(0,Math.floor((Date.now()-new Date(courierWorkSession.state_changed_at).getTime())/1000)):0);
+}
+function renderCourierPresenceCard(){
+ const card=$("#courierPresenceCard");if(!card)return;
+ const active=courierWorkSession?.status==="active",paused=courierWorkSession?.status==="paused";
+ const status=active?"Activo":paused?"En pausa":"Sin jornada";
+ const detail=active?"Disponible para nuevas asignaciones":paused?"No recibes nuevas asignaciones":"Inicia tu jornada para recibir pedidos";
+ card.innerHTML='<span class="courier-presence-indicator '+(active?"is-available":"is-paused")+'"></span><div class="courier-presence-copy"><b>'+status+'</b><small>'+detail+'</small><strong class="courier-work-duration">'+formatWorkDuration(courierWorkElapsed())+'</strong><small>Tiempo activo de esta jornada</small></div><div class="courier-presence-actions">'+(active?'<button type="button" class="btn btn-outline" id="courierPauseWork">Iniciar pausa</button>':'')+(paused?'<button type="button" class="btn btn-primary" id="courierResumeWork">Reanudar</button><button type="button" class="btn btn-outline" id="courierEndWork">Finalizar jornada</button>':'')+(!active&&!paused?'<button type="button" class="btn btn-primary" id="courierStartWork">Iniciar jornada</button>':'')+'</div>';
+ $("#courierPauseWork")?.addEventListener("click",()=>openCourierReasonDialog("pause"));
+ $("#courierEndWork")?.addEventListener("click",()=>openCourierReasonDialog("end"));
+ $("#courierResumeWork")?.addEventListener("click",()=>transitionCourierWork("resume"));
+ $("#courierStartWork")?.addEventListener("click",()=>startCourierWork());
+ if(courierWorkClock)clearInterval(courierWorkClock);
+ if(active)courierWorkClock=setInterval(()=>{const timer=$("#courierPresenceCard .courier-work-duration");if(timer)timer.textContent=formatWorkDuration(courierWorkElapsed())},1000);
+}
+async function startCourierWork(){
+ const button=$("#courierStartWork");if(button)button.disabled=true;
+ const {data,error}=await db.rpc("cercasv_start_courier_work_session");
+ if(error){notify(error.message||"No se pudo iniciar la jornada.");if(button)button.disabled=false;return}
+ courierWorkSession=data;courierPresenceAvailable=data.status==="active";
+ renderCourierPresenceCard();
+ if(courierPresenceHeartbeat)clearInterval(courierPresenceHeartbeat);
+ courierPresenceHeartbeat=setInterval(()=>{if(user&&activeWorkspace==="repartidor")db.rpc("cercasv_set_courier_presence",{p_is_online:true,p_is_available:courierWorkSession?.status==="active"})},30000);
+ notify(data.status==="active"?"Jornada iniciada. Ya puedes recibir asignaciones.":"Tienes una jornada pausada. Reanúdala cuando estés listo.");
+}
+function openCourierReasonDialog(action){
+ const ending=action==="end";
+ const title=ending?"Finalizar jornada":"Iniciar pausa";
+ const options=ending?'<option value="fin_jornada">Fin de jornada</option><option value="emergencia">Emergencia personal</option><option value="problema_mecanico">Problema mecánico</option><option value="otro">Otro motivo</option>':'<option value="descanso">Descanso</option><option value="alimentacion">Alimentación</option><option value="problema_mecanico">Problema mecánico</option><option value="emergencia">Emergencia personal</option><option value="otro">Otro motivo</option>';
+ modal(title,'<form id="courierWorkReasonForm" class="courier-work-reason-form"><label for="courierWorkReason">Motivo</label><select id="courierWorkReason" name="reason" required>'+options+'</select><label for="courierWorkNote">Detalle (opcional)</label><textarea id="courierWorkNote" name="note" rows="3" maxlength="300" placeholder="Añade contexto si hace falta"></textarea><p class="courier-work-reason-help">'+(ending?"La jornada quedará cerrada. No podrás recibir nuevas asignaciones.":"Mientras estés en pausa no recibirás nuevas asignaciones.")+'</p><div class="courier-work-reason-actions"><button type="button" class="btn btn-outline" id="cancelCourierWorkReason">Cancelar</button><button type="submit" class="btn btn-primary">'+(ending?"Finalizar jornada":"Confirmar pausa")+'</button></div></form>',{fullScreen:false});
+ $("#cancelCourierWorkReason")?.addEventListener("click",()=>$("#modal")?.remove());
+ $("#courierWorkReasonForm")?.addEventListener("submit",async event=>{
+  event.preventDefault();const form=event.currentTarget,button=form.querySelector('[type="submit"]'),data=new FormData(form);
+  const reason=String(data.get("reason")||"").trim(),note=String(data.get("note")||"").trim();
+  button.disabled=true;button.textContent="Guardando…";
+  await transitionCourierWork(action,note?reason+": "+note:reason);
+  if(!$("#modal"))return;
+  if(courierWorkSession?.status===(ending?"ended":"paused"))$("#modal")?.remove();
+  else{button.disabled=false;button.textContent=ending?"Finalizar jornada":"Confirmar pausa"}
+ });
+}
+async function transitionCourierWork(action,reason=null){
+ const {data,error}=await db.rpc("cercasv_transition_courier_work_session",{p_action:action,p_reason:reason});
+ if(error){notify(error.message||"No se pudo actualizar tu jornada.");return false}
+ courierWorkSession=data;courierPresenceAvailable=data.status==="active";
+ renderCourierPresenceCard();
+ if(action==="pause")notify("Jornada pausada. El motivo quedó registrado.");
+ else if(action==="resume")notify("Jornada reanudada.");
+ else if(action==="end"){if(courierPresenceHeartbeat){clearInterval(courierPresenceHeartbeat);courierPresenceHeartbeat=null}notify("Jornada finalizada. Tu tiempo quedó registrado.")}
+ return true;
+}
 async function stopCourierPresence(){
  if(courierPresenceHeartbeat){clearInterval(courierPresenceHeartbeat);courierPresenceHeartbeat=null}
+ if(courierWorkClock){clearInterval(courierWorkClock);courierWorkClock=null}
  if(courierDeliveryRefreshTimer){clearTimeout(courierDeliveryRefreshTimer);courierDeliveryRefreshTimer=null}
  if(courierDeliveryRealtimeChannel){db.removeChannel(courierDeliveryRealtimeChannel);courierDeliveryRealtimeChannel=null}
  if(courierRiderNavigationMap){courierRiderNavigationMap.remove();courierRiderNavigationMap=null}
- if(user){try{await db.rpc("cercasv_set_courier_presence",{p_is_online:false,p_is_available:false})}catch(error){console.warn("Courier offline:",error?.message||error)}}
+ if(user){
+  if(courierWorkSession?.status==="active"){
+   const {data,error}=await db.rpc("cercasv_transition_courier_work_session",{p_action:"pause",p_reason:"Cambio de espacio o cierre de sesión"});
+   if(!error&&data)courierWorkSession=data;
+  }
+  try{await db.rpc("cercasv_set_courier_presence",{p_is_online:false,p_is_available:false})}catch(error){console.warn("Courier offline:",error?.message||error)}
+ }
 }
 async function courierPanel(){
  if(!user){authModal();return}
  if(courierPresenceHeartbeat)clearInterval(courierPresenceHeartbeat);
- const {data:previousPresence}=await db.from("courier_presence").select("is_available").eq("user_id",user.id).maybeSingle();
- courierPresenceAvailable=Boolean(previousPresence?.is_available);
- const publishCourierPresence=()=>db.rpc("cercasv_set_courier_presence",{p_is_online:true,p_is_available:courierPresenceAvailable}).then(({error})=>{if(error)console.warn("Courier presence:",error.message)});
+ const {data:sessionData,error:sessionError}=await db.rpc("cercasv_start_courier_work_session");
+ if(sessionError){notify(sessionError.message||"No se pudo recuperar tu jornada.");return}
+ courierWorkSession=sessionData;
+ courierPresenceAvailable=sessionData.status==="active";
+ const publishCourierPresence=()=>db.rpc("cercasv_set_courier_presence",{p_is_online:true,p_is_available:courierWorkSession?.status==="active"}).then(({error})=>{if(error)console.warn("Courier presence:",error.message)});
  await publishCourierPresence();
  courierPresenceHeartbeat=setInterval(()=>{if(user&&activeWorkspace==="repartidor")publishCourierPresence()},30000);
  showPage("courier");
  const courierScreen=$("#pageScreen");
  if(!courierScreen)return;
- courierScreen.innerHTML='<section class="courier-workspace"><header class="courier-page-heading"><div><span class="courier-eyebrow">ESPACIO DE REPARTIDOR</span><h1>Mis repartos</h1><p>Gestiona tus entregas y mantén actualizado su estado.</p></div><div class="courier-presence-card"><span class="courier-presence-indicator '+(courierPresenceAvailable?"is-available":"is-paused")+'"></span><div><b>Disponibilidad</b><small>'+(courierPresenceAvailable?"Puedes recibir asignaciones":"No estás recibiendo asignaciones")+'</small></div><button type="button" class="btn '+(courierPresenceAvailable?"btn-outline":"btn-primary")+'" id="courierAvailabilityToggle" data-available="'+courierPresenceAvailable+'">'+(courierPresenceAvailable?"Pausar":"Activar")+'</button></div></header><div id="courierAssignments" class="courier-assignments"><p class="admin-empty">Cargando tus asignaciones…</p></div></section>';
- $("#courierAvailabilityToggle")?.addEventListener("click",async e=>{const button=e.currentTarget;button.disabled=true;const next=button.dataset.available!=="true";const {error}=await db.rpc("cercasv_set_courier_presence",{p_is_online:true,p_is_available:next});if(error){notify(error.message||"No se pudo cambiar la disponibilidad")}else{courierPresenceAvailable=next;button.dataset.available=String(next);button.textContent=next?"Pausar":"Activar";button.classList.toggle("btn-primary",!next);button.classList.toggle("btn-outline",next);const card=button.closest(".courier-presence-card");const note=card?.querySelector("small");if(note)note.textContent=next?"Puedes recibir asignaciones":"No estás recibiendo asignaciones";card?.querySelector(".courier-presence-indicator")?.classList.toggle("is-available",next);card?.querySelector(".courier-presence-indicator")?.classList.toggle("is-paused",!next);notify(next?"Ahora puedes recibir asignaciones":"Has pausado nuevas asignaciones")}button.disabled=false});
+ courierScreen.innerHTML='<section class="courier-workspace"><header class="courier-page-heading"><div><span class="courier-eyebrow">ESPACIO DE REPARTIDOR</span><h1>Mis repartos</h1><p>Gestiona tus entregas y mantén actualizado su estado.</p></div><div class="courier-presence-card" id="courierPresenceCard"></div></header><div id="courierAssignments" class="courier-assignments"><p class="admin-empty">Cargando tus asignaciones…</p></div></section>';
+ renderCourierPresenceCard();
  const host=$("#courierAssignments");if(!host)return;
  const render=async()=>{
   if(courierRiderNavigationMap){courierRiderNavigationMap.remove();courierRiderNavigationMap=null}
