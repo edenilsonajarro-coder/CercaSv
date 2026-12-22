@@ -397,7 +397,7 @@ async function stopCourierPresence(){
 async function courierPanel(){
  if(!user){authModal();return}
  if(courierPresenceHeartbeat)clearInterval(courierPresenceHeartbeat);
- const {data:sessionData,error:sessionError}=await db.rpc("cercasv_start_courier_work_session");
+ const {data:sessionData,error:sessionError}=await db.rpc("cercasv_get_courier_work_session");
  if(sessionError){notify(sessionError.message||"No se pudo recuperar tu jornada.");return}
  courierWorkSession=sessionData;
  courierPresenceAvailable=sessionData.status==="active";
