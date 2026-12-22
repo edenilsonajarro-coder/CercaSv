@@ -54,3 +54,7 @@ body[data-workspace="repartidor"] .mobile-bottom-nav{display:grid!important;grid
 body[data-workspace="repartidor"] .desktop-workspace-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;align-items:center}
 .courier-performance-actions{display:flex;flex-wrap:wrap;gap:9px}
 @media(max-width:700px){body[data-workspace="repartidor"] .desktop-workspace-nav{display:none}}
+
+.courier-navigation-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.courier-navigation-links .btn{font-size:11px;text-decoration:none}
+@media(max-width:520px){.courier-navigation-links{display:grid;grid-template-columns:1fr 1fr}.courier-navigation-links .btn{justify-content:center;padding-inline:8px}}
