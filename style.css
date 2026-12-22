@@ -3041,3 +3041,10 @@ body[data-workspace="vendedor"] .nav-actions #cartBtn{display:none!important;vis
 .seller-backlog-note{margin:12px 0 0;padding:10px 12px;border-radius:9px;background:var(--surface-secondary,#f8fafc)}
 .seller-backlog-empty{margin:0;padding:12px 0}
 @media(max-width:520px){.seller-backlog-row{grid-template-columns:minmax(0,1fr)}.seller-backlog-row .seller-performance-track{grid-row:2}.seller-backlog-row small{grid-row:3}}
+
+
+/* Rendimiento: comparación de volumen por estado */
+.seller-backlog-row small em{font-style:normal;font-weight:700}
+.seller-backlog-row small em.is-up{color:#a45d24}
+.seller-backlog-row small em.is-down{color:#24724c}
+.seller-backlog-row small em.is-neutral{color:var(--text-muted,#64748b)}
