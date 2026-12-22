@@ -1,0 +1,201 @@
+/* CercaSV Rider · navegación y pantallas operativas independientes */
+(function(root){
+ "use strict";
+ const originalCourierPanel=root.courierPanel;
+ const originalRenderWorkspaceNav=root.renderWorkspaceNav;
+ if(typeof originalCourierPanel!=="function"||typeof originalRenderWorkspaceNav!=="function"){
+  console.error("CercaSV Rider: no se encontraron los controladores base.");
+  return;
+ }
+ const items=[
+  ["trabajo","Trabajo","▣"],
+  ["pedidos","Mis pedidos","▤"],
+  ["rendimiento","Rendimiento","↗"],
+  ["cuenta","Mi cuenta","♙"]
+ ];
+ let assignmentObserver=null,observerHost=null,observerFrame=0;
+ const $=selector=>document.querySelector(selector);
+ const isRider=()=>root.activeWorkspace==="repartidor";
+ const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+ function hideBuyerHeader(){
+  ["#loginBtn","#locationBtn","#cartBtn","#sellerBtn"].forEach(selector=>{
+   const element=$(selector);
+   if(element){element.hidden=true;element.setAttribute("aria-hidden","true");element.style.display="none"}
+  });
+  $(".search")?.setAttribute("hidden","");
+  $(".topline")?.setAttribute("hidden","");
+  const nav=$(".nav-actions");
+  if(nav)nav.classList.add("rider-nav-actions");
+ }
+ function restoreHeader(){
+  ["#loginBtn","#locationBtn","#sellerBtn"].forEach(selector=>{
+   const element=$(selector);
+   if(element){element.hidden=false;element.removeAttribute("aria-hidden");element.style.display=""}
+  });
+  $(".search")?.removeAttribute("hidden");
+  $(".topline")?.removeAttribute("hidden");
+  $(".nav-actions")?.classList.remove("rider-nav-actions");
+ }
+ function renderRiderNav(){
+  const renderInto=(target,desktop)=>{
+   if(!target)return;
+   target.innerHTML=items.map(([key,label,icon])=>'<button type="button" class="bottom-tab '+(root.activeWorkspaceTab===key?"active":"")+'" data-rider-tab="'+key+'" aria-label="'+label+'" aria-current="'+(root.activeWorkspaceTab===key?"page":"false")+'"><span class="bottom-tab-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span></button>').join("")+(desktop?'<button type="button" class="desktop-workspace-switch" id="riderWorkspaceSwitch">Cambiar espacio</button>':"");
+   target.dataset.workspace="repartidor";
+   target.querySelectorAll("[data-rider-tab]").forEach(button=>button.addEventListener("click",()=>openTab(button.dataset.riderTab)));
+   target.querySelector("#riderWorkspaceSwitch")?.addEventListener("click",()=>root.workspaceSelector());
+  };
+  renderInto($("#bottomNav"),false);
+  renderInto($("#desktopWorkspaceNav"),true);
+  const desktop=$("#desktopWorkspaceNav");
+  if(desktop)desktop.hidden=!root.user;
+  hideBuyerHeader();
+ }
+ function openTab(tab){
+  if(!items.some(item=>item[0]===tab))return;
+  root.activeWorkspaceTab=tab;
+  root.persistWorkspaceState?.();
+  renderRiderNav();
+  if(tab==="cuenta"){root.showPage("account");bindRiderAccountBack();return}
+  root.courierPanel();
+ }
+ function bindRiderAccountBack(){
+  const old=$("#riderAccountBack");
+  if(!old)return;
+  const button=old.cloneNode(true);
+  button.textContent="← Volver a Trabajo";
+  old.replaceWith(button);
+  button.addEventListener("click",()=>openTab("trabajo"));
+ }
+ function countStatuses(host){
+  const counts={assigned:0,accepted:0,picked_up:0,delivered:0,incident:0,rejected:0,cancelled:0};
+  host.querySelectorAll(".courier-delivery-card").forEach(card=>{
+   const badge=card.querySelector(".courier-status-badge");
+   const status=[...(badge?.classList||[])].find(name=>name.startsWith("is-"))?.slice(3);
+   if(status&&Object.prototype.hasOwnProperty.call(counts,status))counts[status]++;
+  });
+  return counts;
+ }
+ function statusOf(card){
+  const badge=card.querySelector(".courier-status-badge");
+  return [...(badge?.classList||[])].find(name=>name.startsWith("is-"))?.slice(3)||"other";
+ }
+ function applyWorkView(host){
+  const cards=[...host.querySelectorAll(".courier-delivery-card")];
+  const counts=countStatuses(host);
+  const active=counts.accepted+counts.picked_up;
+  const assigned=counts.assigned;
+  host.querySelectorAll(".courier-work-overview,.courier-filter-toolbar").forEach(node=>node.remove());
+  const overview=document.createElement("section");
+  overview.className="courier-work-overview";
+  overview.innerHTML='<div class="courier-work-metrics"><article><strong>'+assigned+'</strong><span>Por recoger</span></article><article><strong>'+active+'</strong><span>En curso</span></article><article><strong>'+counts.incident+'</strong><span>Incidencias</span></article></div><button type="button" class="btn btn-outline" id="riderOpenAllOrders">Ver todos mis pedidos →</button>';
+  host.prepend(overview);
+  overview.querySelector("#riderOpenAllOrders")?.addEventListener("click",()=>openTab("pedidos"));
+  cards.forEach(card=>{
+   const status=statusOf(card);
+   card.hidden=!["assigned","accepted","picked_up","incident"].includes(status);
+  });
+  const empty=host.querySelector(".courier-empty-state");
+  if(empty)empty.querySelector("h2")&&(empty.querySelector("h2").textContent="Tu jornada está lista");
+ }
+ function applyOrdersView(host){
+  host.querySelectorAll(".courier-work-overview,.courier-filter-toolbar").forEach(node=>node.remove());
+  const cards=[...host.querySelectorAll(".courier-delivery-card")];
+  cards.forEach(card=>{card.hidden=false});
+  const toolbar=document.createElement("div");
+  toolbar.className="courier-filter-toolbar";
+  toolbar.innerHTML='<span>Filtrar pedidos</span><div role="group" aria-label="Filtrar mis pedidos">'+[
+   ["todos","Todos"],["recogida","Por recoger"],["curso","En curso"],["completados","Completados"],["incidencias","Incidencias"]
+  ].map(([key,label],index)=>'<button type="button" class="'+(index===0?"active":"")+'" data-rider-filter="'+key+'">'+label+'</button>').join("")+'</div>';
+  host.prepend(toolbar);
+  const matches=(status,filter)=>{
+   if(filter==="todos")return true;
+   if(filter==="recogida")return status==="assigned";
+   if(filter==="curso")return ["accepted","picked_up"].includes(status);
+   if(filter==="completados")return status==="delivered";
+   if(filter==="incidencias")return ["incident","rejected","cancelled"].includes(status);
+   return true;
+  };
+  toolbar.querySelectorAll("[data-rider-filter]").forEach(button=>button.addEventListener("click",()=>{
+   const filter=button.dataset.riderFilter;
+   toolbar.querySelectorAll("button").forEach(item=>item.classList.toggle("active",item===button));
+   cards.forEach(card=>card.hidden=!matches(statusOf(card),filter));
+  }));
+ }
+ async function renderPerformance(host){
+  host.innerHTML='<div class="courier-performance-loading">Consultando tu actividad de reparto…</div>';
+  const {data,error}=await root.db.from("courier_delivery_orders").select("assignment_status,assigned_at,order_id").order("assigned_at",{ascending:false});
+  if(error){
+   host.innerHTML='<div class="courier-empty-state"><span>!</span><h2>No pudimos cargar tu rendimiento</h2><p>'+escapeHtml(error.message||"Error de conexión")+'</p><button type="button" class="btn btn-outline" id="riderRetryPerformance">Reintentar</button></div>';
+   host.querySelector("#riderRetryPerformance")?.addEventListener("click",()=>renderPerformance(host));
+   return;
+  }
+  const rows=data||[],since=Date.now()-30*86400000;
+  const recent=rows.filter(row=>row.assigned_at&&new Date(row.assigned_at).getTime()>=since);
+  const count=status=>recent.filter(row=>row.assignment_status===status).length;
+  const delivered=count("delivered"),assigned=count("assigned"),accepted=count("accepted"),picked=count("picked_up"),incidents=count("incident"),rejected=count("rejected"),cancelled=count("cancelled");
+  const active=accepted+picked,closed=delivered+incidents+rejected+cancelled;
+  const success=closed?Math.round(delivered/closed*100):0;
+  host.innerHTML='<section class="courier-performance"><header><div><span class="courier-eyebrow">TUS RESULTADOS</span><h2>Rendimiento</h2><p>Actividad registrada en los últimos 30 días.</p></div><span class="courier-performance-period">30 días</span></header><div class="courier-performance-grid"><article><span>Entregas completadas</span><strong>'+delivered+'</strong><small>Pedidos entregados</small></article><article><span>Entregas en curso</span><strong>'+active+'</strong><small>'+accepted+' aceptadas · '+picked+' recogidas</small></article><article><span>Por recoger</span><strong>'+assigned+'</strong><small>Asignaciones pendientes</small></article><article><span>Incidencias</span><strong>'+incidents+'</strong><small>'+rejected+' rechazadas · '+cancelled+' canceladas</small></article></div><section class="courier-performance-success"><div><span>Finalización exitosa</span><strong>'+success+'%</strong></div><div class="courier-performance-track"><i style="width:'+success+'%"></i></div><small>'+(closed?delivered+' entregas completadas de '+closed+' asignaciones finalizadas.':'Aún no hay asignaciones finalizadas para calcular este indicador.')+'</small></section><p class="courier-performance-note">Los indicadores se calculan con los estados reales de tus asignaciones. No representan ingresos ni remuneración.</p><button type="button" class="btn btn-outline" id="riderPerformanceOrders">Consultar mis pedidos</button></section>';
+  host.querySelector("#riderPerformanceOrders")?.addEventListener("click",()=>openTab("pedidos"));
+ }
+ function decorateCurrentTab(){
+  if(!isRider())return;
+  const section=$(".courier-workspace"),host=$("#courierAssignments");
+  if(!section||!host)return;
+  const heading=section.querySelector(".courier-page-heading h1"),description=section.querySelector(".courier-page-heading p");
+  if(root.activeWorkspaceTab==="trabajo"){
+   if(heading)heading.textContent="Trabajo";
+   if(description)description.textContent="Tu jornada de reparto y las entregas que requieren atención.";
+   applyWorkView(host);
+  }else if(root.activeWorkspaceTab==="pedidos"){
+   if(heading)heading.textContent="Mis pedidos";
+   if(description)description.textContent="Consulta tus asignaciones y filtra por estado.";
+   applyOrdersView(host);
+  }
+ }
+ function observeAssignments(){
+  const host=$("#courierAssignments");
+  if(!host)return;
+  if(assignmentObserver&&observerHost===host)return;
+  assignmentObserver?.disconnect();
+  observerHost=host;
+  assignmentObserver=new MutationObserver(()=>{
+   if(observerFrame)return;
+   observerFrame=requestAnimationFrame(()=>{
+    observerFrame=0;
+    if(!isRider()||!observerHost?.isConnected)return;
+    assignmentObserver.disconnect();
+    decorateCurrentTab();
+    assignmentObserver.observe(observerHost,{childList:true,subtree:true});
+   });
+  });
+  assignmentObserver.observe(host,{childList:true,subtree:true});
+ }
+ root.renderWorkspaceNav=function(){
+  if(!isRider())restoreHeader();
+  originalRenderWorkspaceNav();
+  if(isRider())renderRiderNav();
+ };
+ root.courierPanel=async function(){
+  if(!root.user){root.authModal?.();return}
+  if(root.activeWorkspaceTab==="cuenta"){root.showPage("account");bindRiderAccountBack();return}
+  await originalCourierPanel();
+  if(!isRider())return;
+  const section=$(".courier-workspace");
+  if(!section)return;
+  const heading=section.querySelector(".courier-page-heading h1");
+  if(heading)heading.textContent=root.activeWorkspaceTab==="rendimiento"?"Rendimiento":root.activeWorkspaceTab==="pedidos"?"Mis pedidos":"Trabajo";
+  if(root.activeWorkspaceTab==="rendimiento"){
+   const description=section.querySelector(".courier-page-heading p");
+   if(description)description.textContent="Consulta los resultados de tus entregas.";
+   const host=$("#courierAssignments");
+   if(host)await renderPerformance(host);
+  }else{
+   decorateCurrentTab();
+   observeAssignments();
+  }
+  renderRiderNav();
+ };
+ root.CercaSvRiderWorkspace=Object.freeze({openTab,renderPerformance});
+ if(isRider())renderRiderNav();
+})(window);
