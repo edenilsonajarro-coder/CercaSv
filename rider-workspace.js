@@ -153,6 +153,36 @@
    cards.forEach(card=>card.hidden=!matches(statusOf(card),filter));
   }));
  }
+ async function renderWorkHistory(host){
+  if(!host||!isRider()||activeWorkspaceTab!=="trabajo")return;
+  host.querySelector("#riderWorkHistory")?.remove();
+  const panel=document.createElement("section");
+  panel.className="rider-work-history";
+  panel.id="riderWorkHistory";
+  panel.innerHTML='<header><div><span class="courier-eyebrow">REGISTRO DE ACTIVIDAD</span><h2>Historial de jornadas</h2><p>Consulta tus sesiones recientes y los motivos de pausa o cierre.</p></div><button type="button" class="btn btn-outline" id="riderRefreshWorkHistory">↻ Actualizar</button></header><div class="rider-work-history-content"><p class="courier-performance-loading">Cargando historial…</p></div>';
+  host.append(panel);
+  panel.querySelector("#riderRefreshWorkHistory")?.addEventListener("click",()=>renderWorkHistory(host));
+  const content=panel.querySelector(".rider-work-history-content");
+  const {data:sessions,error}=await db.from("courier_work_sessions").select("id,started_at,ended_at,status,total_active_seconds,total_pause_seconds,last_reason").order("started_at",{ascending:false}).limit(8);
+  if(!panel.isConnected||!isRider()||activeWorkspaceTab!=="trabajo")return;
+  if(error){content.innerHTML='<p class="courier-performance-loading">No se pudo cargar el historial: '+escapeHtml(error.message||"Error de conexión")+'</p>';return}
+  const rows=sessions||[];
+  if(!rows.length){content.innerHTML='<div class="rider-work-history-empty"><span>◷</span><b>Aún no hay jornadas registradas</b><p>Cuando inicies tu primera jornada, aparecerá aquí.</p></div>';return}
+  const ids=rows.map(row=>row.id);
+  const {data:events,error:eventError}=await db.from("courier_work_events").select("session_id,event_type,reason,created_at").in("session_id",ids).order("created_at",{ascending:false});
+  if(!panel.isConnected||!isRider()||activeWorkspaceTab!=="trabajo")return;
+  const grouped=new Map();
+  (events||[]).forEach(event=>{const key=String(event.session_id);if(!grouped.has(key))grouped.set(key,[]);grouped.get(key).push(event)});
+  const date=value=>value?new Date(value).toLocaleString("es-SV",{dateStyle:"medium",timeStyle:"short"}):"En curso";
+  const duration=value=>{const seconds=Math.max(0,Number(value)||0),hours=Math.floor(seconds/3600),minutes=Math.floor(seconds%3600/60);return hours?hours+" h "+minutes+" min":minutes+" min"};
+  const eventLabels={started:"Jornada iniciada",paused:"Pausa iniciada",resumed:"Jornada reanudada",ended:"Jornada finalizada",auto_paused:"Pausa automática"};
+  content.innerHTML=rows.map(row=>{
+   const status=row.status==="active"?"Activa":row.status==="paused"?"En pausa":"Finalizada";
+   const stateClass=row.status==="active"?"active":row.status==="paused"?"paused":"ended";
+   const history=(grouped.get(String(row.id))||[]).map(event=>'<li><span class="rider-work-history-dot"></span><div><b>'+escapeHtml(eventLabels[event.event_type]||event.event_type)+'</b><small>'+escapeHtml(date(event.created_at))+'</small>'+(event.reason?'<p>'+escapeHtml(event.reason)+'</p>':"")+'</div></li>').join("");
+   return '<article class="rider-work-history-session"><div class="rider-work-history-session-head"><div><b>'+escapeHtml(date(row.started_at))+'</b><small>'+(row.ended_at?"Finalizó: "+escapeHtml(date(row.ended_at)):"Jornada sin cerrar")+'</small></div><span class="rider-work-history-status is-'+stateClass+'">'+status+'</span></div><div class="rider-work-history-stats"><div><small>Tiempo activo</small><strong>'+duration(row.total_active_seconds)+'</strong></div><div><small>Tiempo en pausa</small><strong>'+duration(row.total_pause_seconds)+'</strong></div></div>'+(row.last_reason?'<p class="rider-work-history-last-reason"><b>Último motivo:</b> '+escapeHtml(row.last_reason)+'</p>':"")+(history?'<details><summary>Ver movimientos ('+(grouped.get(String(row.id))||[]).length+')</summary><ol>'+history+'</ol></details>':'<small class="rider-work-history-no-events">'+(eventError?"No se pudieron cargar los movimientos.":"Sin movimientos adicionales.")+'</small>')+'</article>';
+  }).join("");
+ }
  async function renderPerformance(host){
   host.innerHTML='<div class="courier-performance-loading">Consultando tu actividad de reparto…</div>';
   const {data,error}=await db.from("courier_delivery_orders").select("assignment_status,assigned_at,order_id").order("assigned_at",{ascending:false});
