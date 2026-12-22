@@ -15,7 +15,7 @@
  ];
  let assignmentObserver=null,observerHost=null,observerFrame=0;
  const $=selector=>document.querySelector(selector);
- const isRider=()=>root.activeWorkspace==="repartidor";
+ const isRider=()=>activeWorkspace==="repartidor";
  const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
  function hideBuyerHeader(){
   ["#loginBtn","#locationBtn","#cartBtn","#sellerBtn"].forEach(selector=>{
@@ -39,23 +39,23 @@
  function renderRiderNav(){
   const renderInto=(target,desktop)=>{
    if(!target)return;
-   target.innerHTML=items.map(([key,label,icon])=>'<button type="button" class="bottom-tab '+(root.activeWorkspaceTab===key?"active":"")+'" data-rider-tab="'+key+'" aria-label="'+label+'" aria-current="'+(root.activeWorkspaceTab===key?"page":"false")+'"><span class="bottom-tab-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span></button>').join("")+(desktop?'<button type="button" class="desktop-workspace-switch" id="riderWorkspaceSwitch">Cambiar espacio</button>':"");
+   target.innerHTML=items.map(([key,label,icon])=>'<button type="button" class="bottom-tab '+(activeWorkspaceTab===key?"active":"")+'" data-rider-tab="'+key+'" aria-label="'+label+'" aria-current="'+(activeWorkspaceTab===key?"page":"false")+'"><span class="bottom-tab-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span></button>').join("")+(desktop?'<button type="button" class="desktop-workspace-switch" id="riderWorkspaceSwitch">Cambiar espacio</button>':"");
    target.dataset.workspace="repartidor";
    target.querySelectorAll("[data-rider-tab]").forEach(button=>button.addEventListener("click",()=>openTab(button.dataset.riderTab)));
-   target.querySelector("#riderWorkspaceSwitch")?.addEventListener("click",()=>root.workspaceSelector());
+   target.querySelector("#riderWorkspaceSwitch")?.addEventListener("click",()=>workspaceSelector());
   };
   renderInto($("#bottomNav"),false);
   renderInto($("#desktopWorkspaceNav"),true);
   const desktop=$("#desktopWorkspaceNav");
-  if(desktop)desktop.hidden=!root.user;
+  if(desktop)desktop.hidden=!user;
   hideBuyerHeader();
  }
  function openTab(tab){
   if(!items.some(item=>item[0]===tab))return;
-  root.activeWorkspaceTab=tab;
-  root.persistWorkspaceState?.();
+  activeWorkspaceTab=tab;
+  persistWorkspaceState?.();
   renderRiderNav();
-  if(tab==="cuenta"){root.showPage("account");bindRiderAccountBack();return}
+  if(tab==="cuenta"){showPage("account");bindRiderAccountBack();return}
   root.courierPanel();
  }
  function bindRiderAccountBack(){
@@ -123,7 +123,7 @@
  }
  async function renderPerformance(host){
   host.innerHTML='<div class="courier-performance-loading">Consultando tu actividad de reparto…</div>';
-  const {data,error}=await root.db.from("courier_delivery_orders").select("assignment_status,assigned_at,order_id").order("assigned_at",{ascending:false});
+  const {data,error}=await db.from("courier_delivery_orders").select("assignment_status,assigned_at,order_id").order("assigned_at",{ascending:false});
   if(error){
    host.innerHTML='<div class="courier-empty-state"><span>!</span><h2>No pudimos cargar tu rendimiento</h2><p>'+escapeHtml(error.message||"Error de conexión")+'</p><button type="button" class="btn btn-outline" id="riderRetryPerformance">Reintentar</button></div>';
    host.querySelector("#riderRetryPerformance")?.addEventListener("click",()=>renderPerformance(host));
@@ -135,19 +135,20 @@
   const delivered=count("delivered"),assigned=count("assigned"),accepted=count("accepted"),picked=count("picked_up"),incidents=count("incident"),rejected=count("rejected"),cancelled=count("cancelled");
   const active=accepted+picked,closed=delivered+incidents+rejected+cancelled;
   const success=closed?Math.round(delivered/closed*100):0;
-  host.innerHTML='<section class="courier-performance"><header><div><span class="courier-eyebrow">TUS RESULTADOS</span><h2>Rendimiento</h2><p>Actividad registrada en los últimos 30 días.</p></div><span class="courier-performance-period">30 días</span></header><div class="courier-performance-grid"><article><span>Entregas completadas</span><strong>'+delivered+'</strong><small>Pedidos entregados</small></article><article><span>Entregas en curso</span><strong>'+active+'</strong><small>'+accepted+' aceptadas · '+picked+' recogidas</small></article><article><span>Por recoger</span><strong>'+assigned+'</strong><small>Asignaciones pendientes</small></article><article><span>Incidencias</span><strong>'+incidents+'</strong><small>'+rejected+' rechazadas · '+cancelled+' canceladas</small></article></div><section class="courier-performance-success"><div><span>Finalización exitosa</span><strong>'+success+'%</strong></div><div class="courier-performance-track"><i style="width:'+success+'%"></i></div><small>'+(closed?delivered+' entregas completadas de '+closed+' asignaciones finalizadas.':'Aún no hay asignaciones finalizadas para calcular este indicador.')+'</small></section><p class="courier-performance-note">Los indicadores se calculan con los estados reales de tus asignaciones. No representan ingresos ni remuneración.</p><button type="button" class="btn btn-outline" id="riderPerformanceOrders">Consultar mis pedidos</button></section>';
+  host.innerHTML='<section class="courier-performance"><header><div><span class="courier-eyebrow">TUS RESULTADOS</span><h2>Rendimiento</h2><p>Actividad registrada en los últimos 30 días.</p></div><span class="courier-performance-period">30 días</span></header><div class="courier-performance-grid"><article><span>Entregas completadas</span><strong>'+delivered+'</strong><small>Pedidos entregados</small></article><article><span>Entregas en curso</span><strong>'+active+'</strong><small>'+accepted+' aceptadas · '+picked+' recogidas</small></article><article><span>Por recoger</span><strong>'+assigned+'</strong><small>Asignaciones pendientes</small></article><article><span>Incidencias</span><strong>'+incidents+'</strong><small>'+rejected+' rechazadas · '+cancelled+' canceladas</small></article></div><section class="courier-performance-success"><div><span>Finalización exitosa</span><strong>'+success+'%</strong></div><div class="courier-performance-track"><i style="width:'+success+'%"></i></div><small>'+(closed?delivered+' entregas completadas de '+closed+' asignaciones finalizadas.':'Aún no hay asignaciones finalizadas para calcular este indicador.')+'</small></section><p class="courier-performance-note">Los indicadores se calculan con los estados reales de tus asignaciones. No representan ingresos ni remuneración.</p><div class="courier-performance-actions"><button type="button" class="btn btn-outline" id="riderRefreshPerformance">↻ Actualizar datos</button><button type="button" class="btn btn-outline" id="riderPerformanceOrders">Consultar mis pedidos</button></div></section>';
   host.querySelector("#riderPerformanceOrders")?.addEventListener("click",()=>openTab("pedidos"));
+  host.querySelector("#riderRefreshPerformance")?.addEventListener("click",()=>renderPerformance(host));
  }
  function decorateCurrentTab(){
   if(!isRider())return;
   const section=$(".courier-workspace"),host=$("#courierAssignments");
   if(!section||!host)return;
   const heading=section.querySelector(".courier-page-heading h1"),description=section.querySelector(".courier-page-heading p");
-  if(root.activeWorkspaceTab==="trabajo"){
+  if(activeWorkspaceTab==="trabajo"){
    if(heading)heading.textContent="Trabajo";
    if(description)description.textContent="Tu jornada de reparto y las entregas que requieren atención.";
    applyWorkView(host);
-  }else if(root.activeWorkspaceTab==="pedidos"){
+  }else if(activeWorkspaceTab==="pedidos"){
    if(heading)heading.textContent="Mis pedidos";
    if(description)description.textContent="Consulta tus asignaciones y filtra por estado.";
    applyOrdersView(host);
@@ -177,15 +178,15 @@
   if(isRider())renderRiderNav();
  };
  root.courierPanel=async function(){
-  if(!root.user){root.authModal?.();return}
-  if(root.activeWorkspaceTab==="cuenta"){root.showPage("account");bindRiderAccountBack();return}
+  if(!user){authModal?.();return}
+  if(activeWorkspaceTab==="cuenta"){showPage("account");bindRiderAccountBack();return}
   await originalCourierPanel();
   if(!isRider())return;
   const section=$(".courier-workspace");
   if(!section)return;
   const heading=section.querySelector(".courier-page-heading h1");
-  if(heading)heading.textContent=root.activeWorkspaceTab==="rendimiento"?"Rendimiento":root.activeWorkspaceTab==="pedidos"?"Mis pedidos":"Trabajo";
-  if(root.activeWorkspaceTab==="rendimiento"){
+  if(heading)heading.textContent=activeWorkspaceTab==="rendimiento"?"Rendimiento":activeWorkspaceTab==="pedidos"?"Mis pedidos":"Trabajo";
+  if(activeWorkspaceTab==="rendimiento"){
    const description=section.querySelector(".courier-page-heading p");
    if(description)description.textContent="Consulta los resultados de tus entregas.";
    const host=$("#courierAssignments");
