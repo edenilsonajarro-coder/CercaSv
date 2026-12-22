@@ -389,3 +389,53 @@ body[data-workspace="repartidor"] .desktop-workspace-nav{display:grid;grid-templ
  body[data-workspace="repartidor"] #bottomNav .bottom-tab{padding-inline:1px}
  body[data-workspace="repartidor"] #bottomNav .bottom-tab>span:last-child{font-size:9px}
 }
+
+
+/* Corrección definitiva: Rider usa una sola fila de cinco accesos */
+@media(max-width:760px){
+ html body[data-workspace="repartidor"] nav#bottomNav.mobile-bottom-nav.cs-bottom-nav{
+  display:grid!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  grid-auto-flow:column!important;
+  grid-auto-columns:minmax(0,1fr)!important;
+  align-content:center!important;
+  align-items:stretch!important;
+  justify-items:stretch!important;
+  gap:3px!important;
+  height:calc(72px + env(safe-area-inset-bottom))!important;
+  min-height:72px!important;
+  max-height:calc(72px + env(safe-area-inset-bottom))!important;
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important;
+  overflow:hidden!important;
+ }
+ html body[data-workspace="repartidor"] nav#bottomNav.mobile-bottom-nav.cs-bottom-nav>.bottom-tab{
+  display:flex!important;
+  grid-row:1!important;
+  grid-column:auto!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:54px!important;
+  height:54px!important;
+  max-height:54px!important;
+  margin:0!important;
+  padding:5px 1px!important;
+  align-self:center!important;
+  justify-self:stretch!important;
+  flex:none!important;
+ }
+ html body[data-workspace="repartidor"] nav#bottomNav.mobile-bottom-nav.cs-bottom-nav>.bottom-tab>span:last-child{
+  display:block!important;
+  width:100%!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  text-align:center!important;
+  font-size:9px!important;
+ }
+ html body[data-workspace="repartidor"] nav#bottomNav.mobile-bottom-nav.cs-bottom-nav>.bottom-tab>span:first-child{
+  display:block!important;
+  font-size:20px!important;
+  line-height:1.1!important;
+ }
+}
