@@ -351,7 +351,9 @@ async function courierPanel(){
   if(rows.length){const {data:trackingRows,error:trackingError}=await db.from("order_tracking").select("order_id,status,updated_at,expires_at").in("order_id",rows.map(r=>r.order_id));if(trackingError)console.warn("Courier tracking:",trackingError.message);(trackingRows||[]).forEach(row=>trackingByOrder.set(String(row.order_id),row))}
   if(!rows.length){host.innerHTML='<div class="courier-empty-state"><span aria-hidden="true">📦</span><h2>No tienes repartos asignados</h2><p>Cuando un negocio te asigne una entrega, aparecerá aquí.</p><button type="button" class="btn btn-outline" id="courierRefresh">Actualizar repartos</button></div>';$("#courierRefresh")?.addEventListener("click",render);return}
   const labels={assigned:"Asignado",accepted:"Aceptado",picked_up:"Pedido recogido",delivered:"Entregado",incident:"Incidencia",rejected:"Rechazado",cancelled:"Cancelado"};
-  host.innerHTML='<div class="courier-list-toolbar"><div><b>'+rows.length+' '+(rows.length===1?"reparto asignado":"repartos asignados")+'</b><small>Actualiza la lista para consultar los últimos cambios.</small></div><button type="button" class="btn btn-outline" id="courierRefresh">↻ Actualizar</button></div>'+rows.map(r=>{
+  const navigableRows=rows.filter(r=>r.metodo_entrega==="delivery"&&Number.isFinite(Number(r.destination_latitude))&&Number.isFinite(Number(r.destination_longitude)));
+  const navigationPanel=navigableRows.length?'<section class="rider-navigation-panel"><div class="rider-navigation-heading"><div><span class="courier-eyebrow">NAVEGACIÓN DE ENTREGA</span><h2>¿A dónde vamos?</h2><p>Selecciona una entrega para ver su destino y trazar la ruta desde tu ubicación.</p></div><span class="rider-navigation-pin" aria-hidden="true">⌖</span></div><label class="rider-navigation-select-label" for="riderNavigationOrder">Destino de entrega</label><select id="riderNavigationOrder">'+navigableRows.map(r=>'<option value="'+esc(r.order_id)+'">Pedido #'+esc(String(r.order_id).slice(0,8))+' · '+esc(r.nombre_receptor||r.municipio||"Cliente")+'</option>').join("")+'</select><div id="riderNavigationMap" class="rider-navigation-map" role="application" aria-label="Mapa de ruta al destino de entrega"></div><div class="rider-navigation-footer"><p id="riderNavigationStatus" aria-live="polite">El mapa muestra el punto de entrega. Activa tu ubicación para calcular la ruta.</p><button type="button" class="btn btn-primary" id="riderLocateAndRoute">⌖ Mi ubicación y ruta</button></div></section>':"";
+  host.innerHTML=navigationPanel+'<div class="courier-list-toolbar"><div><b>'+rows.length+' '+(rows.length===1?"reparto asignado":"repartos asignados")+'</b><small>Actualiza la lista para consultar los últimos cambios.</small></div><button type="button" class="btn btn-outline" id="courierRefresh">↻ Actualizar</button></div>'+rows.map(r=>{
    const canAccept=["aceptado","preparando","en_camino"].includes(r.order_status),canReject=["preparando","en_camino"].includes(r.order_status);const next=r.assignment_status==="assigned"?[...(canAccept?["accepted"]:[]),...(canReject?["rejected"]:[]),"incident"]:r.assignment_status==="accepted"?[...(canReject?["rejected"]:[]),...(r.order_status==="en_camino"?["picked_up"]:[]),"incident"]:r.assignment_status==="picked_up"?(r.order_status==="en_camino"?["delivered","incident"]:["incident"]):[];
    const buttons=next.map(st=>'<button type="button" class="btn '+(st==="incident"||st==="rejected"?"btn-outline":"btn-primary")+'" data-courier-status="'+st+'" data-assignment="'+esc(r.assignment_id)+'">'+({accepted:"Aceptar reparto",rejected:"Rechazar reparto",picked_up:"Confirmar recogida",delivered:"Marcar entregado",incident:"Reportar incidencia"}[st])+'</button>').join("");
    const items=Array.isArray(r.items)?r.items.map(x=>'<li>'+esc(x.nombre_producto)+' × '+formatQuantity(x.cantidad,x.unidad_medida)+'</li>').join(""):"";
@@ -364,6 +366,55 @@ async function courierPanel(){
    return '<article class="order-card seller-order-card courier-delivery-card"><div class="seller-order-top"><div><small>ENTREGA</small><b>#'+esc(String(r.order_id).slice(0,8))+'</b></div><span class="courier-status-badge is-'+esc(r.assignment_status)+'">'+esc(labels[r.assignment_status]||r.assignment_status)+'</span></div><div class="seller-order-section"><b>Cliente</b><span>'+esc(r.nombre_receptor||"Sin nombre")+'</span>'+(r.telefono_receptor?'<a href="tel:'+esc(r.telefono_receptor)+'">'+esc(r.telefono_receptor)+'</a>':"")+'<span>'+esc(address||"Dirección no disponible")+'</span>'+navigation+(r.referencias?'<span>Referencia: '+esc(r.referencias)+'</span>':"")+'</div><div class="seller-order-section"><b>Productos</b><ul>'+items+'</ul></div>'+(r.notas_comprador?'<div class="seller-order-note"><b>Indicaciones</b><p>'+esc(r.notas_comprador)+'</p></div>':"")+incidentNotice+(r.assignment_status==="accepted"&&r.order_status!=="en_camino"?'<small>Esperando que el negocio marque el pedido como “En camino”.</small>':"")+(r.assignment_notes?'<div class="seller-order-note"><b>Notas del reparto</b><p>'+esc(r.assignment_notes)+'</p></div>':"")+'<small class="seller-order-date">Asignado: '+esc(new Date(r.assigned_at).toLocaleString("es-SV"))+'</small><div class="business-shortcuts">'+buttons+trackingButton+'</div></article>';
   }).join("");
   $("#courierRefresh")?.addEventListener("click",render);
+  const navigationMapHost=host.querySelector("#riderNavigationMap");
+  if(navigationMapHost&&window.L){
+   const orderSelect=host.querySelector("#riderNavigationOrder"),routeStatus=host.querySelector("#riderNavigationStatus"),routeButton=host.querySelector("#riderLocateAndRoute");
+   let riderMap=null,routeLayer=null,riderPosition=null,destinationMarker=null;
+   const selectedDestination=()=>navigableRows.find(item=>String(item.order_id)===String(orderSelect?.value))||navigableRows[0];
+   const destinationPoint=item=>[Number(item.destination_latitude),Number(item.destination_longitude)];
+   riderMap=L.map(navigationMapHost,{scrollWheelZoom:false}).setView(destinationPoint(selectedDestination()),15);
+   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(riderMap);
+   const destinationIcon=L.divIcon({className:"rider-map-destination-icon",html:"<span>⌖</span>",iconSize:[36,36],iconAnchor:[18,34]});
+   const riderIcon=L.divIcon({className:"rider-map-current-icon",html:"<span></span>",iconSize:[22,22],iconAnchor:[11,11]});
+   function showDestination(){
+    const item=selectedDestination();if(!item)return;
+    const point=destinationPoint(item);
+    if(destinationMarker)destinationMarker.setLatLng(point);else destinationMarker=L.marker(point,{icon:destinationIcon}).addTo(riderMap);
+    destinationMarker.bindPopup("<b>Destino de entrega</b><br>"+esc(item.nombre_receptor||"Cliente")+"<br>"+esc([item.direccion_texto,item.colonia,item.municipio].filter(Boolean).join(", ")));
+    if(routeLayer){riderMap.removeLayer(routeLayer);routeLayer=null}
+    if(riderPosition){drawRoute()}else{riderMap.setView(point,16);if(routeStatus)routeStatus.textContent="Destino marcado. Pulsa «Mi ubicación y ruta» para calcular el recorrido desde donde estás."}
+   }
+   async function drawRoute(){
+    const item=selectedDestination();if(!item||!riderPosition)return;
+    const [lat,lng]=destinationPoint(item);
+    if(routeStatus)routeStatus.textContent="Calculando recorrido por carretera…";
+    try{
+     const response=await fetch("https://router.project-osrm.org/route/v1/driving/"+riderPosition.lng+","+riderPosition.lat+";"+lng+","+lat+"?overview=full&geometries=geojson");
+     if(!response.ok)throw new Error("El servicio de rutas no respondió.");
+     const result=await response.json(),route=result.routes?.[0];
+     if(!route)throw new Error("No encontramos una ruta por carretera para este destino.");
+     if(routeLayer)riderMap.removeLayer(routeLayer);
+     routeLayer=L.geoJSON(route.geometry,{style:{color:"#24845b",weight:6,opacity:.88}}).addTo(riderMap);
+     riderMap.fitBounds(routeLayer.getBounds().pad(.16));
+     if(routeStatus)routeStatus.textContent=(route.distance/1000).toFixed(1)+" km · "+Math.max(1,Math.round(route.duration/60))+" min estimados por carretera. El tiempo puede variar con el tráfico.";
+    }catch(error){if(routeStatus)routeStatus.textContent=error.message||"No se pudo calcular la ruta. Puedes abrir el destino en Google Maps o Waze desde el pedido."}
+   }
+   function locateAndRoute(){
+    if(!navigator.geolocation){if(routeStatus)routeStatus.textContent="Este navegador no permite obtener tu ubicación.";return}
+    routeButton.disabled=true;routeButton.textContent="Localizando…";
+    navigator.geolocation.getCurrentPosition(position=>{
+     riderPosition={lat:position.coords.latitude,lng:position.coords.longitude};
+     L.marker([riderPosition.lat,riderPosition.lng],{icon:riderIcon}).addTo(riderMap).bindPopup("Tu ubicación actual");
+     routeButton.disabled=false;routeButton.textContent="↻ Actualizar ruta";drawRoute();
+    },error=>{
+     const message=error.code===1?"Permite el acceso a tu ubicación para calcular la ruta.":error.code===2?"No pudimos obtener tu ubicación. Comprueba el GPS.":"La ubicación tardó demasiado. Inténtalo de nuevo.";
+     if(routeStatus)routeStatus.textContent=message;routeButton.disabled=false;routeButton.textContent="⌖ Mi ubicación y ruta";
+    },{enableHighAccuracy:true,timeout:20000,maximumAge:15000});
+   }
+   orderSelect?.addEventListener("change",showDestination);
+   routeButton?.addEventListener("click",locateAndRoute);
+   showDestination();setTimeout(()=>riderMap.invalidateSize(),120);
+  }else if(navigationMapHost){navigationMapHost.innerHTML='<p class="rider-navigation-unavailable">El mapa no está disponible en este momento.</p>'}
   host.querySelectorAll("[data-start-delivery-tracking]").forEach(button=>button.addEventListener("click",()=>beginOrderLocationTracking(button.dataset.startDeliveryTracking,"delivery",button,()=>render())));
   host.querySelectorAll("[data-stop-delivery-tracking]").forEach(button=>button.addEventListener("click",()=>endOrderLocationTracking(button.dataset.stopDeliveryTracking,"delivery",button,()=>render())));
   host.querySelectorAll("[data-courier-status]").forEach(button=>button.addEventListener("click",async()=>{
