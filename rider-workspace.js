@@ -187,6 +187,7 @@
   const heading=section.querySelector(".courier-page-heading h1");
   if(heading)heading.textContent=activeWorkspaceTab==="rendimiento"?"Rendimiento":activeWorkspaceTab==="pedidos"?"Mis pedidos":"Trabajo";
   if(activeWorkspaceTab==="rendimiento"){
+   if(typeof courierDeliveryRealtimeChannel!=="undefined"&&courierDeliveryRealtimeChannel){db.removeChannel(courierDeliveryRealtimeChannel);courierDeliveryRealtimeChannel=null}
    const description=section.querySelector(".courier-page-heading p");
    if(description)description.textContent="Consulta los resultados de tus entregas.";
    const host=$("#courierAssignments");
