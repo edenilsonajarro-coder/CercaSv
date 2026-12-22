@@ -30,10 +30,18 @@ function create(deps){
  const valid=cart.map(x=>({producto_id:x.id,cantidad:x.qty,negocio_id:live.get(String(x.id))?.negocio_id})).filter(x=>x.negocio_id);
  if(!valid.length){notify("No hay productos disponibles en el carrito.");cartModal();return}
  const businessIds=[...new Set(valid.map(x=>x.negocio_id))];
- const {data:shops,error:shopsError}=await db.from("negocios").select("id,nombre,metodos_entrega").in("id",businessIds).eq("estado","aprobado");
+ const {data:shops,error:shopsError}=await db.from("negocios").select("id,nombre,metodos_entrega,delivery_dispatch_mode").in("id",businessIds).eq("estado","aprobado");
  if(shopsError||!shops||shops.length!==businessIds.length){notify("No se pudieron validar las opciones de entrega.");return}
  const labels={recogida:"Recogida en local",delivery:"Delivery",encomienda:"Envío por encomienda"};
- const shopOptions=shops.map(shop=>({id:shop.id,nombre:shop.nombre,methods:shop.metodos_entrega||["delivery","recogida"]}));
+ const availabilityResults=await Promise.all(shops.map(async shop=>{
+  if(!(shop.metodos_entrega||[]).includes("delivery"))return {shop,deliveryAvailable:false};
+  if(["team","mixed"].includes(shop.delivery_dispatch_mode))return {shop,deliveryAvailable:true};
+  if(shop.delivery_dispatch_mode!=="open")return {shop,deliveryAvailable:false};
+  const {data,error}=await db.rpc("cercasv_delivery_available_for_checkout",{p_business_id:shop.id});
+  if(error){console.warn("Checkout delivery availability:",shop.id,error.message);return {shop,deliveryAvailable:false}}
+  return {shop,deliveryAvailable:data===true};
+ }));
+ const shopOptions=availabilityResults.map(({shop,deliveryAvailable})=>({id:shop.id,nombre:shop.nombre,methods:(shop.metodos_entrega||["recogida"]).filter(method=>method!=="delivery"||deliveryAvailable)})).map(shop=>({...shop,methods:shop.methods.length?shop.methods:["recogida"]}));
  const subtotal=cart.reduce((sum,item)=>sum+Number(item.price)*Number(item.qty),0);
  const addressOptions=addresses.map(a=>'<option value="'+esc(a.id)+'" '+(a.predeterminada?'selected':'')+'>'+esc(a.etiqueta+' · '+a.municipio+' · '+a.direccion)+'</option>').join("");
  const checkoutStoreSummaries=shopOptions.map(shop=>{const items=cart.filter(item=>String(item.negocio_id)===String(shop.id));const storeTotal=items.reduce((sum,item)=>sum+Number(item.price)*Number(item.qty),0);return '<section class="checkout-store-summary"><header><span>🏪</span><b>'+esc(shop.nombre)+'</b><strong>'+money(storeTotal)+'</strong></header>'+items.map(item=>'<div><span>'+esc(item.name)+' <small>× '+formatQuantity(item.qty,item.unit)+'</small></span><b>'+money(Number(item.price)*Number(item.qty))+'</b></div>').join("")+'</section>'}).join("");
