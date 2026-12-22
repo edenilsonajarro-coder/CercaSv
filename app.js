@@ -336,7 +336,7 @@ function renderCourierPresenceCard(){
  const active=courierWorkSession?.status==="active",paused=courierWorkSession?.status==="paused";
  const status=active?"Activo":paused?"En pausa":"Sin jornada";
  const detail=active?"Disponible para nuevas asignaciones":paused?"No recibes nuevas asignaciones":"Inicia tu jornada para recibir pedidos";
- card.innerHTML='<span class="courier-presence-indicator '+(active?"is-available":"is-paused")+'"></span><div class="courier-presence-copy"><b>'+status+'</b><small>'+detail+'</small><strong class="courier-work-duration">'+formatWorkDuration(courierWorkElapsed())+'</strong><small>Tiempo activo de esta jornada</small></div><div class="courier-presence-actions">'+(active?'<button type="button" class="btn btn-outline" id="courierPauseWork">Iniciar pausa</button>':'')+(paused?'<button type="button" class="btn btn-primary" id="courierResumeWork">Reanudar</button><button type="button" class="btn btn-outline" id="courierEndWork">Finalizar jornada</button>':'')+(!active&&!paused?'<button type="button" class="btn btn-primary" id="courierStartWork">Iniciar jornada</button>':'')+'</div>';
+ card.innerHTML='<span class="courier-presence-indicator '+(active?"is-available":"is-paused")+'"></span><div class="courier-presence-copy"><b>'+status+'</b><small>'+detail+'</small><strong class="courier-work-duration">'+formatWorkDuration(courierWorkElapsed())+'</strong><small>Tiempo activo de esta jornada</small></div><div class="courier-presence-actions">'+(active?'<button type="button" class="btn btn-outline" id="courierPauseWork">Iniciar pausa</button><button type="button" class="btn btn-outline" id="courierEndWork">Finalizar jornada</button>':'')+(paused?'<button type="button" class="btn btn-primary" id="courierResumeWork">Reanudar</button><button type="button" class="btn btn-outline" id="courierEndWork">Finalizar jornada</button>':'')+(!active&&!paused?'<button type="button" class="btn btn-primary" id="courierStartWork">Iniciar jornada</button>':'')+'</div>';
  $("#courierPauseWork")?.addEventListener("click",()=>openCourierReasonDialog("pause"));
  $("#courierEndWork")?.addEventListener("click",()=>openCourierReasonDialog("end"));
  $("#courierResumeWork")?.addEventListener("click",()=>transitionCourierWork("resume"));
@@ -351,7 +351,7 @@ async function startCourierWork(){
  courierWorkSession=data;courierPresenceAvailable=data.status==="active";
  renderCourierPresenceCard();
  if(courierPresenceHeartbeat)clearInterval(courierPresenceHeartbeat);
- courierPresenceHeartbeat=setInterval(()=>{if(user&&activeWorkspace==="repartidor")db.rpc("cercasv_set_courier_presence",{p_is_online:true,p_is_available:courierWorkSession?.status==="active"})},30000);
+ courierPresenceHeartbeat=setInterval(()=>{if(user&&activeWorkspace==="repartidor")db.rpc("cercasv_set_courier_presence",{p_is_online:["active","paused"].includes(courierWorkSession?.status),p_is_available:courierWorkSession?.status==="active"})},30000);
  notify(data.status==="active"?"Jornada iniciada. Ya puedes recibir asignaciones.":"Tienes una jornada pausada. Reanúdala cuando estés listo.");
 }
 function openCourierReasonDialog(action){
@@ -401,7 +401,7 @@ async function courierPanel(){
  if(sessionError){notify(sessionError.message||"No se pudo recuperar tu jornada.");return}
  courierWorkSession=sessionData;
  courierPresenceAvailable=sessionData.status==="active";
- const publishCourierPresence=()=>db.rpc("cercasv_set_courier_presence",{p_is_online:true,p_is_available:courierWorkSession?.status==="active"}).then(({error})=>{if(error)console.warn("Courier presence:",error.message)});
+ const publishCourierPresence=()=>db.rpc("cercasv_set_courier_presence",{p_is_online:["active","paused"].includes(courierWorkSession?.status),p_is_available:courierWorkSession?.status==="active"}).then(({error})=>{if(error)console.warn("Courier presence:",error.message)});
  await publishCourierPresence();
  courierPresenceHeartbeat=setInterval(()=>{if(user&&activeWorkspace==="repartidor")publishCourierPresence()},30000);
  showPage("courier");
