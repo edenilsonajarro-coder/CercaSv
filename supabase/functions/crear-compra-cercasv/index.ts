@@ -40,7 +40,7 @@ Deno.serve(async (req: Request) => {
     }
     // Consultas de tiendas usan la sesión del comprador para respetar RLS.
     const { data: shops, error: shopError } = await userClient.from("negocios")
-      .select("id,latitud,longitud,metodos_entrega,estado").in("id", businessIds).eq("estado", "aprobado");
+      .select("id,latitud,longitud,metodos_entrega,delivery_dispatch_mode,estado").in("id", businessIds).eq("estado", "aprobado");
     if (shopError || !shops || shops.length !== businessIds.length) {
       console.error("checkout_shop_read_failed", shopError?.code, shopError?.message);
       return json({ error: "Una de las tiendas ya no está disponible. Actualiza el carrito." }, 400);
@@ -48,6 +48,10 @@ Deno.serve(async (req: Request) => {
     const deliveries = await Promise.all(shops.map(async (shop: any) => {
       const choice = methods.find((m: any) => String(m.negocio_id) === String(shop.id));
       if (!choice || !["recogida", "delivery", "encomienda"].includes(choice.metodo) || !(shop.metodos_entrega || []).includes(choice.metodo)) throw new Error("Una tienda no ofrece el método de entrega seleccionado.");
+      if (choice.metodo === "delivery" && shop.delivery_dispatch_mode === "open") {
+        const { data: deliveryAvailable, error: availabilityError } = await userClient.rpc("cercasv_delivery_available_for_checkout", { p_business_id: shop.id });
+        if (availabilityError || deliveryAvailable !== true) throw new Error("Actualmente no hay repartidores de CercaSV disponibles para esta tienda. Selecciona recogida en local.");
+      }
       let distanceKm: number | null = null;
       if (choice.metodo !== "recogida" && (!address || address.latitud == null || address.longitud == null)) throw new Error("La dirección necesita ubicación en el mapa.");
       if (choice.metodo === "delivery") {
