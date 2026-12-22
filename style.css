@@ -2981,3 +2981,12 @@ body[data-workspace="vendedor"] .nav-actions #cartBtn{display:none!important;vis
 .admin-entity-count{margin:0 0 10px;color:var(--muted);font-size:11px}
 #adminShopsList [hidden],#adminUsersList [hidden]{display:none!important}
 @media(max-width:600px){.admin-entity-tools{grid-template-columns:minmax(0,1fr)}}
+
+
+/* Lectura rápida del rendimiento comercial */
+.seller-performance-insights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.seller-performance-insights article{display:flex;flex-direction:column;gap:7px;min-width:0;padding:14px;border:1px solid var(--border-color,#e5e7eb);border-radius:14px;background:var(--surface-secondary,#f8fafc)}
+.seller-performance-insights small{font-size:.76rem;color:var(--text-muted,#64748b)}
+.seller-performance-insights strong{font-size:1.2rem;line-height:1.25;color:var(--text-primary,inherit);overflow-wrap:anywhere}
+.seller-performance-insights span{font-size:.82rem;color:var(--text-muted,#64748b);text-transform:capitalize}
+@media(max-width:640px){.seller-performance-insights{grid-template-columns:1fr}.seller-performance-insights article{padding:12px}}
