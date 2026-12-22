@@ -4806,3 +4806,32 @@ footer strong span{color:#755314!important}
   .profile-main strong{font-size:13px}
   .profile-edit{font-size:11px;padding:6px 9px}
 }
+
+
+/* Inicio del negocio: resumen del equipo y reparto */
+.business-home-team{
+  margin:18px 0;
+  padding:16px;
+  border:1px solid var(--cs-line);
+  border-radius:16px;
+  background:linear-gradient(145deg,#fff 0%,#FFFDFA 100%);
+  box-shadow:0 4px 14px rgba(20,45,59,.035);
+}
+.business-home-team .business-home-block-heading{margin:0 0 14px}
+.business-home-team .business-home-block-heading b{display:block;color:var(--cs-ink);font-size:16px}
+.business-home-team .business-home-block-heading small{display:block;margin-top:3px;color:var(--cs-muted)}
+.business-home-team-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.business-home-team-stats>div{min-width:0;padding:12px;border:1px solid var(--cs-line);border-radius:12px;background:#fff}
+.business-home-team-stats strong{display:block;color:var(--cs-ink);font-size:24px;font-variant-numeric:tabular-nums}
+.business-home-team-stats span,.business-home-team-mode span{display:block;color:var(--cs-muted);font-size:12px;line-height:1.4}
+.business-home-team-mode{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:11px 12px;border-radius:11px;background:#F5F7F7}
+.business-home-team-mode b{color:var(--cs-ink);font-size:13px;text-align:right}
+.business-home-team-note{margin:12px 0;color:var(--cs-muted);font-size:13px;line-height:1.5}
+.business-home-team .btn{min-height:40px;border-radius:10px}
+.business-home-team-loading{margin:0;color:var(--cs-muted);font-size:13px}
+@media(max-width:520px){
+ .business-home-team{padding:13px}
+ .business-home-team-stats{gap:8px}
+ .business-home-team-stats>div{padding:10px}
+ .business-home-team-stats strong{font-size:21px}
+}
