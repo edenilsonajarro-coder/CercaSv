@@ -49,3 +49,8 @@ body[data-workspace="repartidor"] .desktop-workspace-nav{grid-template-columns:r
  .courier-performance-grid article{padding:12px}
  .courier-performance-grid article strong{font-size:25px}
 }
+
+body[data-workspace="repartidor"] .mobile-bottom-nav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))}
+body[data-workspace="repartidor"] .desktop-workspace-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;align-items:center}
+.courier-performance-actions{display:flex;flex-wrap:wrap;gap:9px}
+@media(max-width:700px){body[data-workspace="repartidor"] .desktop-workspace-nav{display:none}}
