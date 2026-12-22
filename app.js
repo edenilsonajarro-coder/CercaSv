@@ -372,7 +372,7 @@ async function courierPanel(){
    button.disabled=true;
    const {error}=await db.rpc("cercasv_update_delivery_assignment",{p_assignment_id:button.dataset.assignment,p_new_status:next,p_notes:note});
    if(error){notify(error.message||"No se pudo actualizar el reparto.");button.disabled=false;return}
-   if(next==="delivered"){const assignment=await db.from("delivery_assignments").select("order_id").eq("id",button.dataset.assignment).maybeSingle();stopOrderLocationWatch(assignment.data?.order_id)}
+   if(next==="delivered"){const assignment=await db.from("delivery_assignments").select("order_id").eq("id",button.dataset.assignment).maybeSingle();if(assignment.data?.order_id)await endOrderLocationTracking(assignment.data.order_id,"delivery",null);else console.warn("Delivery tracking: no se pudo resolver el pedido para cerrar el seguimiento remoto.")}
    notify(({accepted:"Reparto aceptado",rejected:"Reparto rechazado. El negocio podrá asignarlo a otra persona.",picked_up:"Recogida confirmada",delivered:"Entrega completada",incident:"Incidencia registrada"})[next]);
    await render();
   }));
