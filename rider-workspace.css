@@ -50,8 +50,8 @@ body[data-workspace="repartidor"] .desktop-workspace-nav{grid-template-columns:r
  .courier-performance-grid article strong{font-size:25px}
 }
 
-body[data-workspace="repartidor"] .mobile-bottom-nav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))}
-body[data-workspace="repartidor"] .desktop-workspace-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;align-items:center}
+body[data-workspace="repartidor"] .mobile-bottom-nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))}
+body[data-workspace="repartidor"] .desktop-workspace-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;align-items:center}
 .courier-performance-actions{display:flex;flex-wrap:wrap;gap:9px}
 @media(max-width:700px){body[data-workspace="repartidor"] .desktop-workspace-nav{display:none}}
 
@@ -81,4 +81,22 @@ body[data-workspace="repartidor"] .desktop-workspace-nav{display:grid;grid-templ
  .rider-navigation-map{height:270px}
  .rider-navigation-footer{align-items:stretch;flex-direction:column}
  .rider-navigation-footer .btn{width:100%;justify-content:center}
+}
+
+.courier-presence-card{display:flex;align-items:center;gap:12px;min-width:min(100%,340px);padding:13px 15px;border:1px solid #dce8e1;border-radius:15px;background:#fff}
+.courier-presence-copy{display:grid;gap:3px;min-width:0;flex:1}
+.courier-presence-copy>b{color:#1e344a;font-size:13px}
+.courier-presence-copy>small{color:#788696;font-size:10px;line-height:1.35}
+.courier-presence-copy .courier-work-duration{margin-top:3px;color:#1f6047;font-size:20px;font-variant-numeric:tabular-nums;letter-spacing:.4px}
+.courier-presence-actions{display:flex;flex-wrap:wrap;gap:6px}
+.courier-presence-actions .btn{font-size:11px;padding:8px 10px;white-space:nowrap}
+.courier-work-reason-form{display:grid;gap:10px}
+.courier-work-reason-form label{color:#405365;font-size:12px;font-weight:750}
+.courier-work-reason-form select,.courier-work-reason-form textarea{width:100%;padding:11px;border:1px solid #d8e1e8;border-radius:10px;background:#fff;color:#26394b;font:inherit;font-size:13px}
+.courier-work-reason-help{margin:0;color:#758394;font-size:11px;line-height:1.5}
+.courier-work-reason-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:5px}
+@media(max-width:700px){
+ .courier-presence-card{align-items:flex-start;flex-wrap:wrap;min-width:0}
+ .courier-presence-actions{width:100%}
+ .courier-presence-actions .btn{flex:1}
 }
