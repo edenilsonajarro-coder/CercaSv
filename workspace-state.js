@@ -8,7 +8,7 @@
  const TABS=Object.freeze({
   comprador:Object.freeze(["inicio","pedidos","cuenta"]),
   vendedor:Object.freeze(["inicio","productos","pedidos","inventario","rendimiento"]),
-  repartidor:Object.freeze(["repartos","cuenta"]),
+  repartidor:Object.freeze(["trabajo","pedidos","rendimiento","cuenta"]),
   admin:Object.freeze(["productos","negocios","pedidos","usuarios","cuenta"])
  });
  const WORKSPACES=Object.freeze(Object.keys(TABS));
@@ -36,10 +36,11 @@
  function normalizeWorkspace(value){return WORKSPACES.includes(value)?value:"comprador"}
  function defaultTab(workspace){
   const key=normalizeWorkspace(workspace);
-  return key==="vendedor"?"inicio":key==="admin"?"negocios":key==="repartidor"?"repartos":"inicio";
+  return key==="vendedor"?"inicio":key==="admin"?"negocios":key==="repartidor"?"trabajo":"inicio";
  }
  function normalizeTab(workspace,tab){
   const key=normalizeWorkspace(workspace);
+  if(key==="repartidor"&&tab==="repartos")return "trabajo";
   return TABS[key].includes(tab)?tab:defaultTab(key);
  }
  function normalizeBusinessSection(section){return BUSINESS_SECTIONS.includes(section)?section:"inicio"}
