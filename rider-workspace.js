@@ -153,6 +153,32 @@
    cards.forEach(card=>card.hidden=!matches(statusOf(card),filter));
   }));
  }
+ async function renderDailyWorkSummary(host){
+  if(!host||!isRider()||activeWorkspaceTab!=="trabajo")return;
+  host.querySelector("#riderDailySummary")?.remove();
+  const panel=document.createElement("section");
+  panel.className="rider-daily-summary";
+  panel.id="riderDailySummary";
+  panel.innerHTML='<header><div><span class="courier-eyebrow">RESUMEN DE HOY</span><h2>Tu jornada de hoy</h2><p>Actividad de trabajo y entregas completadas durante el día.</p></div></header><div class="rider-daily-summary-grid"><article><small>Tiempo activo</small><strong>—</strong></article><article><small>Tiempo en pausa</small><strong>—</strong></article><article><small>Entregas completadas</small><strong>—</strong></article></div>';
+  host.prepend(panel);
+  const start=new Date();start.setHours(0,0,0,0);
+  const end=new Date(start);end.setDate(end.getDate()+1);
+  const startIso=start.toISOString(),endIso=end.toISOString();
+  const [sessionsResult,deliveriesResult]=await Promise.all([
+   db.from("courier_work_sessions").select("status,state_changed_at,total_active_seconds,total_pause_seconds").gte("started_at",startIso).lt("started_at",endIso),
+   db.from("courier_delivery_orders").select("assignment_status,assignment_updated_at").eq("assignment_status","delivered").gte("assignment_updated_at",startIso).lt("assignment_updated_at",endIso)
+  ]);
+  if(!panel.isConnected||!isRider()||activeWorkspaceTab!=="trabajo")return;
+  if(sessionsResult.error||deliveriesResult.error){
+   panel.querySelector(".rider-daily-summary-grid").innerHTML='<p class="rider-daily-summary-error">No se pudo completar el resumen de hoy. Puedes actualizarlo más tarde.</p>';
+   return;
+  }
+  const now=Date.now();
+  const active=(sessionsResult.data||[]).reduce((sum,row)=>sum+(Number(row.total_active_seconds)||0)+(row.status==="active"?Math.max(0,Math.floor((now-new Date(row.state_changed_at).getTime())/1000)):0),0);
+  const paused=(sessionsResult.data||[]).reduce((sum,row)=>sum+(Number(row.total_pause_seconds)||0)+(row.status==="paused"?Math.max(0,Math.floor((now-new Date(row.state_changed_at).getTime())/1000)):0),0);
+  const duration=value=>{const total=Math.max(0,Math.floor(value)),hours=Math.floor(total/3600),minutes=Math.floor(total%3600/60);return hours?hours+" h "+minutes+" min":minutes+" min"};
+  panel.querySelector(".rider-daily-summary-grid").innerHTML='<article><small>Tiempo activo</small><strong>'+duration(active)+'</strong></article><article><small>Tiempo en pausa</small><strong>'+duration(paused)+'</strong></article><article><small>Entregas completadas</small><strong>'+((deliveriesResult.data||[]).length)+'</strong></article>';
+ }
  async function renderWorkHistory(host){
   if(!host||!isRider()||activeWorkspaceTab!=="trabajo")return;
   host.querySelector("#riderWorkHistory")?.remove();
@@ -257,7 +283,7 @@
    if(host)await renderPerformance(host);
   }else{
    decorateCurrentTab();
-   if(activeWorkspaceTab==="trabajo")await renderWorkHistory($("#courierAssignments"));
+   if(activeWorkspaceTab==="trabajo"){await renderDailyWorkSummary($("#courierAssignments"));await renderWorkHistory($("#courierAssignments"));}
    observeAssignments();
   }
   renderRiderNav();
