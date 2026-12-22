@@ -2999,3 +2999,18 @@ body[data-workspace="vendedor"] .nav-actions #cartBtn{display:none!important;vis
 .seller-performance-grouping select{max-width:132px;min-height:38px;padding:7px 30px 7px 10px;border:1px solid var(--border-color,#e5e7eb);border-radius:10px;background:var(--surface,#fff);color:var(--text-primary,inherit)}
 .seller-chart-col small{text-align:center;white-space:nowrap}
 @media(max-width:520px){.seller-performance-section-head{align-items:flex-start;flex-direction:column}.seller-performance-grouping{width:100%;justify-content:space-between}.seller-performance-grouping select{max-width:none}}
+
+
+/* Análisis de movimiento y participación de productos */
+.seller-product-performance-list{display:flex;flex-direction:column;gap:13px;margin-top:14px}
+.seller-product-performance-row{display:flex;align-items:flex-start;gap:10px;min-width:0}
+.seller-product-performance-main{flex:1;min-width:0}
+.seller-product-performance-title{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.seller-product-performance-title b{font-size:.9rem;overflow-wrap:anywhere}
+.seller-product-performance-title span{font-size:.8rem;color:var(--text-muted,#64748b);white-space:nowrap}
+.seller-product-performance-row .seller-performance-track{margin-top:7px}
+.seller-product-performance-row .seller-performance-track i{background:var(--accent,#438b68)}
+.seller-product-performance-row small{display:block;margin-top:5px;color:var(--text-muted,#64748b);font-size:.74rem}
+.seller-product-low-movement{margin-top:22px;padding-top:16px;border-top:1px solid var(--border-color,#e5e7eb)}
+.seller-product-low-movement h4{margin:0 0 4px;font-size:.94rem}
+.seller-product-low-movement>p{margin:0;color:var(--text-muted,#64748b);font-size:.8rem}
