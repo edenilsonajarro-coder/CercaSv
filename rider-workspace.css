@@ -274,3 +274,77 @@ body[data-workspace="repartidor"] .desktop-workspace-nav{display:grid;grid-templ
  .courier-delivery-card .courier-navigation-links{grid-template-columns:1fr}
  .courier-delivery-card .courier-delivery-actions .btn{flex-basis:100%}
 }
+
+
+/* Ajuste integral de espaciado móvil Rider · diciembre 2026 */
+@media(max-width:700px){
+ body[data-workspace="repartidor"] main.wrap{width:calc(100% - 24px);max-width:none}
+ body[data-workspace="repartidor"] .courier-workspace{width:100%;padding:10px 0 22px;gap:12px}
+ body[data-workspace="repartidor"] .courier-page-heading{gap:10px;margin:0 0 10px}
+ body[data-workspace="repartidor"] .courier-page-heading h1{font-size:25px;line-height:1.15;margin:3px 0}
+ body[data-workspace="repartidor"] .courier-page-heading p{font-size:12px;line-height:1.4}
+ body[data-workspace="repartidor"] .courier-presence-card-v2{gap:10px;padding:12px;border-radius:14px}
+ body[data-workspace="repartidor"] .courier-work-overview{gap:10px;padding:12px;margin:0;border-radius:14px}
+ body[data-workspace="repartidor"] .courier-work-overview>header{gap:9px}
+ body[data-workspace="repartidor"] .courier-work-overview>header h2{font-size:17px}
+ body[data-workspace="repartidor"] .courier-work-overview>header p{font-size:11px}
+ body[data-workspace="repartidor"] .courier-work-overview>header .btn{min-height:36px;padding:8px 11px}
+ body[data-workspace="repartidor"] .courier-work-metrics{gap:7px}
+ body[data-workspace="repartidor"] .courier-work-metrics article{padding:10px 8px;gap:3px;border-radius:10px}
+ body[data-workspace="repartidor"] .courier-work-metrics article strong{font-size:21px}
+ body[data-workspace="repartidor"] .courier-work-metrics article span{font-size:9px;line-height:1.25}
+ body[data-workspace="repartidor"] .courier-list-toolbar{margin:10px 0 8px;gap:8px}
+ body[data-workspace="repartidor"] .courier-delivery-list{gap:10px}
+ body[data-workspace="repartidor"] .courier-delivery-card{gap:0;padding:0;border-radius:13px}
+ body[data-workspace="repartidor"] .courier-delivery-card .courier-delivery-card-head,
+ body[data-workspace="repartidor"] .courier-delivery-card .courier-delivery-customer,
+ body[data-workspace="repartidor"] .courier-delivery-card .courier-delivery-products{padding:10px 12px;gap:6px}
+ body[data-workspace="repartidor"] .courier-delivery-card .courier-delivery-actions{padding:10px 12px;gap:7px}
+ body[data-workspace="repartidor"] .courier-delivery-card .courier-delivery-actions .btn{flex:1 1 calc(50% - 7px);min-height:37px;padding:8px;font-size:10px}
+ body[data-workspace="repartidor"] .courier-delivery-card .courier-navigation-links{gap:6px;margin-top:2px}
+ body[data-workspace="repartidor"] .courier-delivery-card .courier-navigation-links .btn{min-height:35px;padding:7px 5px;font-size:9px}
+ body[data-workspace="repartidor"] .rider-daily-summary{gap:9px;margin:10px 0 0;padding:11px;border-radius:13px}
+ body[data-workspace="repartidor"] .rider-daily-summary-grid{gap:6px}
+ body[data-workspace="repartidor"] .rider-daily-summary-grid article{padding:9px 7px;gap:4px}
+ body[data-workspace="repartidor"] .rider-daily-summary-grid article small{font-size:9px}
+ body[data-workspace="repartidor"] .rider-daily-summary-grid article strong{font-size:16px;line-height:1.2}
+ body[data-workspace="repartidor"] .rider-work-history{gap:9px;margin-top:12px}
+ body[data-workspace="repartidor"] .rider-work-history>header{gap:8px}
+ body[data-workspace="repartidor"] .rider-work-history>header h2{font-size:18px}
+ body[data-workspace="repartidor"] .rider-work-history>header p{font-size:11px}
+ body[data-workspace="repartidor"] .rider-work-history>header .btn{width:auto;align-self:flex-start;min-height:35px;padding:8px 11px}
+ body[data-workspace="repartidor"] .rider-work-history-session{gap:9px;padding:11px;border-radius:12px}
+ body[data-workspace="repartidor"] .rider-work-history-stats{gap:6px}
+ body[data-workspace="repartidor"] .rider-work-history-stats>div{padding:8px}
+ body[data-workspace="repartidor"] .courier-filter-toolbar{gap:7px;margin:0 0 9px;padding:9px}
+ body[data-workspace="repartidor"] .courier-filter-toolbar>div{gap:6px}
+ body[data-workspace="repartidor"] .courier-performance{gap:12px}
+ body[data-workspace="repartidor"] .courier-performance>header{align-items:flex-start}
+ body[data-workspace="repartidor"] .courier-performance-grid{gap:7px}
+ body[data-workspace="repartidor"] .courier-performance-grid article{gap:4px;padding:10px;border-radius:12px}
+ body[data-workspace="repartidor"] .courier-performance-grid article strong{font-size:23px}
+ body[data-workspace="repartidor"] .courier-performance-success{gap:9px;padding:12px;border-radius:12px}
+ body[data-workspace="repartidor"] .courier-performance-actions{display:grid;grid-template-columns:1fr;gap:7px}
+ body[data-workspace="repartidor"] .courier-performance-actions .btn{width:100%;min-height:38px}
+ body[data-workspace="repartidor"] .rider-business-directory{gap:10px}
+ body[data-workspace="repartidor"] .rider-business-directory-head{gap:9px}
+ body[data-workspace="repartidor"] .rider-business-directory-head h2{font-size:18px}
+ body[data-workspace="repartidor"] .rider-business-map-wrap{gap:6px;padding:7px;border-radius:13px}
+ body[data-workspace="repartidor"] .rider-business-map-wrap .rider-navigation-map{height:235px}
+ body[data-workspace="repartidor"] .rider-business-list{gap:7px}
+ body[data-workspace="repartidor"] .rider-business-card{gap:8px;padding:9px;border-radius:11px}
+ body[data-workspace="repartidor"] .rider-business-card-icon{flex-basis:34px;width:34px;height:34px;font-size:18px}
+ body[data-workspace="repartidor"] .rider-business-card>.btn{padding:7px 8px}
+ body[data-workspace="repartidor"] .mobile-bottom-nav{padding:5px 5px calc(5px + env(safe-area-inset-bottom));gap:2px}
+ body[data-workspace="repartidor"] .mobile-bottom-nav .bottom-tab{min-height:49px;padding:5px 1px;gap:3px}
+ body[data-workspace="repartidor"] .mobile-bottom-nav .bottom-tab>span:first-child{font-size:17px;line-height:1}
+ body[data-workspace="repartidor"] .mobile-bottom-nav .bottom-tab>span:last-child{font-size:9px;letter-spacing:-.15px}
+}
+@media(max-width:390px){
+ body[data-workspace="repartidor"] .courier-work-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ body[data-workspace="repartidor"] .courier-work-stat{padding:9px}
+ body[data-workspace="repartidor"] .courier-work-stat strong{font-size:17px}
+ body[data-workspace="repartidor"] .courier-delivery-card .courier-navigation-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body[data-workspace="repartidor"] .courier-delivery-card .courier-delivery-actions .btn{flex-basis:calc(50% - 7px)}
+ body[data-workspace="repartidor"] .mobile-bottom-nav .bottom-tab>span:last-child{font-size:8px}
+}
