@@ -7,10 +7,10 @@ body[data-workspace="repartidor"] #sellerBtn,
 body[data-workspace="repartidor"] .search{display:none!important}
 body[data-workspace="repartidor"] .nav-actions{gap:8px}
 body[data-workspace="repartidor"] .nav-actions .notification-action{display:inline-flex!important}
-body[data-workspace="repartidor"] .mobile-bottom-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+body[data-workspace="repartidor"] .mobile-bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
 body[data-workspace="repartidor"] .mobile-bottom-nav .bottom-tab{min-width:0;gap:4px;padding-inline:3px}
 body[data-workspace="repartidor"] .mobile-bottom-nav .bottom-tab>span:last-child{font-size:10px;white-space:nowrap}
-body[data-workspace="repartidor"] .desktop-workspace-nav{grid-template-columns:repeat(4,minmax(0,1fr)) auto}
+body[data-workspace="repartidor"] .desktop-workspace-nav{grid-template-columns:repeat(5,minmax(0,1fr)) auto}
 .courier-work-overview{display:grid;gap:13px;margin:0 0 16px;padding:15px;border:1px solid #e1e9ef;border-radius:16px;background:#fff}
 .courier-work-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .courier-work-metrics article{display:grid;gap:4px;min-width:0;padding:12px;border-radius:12px;background:#f5f8fa}
@@ -67,6 +67,7 @@ body[data-workspace="repartidor"] .desktop-workspace-nav{display:grid;grid-templ
 .rider-navigation-select-label{margin-bottom:-8px;color:#53695c;font-size:11px;font-weight:800}
 .rider-navigation-panel select{width:100%;min-height:43px;padding:0 12px;border:1px solid #d8e5dc;border-radius:11px;background:#fff;color:#254333;font:600 13px inherit}
 .rider-navigation-map{width:100%;height:310px;overflow:hidden;border:1px solid #dce7df;border-radius:14px;background:#e9f0eb;z-index:0}
+.rider-navigation-status{margin:0;color:#68786e;font-size:12px;line-height:1.5}
 .rider-navigation-footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .rider-navigation-footer p{flex:1;margin:0;color:#68786e;font-size:11px;line-height:1.5}
 .rider-navigation-footer .btn{flex:0 0 auto;white-space:nowrap}
