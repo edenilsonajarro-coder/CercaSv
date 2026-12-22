@@ -28,7 +28,7 @@ function addressForm(a={}){
   screen.querySelector("#locate")?.addEventListener("click",()=>{
    const button=screen.querySelector("#locate");if(!navigator.geolocation){notify("Este navegador no permite compartir ubicación.");return}
    button.disabled=true;button.textContent="Obteniendo ubicación…";
-   navigator.geolocation.getCurrentPosition(pos=>{map.setView([pos.coords.latitude,pos.coords.longitude],17);place(pos.coords.latitude,pos.coords.longitude);button.disabled=false;button.textContent="⌖ Actualizar mi ubicación"},()=>{notify("No se pudo obtener ubicación. Revisa el permiso del navegador.");button.disabled=false;button.textContent="⌖ Usar mi ubicación actual"},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+   navigator.geolocation.getCurrentPosition(pos=>{map.setView([pos.coords.latitude,pos.coords.longitude],17);place(pos.coords.latitude,pos.coords.longitude);button.disabled=false;button.textContent="⌖ Actualizar mi ubicación"},error=>{const messages={1:"El navegador bloqueó el acceso a tu ubicación. Permite la ubicación para este sitio o marca el punto manualmente en el mapa.",2:"No se pudo determinar tu ubicación. Comprueba el GPS o la conexión e inténtalo de nuevo, o marca el punto en el mapa.",3:"La solicitud de ubicación tardó demasiado. Inténtalo de nuevo o marca el punto manualmente en el mapa."};notify(messages[error?.code]||"No se pudo obtener la ubicación. Puedes marcar el punto manualmente en el mapa.");button.disabled=false;button.textContent="⌖ Usar mi ubicación actual"},{enableHighAccuracy:true,timeout:20000,maximumAge:60000});
   });
   setTimeout(()=>map.invalidateSize(),120);
   const form=screen.querySelector("#addressForm");
