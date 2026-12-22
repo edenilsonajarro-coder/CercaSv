@@ -257,6 +257,7 @@
    if(host)await renderPerformance(host);
   }else{
    decorateCurrentTab();
+   if(activeWorkspaceTab==="trabajo")await renderWorkHistory($("#courierAssignments"));
    observeAssignments();
   }
   renderRiderNav();
