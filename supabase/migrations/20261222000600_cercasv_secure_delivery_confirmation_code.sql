@@ -25,4 +25,19 @@ insert into public.audit_logs(business_id,actor_id,action,entity_type,entity_id,
 end; $function$;
 revoke all on function public.cercasv_update_delivery_assignment(uuid,text,text,text) from public,anon;
 grant execute on function public.cercasv_update_delivery_assignment(uuid,text,text,text) to authenticated;
+-- Orders can already be en_camino before a courier is assigned.
+create or replace function public.cercasv_create_code_for_new_delivery_assignment() returns trigger language plpgsql security definer set search_path='' as $function$ declare v_order public.pedidos%rowtype; v_code text; begin
+select * into v_order from public.pedidos where id=new.order_id and negocio_id=new.business_id;
+if found and v_order.metodo_entrega='delivery' and v_order.estado='en_camino' then
+v_code:=lpad(((('x'||encode(extensions.gen_random_bytes(4),'hex'))::bit(32)::bigint % 1000000)::text),6,'0');
+insert into public.delivery_confirmation_codes(order_id,buyer_id,code) values(v_order.id,v_order.comprador_id,v_code) on conflict(order_id) do nothing;
+end if; return new; end; $function$;
+revoke all on function public.cercasv_create_code_for_new_delivery_assignment() from public,anon,authenticated;
+drop trigger if exists cercasv_create_code_for_new_delivery_assignment on public.delivery_assignments;
+create trigger cercasv_create_code_for_new_delivery_assignment after insert on public.delivery_assignments for each row execute function public.cercasv_create_code_for_new_delivery_assignment();
+insert into public.delivery_confirmation_codes(order_id,buyer_id,code)
+select p.id,p.comprador_id,lpad(((('x'||encode(extensions.gen_random_bytes(4),'hex'))::bit(32)::bigint % 1000000)::text),6,'0')
+from public.pedidos p where p.metodo_entrega='delivery' and p.estado='en_camino'
+and exists(select 1 from public.delivery_assignments da where da.order_id=p.id and da.status in ('assigned','accepted','picked_up'))
+on conflict(order_id) do nothing;
 commit;
