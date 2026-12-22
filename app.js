@@ -380,6 +380,11 @@ async function courierPanel(){
    if(courierDeliveryRefreshTimer)clearTimeout(courierDeliveryRefreshTimer);
    courierDeliveryRefreshTimer=setTimeout(()=>{courierDeliveryRefreshTimer=null;if(activeWorkspace==="repartidor"&&document.querySelector("#courierAssignments"))render()},500);
   })
+  .on("postgres_changes",{event:"*",schema:"public",table:"pedidos"},()=>{
+   if(activeWorkspace!=="repartidor"||!document.querySelector("#courierAssignments"))return;
+   if(courierDeliveryRefreshTimer)clearTimeout(courierDeliveryRefreshTimer);
+   courierDeliveryRefreshTimer=setTimeout(()=>{courierDeliveryRefreshTimer=null;if(activeWorkspace==="repartidor"&&document.querySelector("#courierAssignments"))render()},500);
+  })
   .subscribe(status=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Courier deliveries Realtime:",status)});
 }
 
