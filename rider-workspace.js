@@ -116,18 +116,31 @@
   const counts=countStatuses(host);
   const active=counts.accepted+counts.picked_up;
   const assigned=counts.assigned;
-  host.querySelectorAll(".courier-work-overview,.courier-filter-toolbar").forEach(node=>node.remove());
+  host.querySelectorAll(".courier-work-overview,.courier-filter-toolbar,.rider-active-deliveries-heading").forEach(node=>node.remove());
   const overview=document.createElement("section");
   overview.className="courier-work-overview";
-  overview.innerHTML='<div class="courier-work-metrics"><article><strong>'+assigned+'</strong><span>Por recoger</span></article><article><strong>'+active+'</strong><span>En curso</span></article><article><strong>'+counts.incident+'</strong><span>Incidencias</span></article></div><button type="button" class="btn btn-outline" id="riderOpenAllOrders">Ver todos mis pedidos →</button>';
+  overview.innerHTML='<header><div><span class="courier-eyebrow">CENTRO DE OPERACIONES</span><h2>Entregas que requieren atención</h2><p>Prioriza recogidas, entregas en curso y cualquier incidencia abierta.</p></div><button type="button" class="btn btn-outline" id="riderOpenAllOrders">Ver todos los pedidos →</button></header><div class="courier-work-metrics"><article><strong>'+assigned+'</strong><span>Por recoger</span></article><article><strong>'+active+'</strong><span>En curso</span></article><article><strong>'+counts.incident+'</strong><span>Incidencias</span></article></div>';
   host.prepend(overview);
   overview.querySelector("#riderOpenAllOrders")?.addEventListener("click",()=>openTab("pedidos"));
   cards.forEach(card=>{
    const status=statusOf(card);
    card.hidden=!["assigned","accepted","picked_up","incident"].includes(status);
   });
+  const visible=cards.filter(card=>!card.hidden);
+  if(visible.length){
+   const heading=document.createElement("div");
+   heading.className="rider-active-deliveries-heading";
+   heading.innerHTML='<div><b>Asignaciones activas</b><span>'+visible.length+' '+(visible.length===1?"entrega":"entregas")+'</span></div><small>Las entregas completadas están en Mis pedidos.</small>';
+   const first=visible[0];
+   first.before(heading);
+  }
   const empty=host.querySelector(".courier-empty-state");
-  if(empty)empty.querySelector("h2")&&(empty.querySelector("h2").textContent="Tu jornada está lista");
+  if(empty){
+   const title=empty.querySelector("h2");
+   if(title)title.textContent="No tienes entregas pendientes";
+   const paragraph=empty.querySelector("p");
+   if(paragraph)paragraph.textContent="Tu espacio de trabajo está al día. Las nuevas asignaciones aparecerán aquí.";
+  }
  }
  function applyOrdersView(host){
   host.querySelectorAll(".courier-work-overview,.courier-filter-toolbar").forEach(node=>node.remove());
