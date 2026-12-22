@@ -479,3 +479,22 @@ body[data-workspace="repartidor"] .desktop-workspace-nav{display:grid;grid-templ
   display:block!important;font-size:20px!important;line-height:1.1!important;
  }
 }
+
+
+/* Rider mobile header: notifications + profile, compact brand row */
+@media(max-width:760px){
+ body[data-workspace="repartidor"] header .nav{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:8px 0!important}
+ body[data-workspace="repartidor"] header .brand-row{flex:0 1 auto!important;min-width:0!important}
+ body[data-workspace="repartidor"] header .brand .mark{width:36px!important;height:36px!important;flex-basis:36px!important;border-radius:11px!important}
+ body[data-workspace="repartidor"] header .brand-name{font-size:20px!important}
+ body[data-workspace="repartidor"] header .brand-lockup small{font-size:8px!important}
+ body[data-workspace="repartidor"] header .nav-actions.rider-nav-actions{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:6px!important;flex:0 0 auto!important;margin-left:auto!important}
+ body[data-workspace="repartidor"] header .nav-actions.rider-nav-actions #notificationBtn{display:grid!important;place-items:center!important;width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;border-radius:11px!important}
+ body[data-workspace="repartidor"] header .nav-actions.rider-nav-actions #notificationBtn .action-label{display:none!important}
+ body[data-workspace="repartidor"] header .nav-actions.rider-nav-actions #notificationBtn .cs-icon{width:19px!important;height:19px!important}
+ body[data-workspace="repartidor"] header .nav-actions.rider-nav-actions .rider-profile-button{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;min-height:36px!important;padding:0 10px!important;border:1px solid var(--cs-line,#e7e6e1)!important;border-radius:11px!important;background:#fff!important;color:var(--cs-ink,#142d3b)!important;font-size:10px!important;font-weight:800!important;white-space:nowrap!important}
+ body[data-workspace="repartidor"] header .nav-actions.rider-nav-actions .rider-profile-button>span:first-child{font-size:16px!important;line-height:1!important}
+ body[data-workspace="repartidor"] #bottomNav.mobile-bottom-nav.cs-bottom-nav{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-columns:minmax(0,1fr)!important}
+ body[data-workspace="repartidor"] #bottomNav.mobile-bottom-nav.cs-bottom-nav>.bottom-tab{grid-row:1!important}
+ body[data-workspace="repartidor"]{padding-bottom:calc(72px + env(safe-area-inset-bottom))!important}
+}
