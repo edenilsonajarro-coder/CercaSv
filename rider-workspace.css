@@ -58,3 +58,26 @@ body[data-workspace="repartidor"] .desktop-workspace-nav{display:grid;grid-templ
 .courier-navigation-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
 .courier-navigation-links .btn{font-size:11px;text-decoration:none}
 @media(max-width:520px){.courier-navigation-links{display:grid;grid-template-columns:1fr 1fr}.courier-navigation-links .btn{justify-content:center;padding-inline:8px}}
+
+.rider-navigation-panel{display:grid;gap:13px;margin:0 0 18px;padding:16px;border:1px solid #dce8e1;border-radius:18px;background:linear-gradient(145deg,#f7fbf8,#fff);box-shadow:0 8px 24px rgba(24,62,43,.06)}
+.rider-navigation-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rider-navigation-heading h2{margin:5px 0;color:#1d3a2d;font-size:21px;letter-spacing:-.4px}
+.rider-navigation-heading p{max-width:560px;margin:0;color:#728176;font-size:12px;line-height:1.5}
+.rider-navigation-pin{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:14px;background:#e4f2e9;color:#26764e;font-size:25px}
+.rider-navigation-select-label{margin-bottom:-8px;color:#53695c;font-size:11px;font-weight:800}
+.rider-navigation-panel select{width:100%;min-height:43px;padding:0 12px;border:1px solid #d8e5dc;border-radius:11px;background:#fff;color:#254333;font:600 13px inherit}
+.rider-navigation-map{width:100%;height:310px;overflow:hidden;border:1px solid #dce7df;border-radius:14px;background:#e9f0eb;z-index:0}
+.rider-navigation-footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rider-navigation-footer p{flex:1;margin:0;color:#68786e;font-size:11px;line-height:1.5}
+.rider-navigation-footer .btn{flex:0 0 auto;white-space:nowrap}
+.rider-map-destination-icon,.rider-map-current-icon{background:transparent;border:0}
+.rider-map-destination-icon span{display:grid;place-items:center;width:34px;height:34px;border:3px solid #fff;border-radius:50% 50% 50% 4px;background:#e66b43;color:#fff;font-size:23px;font-weight:900;box-shadow:0 3px 12px #0004;transform:rotate(-45deg)}
+.rider-map-current-icon span{display:block;width:18px;height:18px;border:4px solid #fff;border-radius:50%;background:#2676d2;box-shadow:0 1px 8px #0006}
+.rider-navigation-unavailable{padding:18px;color:#68786e;font-size:12px}
+@media(max-width:520px){
+ .rider-navigation-panel{padding:13px;border-radius:15px}
+ .rider-navigation-heading h2{font-size:19px}
+ .rider-navigation-map{height:270px}
+ .rider-navigation-footer{align-items:stretch;flex-direction:column}
+ .rider-navigation-footer .btn{width:100%;justify-content:center}
+}
