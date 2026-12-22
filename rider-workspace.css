@@ -1,0 +1,51 @@
+/* CercaSv Rider · navegación y vistas de trabajo */
+body[data-workspace="repartidor"] .topline,
+body[data-workspace="repartidor"] #loginBtn,
+body[data-workspace="repartidor"] #locationBtn,
+body[data-workspace="repartidor"] #cartBtn,
+body[data-workspace="repartidor"] #sellerBtn,
+body[data-workspace="repartidor"] .search{display:none!important}
+body[data-workspace="repartidor"] .nav-actions{gap:8px}
+body[data-workspace="repartidor"] .nav-actions .notification-action{display:inline-flex!important}
+body[data-workspace="repartidor"] .mobile-bottom-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+body[data-workspace="repartidor"] .mobile-bottom-nav .bottom-tab{min-width:0;gap:4px;padding-inline:3px}
+body[data-workspace="repartidor"] .mobile-bottom-nav .bottom-tab>span:last-child{font-size:10px;white-space:nowrap}
+body[data-workspace="repartidor"] .desktop-workspace-nav{grid-template-columns:repeat(4,minmax(0,1fr)) auto}
+.courier-work-overview{display:grid;gap:13px;margin:0 0 16px;padding:15px;border:1px solid #e1e9ef;border-radius:16px;background:#fff}
+.courier-work-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.courier-work-metrics article{display:grid;gap:4px;min-width:0;padding:12px;border-radius:12px;background:#f5f8fa}
+.courier-work-metrics strong{color:#1c3b52;font-size:24px;line-height:1.1}
+.courier-work-metrics span{color:#728195;font-size:10px}
+.courier-work-overview>.btn{justify-self:start}
+.courier-filter-toolbar{display:grid;gap:9px;margin:0 0 14px;padding:12px;border:1px solid #e2e9ef;border-radius:13px;background:#fff}
+.courier-filter-toolbar>span{color:#64748b;font-size:11px;font-weight:800}
+.courier-filter-toolbar>div{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px}
+.courier-filter-toolbar button{flex:0 0 auto;padding:8px 11px;border:1px solid #dce5eb;border-radius:20px;background:#fff;color:#526579;font-size:11px;font-weight:750}
+.courier-filter-toolbar button.active{border-color:#286b50;background:#eaf5ef;color:#205d43}
+.courier-performance-loading{padding:22px;border:1px solid #e2e9ef;border-radius:14px;background:#fff;color:#64748b;font-size:13px}
+.courier-performance{display:grid;gap:18px}
+.courier-performance>header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.courier-performance>header h2{margin:5px 0;color:#1e344a;font-size:22px}
+.courier-performance>header p{margin:0;color:#718096;font-size:12px}
+.courier-performance-period{padding:7px 10px;border-radius:20px;background:#edf4f0;color:#286b50;font-size:11px;font-weight:800;white-space:nowrap}
+.courier-performance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.courier-performance-grid article{display:grid;gap:5px;padding:15px;border:1px solid #e1e9ef;border-radius:15px;background:#fff}
+.courier-performance-grid article>span{color:#728195;font-size:11px}
+.courier-performance-grid article strong{color:#1e3b52;font-size:28px}
+.courier-performance-grid article small{color:#8290a0;font-size:10px;line-height:1.4}
+.courier-performance-success{display:grid;gap:11px;padding:17px;border:1px solid #e1e9ef;border-radius:15px;background:#fff}
+.courier-performance-success>div:first-child{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.courier-performance-success>div:first-child span{color:#526579;font-size:12px;font-weight:750}
+.courier-performance-success>div:first-child strong{color:#286b50;font-size:23px}
+.courier-performance-track{height:9px;overflow:hidden;border-radius:10px;background:#e8edf0}
+.courier-performance-track i{display:block;height:100%;border-radius:inherit;background:#2b805d}
+.courier-performance-success small,.courier-performance-note{color:#7b8998;font-size:11px;line-height:1.55}
+.courier-performance-note{margin:0}
+@media(max-width:520px){
+ .courier-work-metrics{gap:6px}
+ .courier-work-metrics article{padding:10px 8px}
+ .courier-work-metrics strong{font-size:21px}
+ .courier-performance-grid{gap:8px}
+ .courier-performance-grid article{padding:12px}
+ .courier-performance-grid article strong{font-size:25px}
+}
