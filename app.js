@@ -321,11 +321,12 @@ async function enforcePasswordChange(){
  form.addEventListener("submit",async e=>{e.preventDefault();const data=new FormData(form),password=String(data.get("password")||"");if(password!==String(data.get("confirm")||"")){error.textContent="Las contraseñas no coinciden.";return}button.disabled=true;button.textContent="Actualizando…";try{const {data:result,error:failure}=await db.functions.invoke("cercasv-admin-password-reset",{body:{action:"complete_password_change",password}});if(failure||!result?.success)throw new Error(result?.error||failure?.message||"No se pudo guardar la contraseña.");await stopCourierPresence();await db.auth.signOut();user=null;profile=null;profileLoaded=false;passwordGateActive=false;root.remove();updateNav();authModal("login")}catch(err){error.textContent=err.message||"No se pudo guardar la contraseña.";button.disabled=false;button.textContent="Guardar mi contraseña"}});
 }
 
-let courierPresenceHeartbeat=null,courierPresenceAvailable=false,courierDeliveryRealtimeChannel=null,courierDeliveryRefreshTimer=null;
+let courierPresenceHeartbeat=null,courierPresenceAvailable=false,courierDeliveryRealtimeChannel=null,courierDeliveryRefreshTimer=null,courierRiderNavigationMap=null;
 async function stopCourierPresence(){
  if(courierPresenceHeartbeat){clearInterval(courierPresenceHeartbeat);courierPresenceHeartbeat=null}
  if(courierDeliveryRefreshTimer){clearTimeout(courierDeliveryRefreshTimer);courierDeliveryRefreshTimer=null}
  if(courierDeliveryRealtimeChannel){db.removeChannel(courierDeliveryRealtimeChannel);courierDeliveryRealtimeChannel=null}
+ if(courierRiderNavigationMap){courierRiderNavigationMap.remove();courierRiderNavigationMap=null}
  if(user){try{await db.rpc("cercasv_set_courier_presence",{p_is_online:false,p_is_available:false})}catch(error){console.warn("Courier offline:",error?.message||error)}}
 }
 async function courierPanel(){
@@ -342,9 +343,8 @@ async function courierPanel(){
  courierScreen.innerHTML='<section class="courier-workspace"><header class="courier-page-heading"><div><span class="courier-eyebrow">ESPACIO DE REPARTIDOR</span><h1>Mis repartos</h1><p>Gestiona tus entregas y mantén actualizado su estado.</p></div><div class="courier-presence-card"><span class="courier-presence-indicator '+(courierPresenceAvailable?"is-available":"is-paused")+'"></span><div><b>Disponibilidad</b><small>'+(courierPresenceAvailable?"Puedes recibir asignaciones":"No estás recibiendo asignaciones")+'</small></div><button type="button" class="btn '+(courierPresenceAvailable?"btn-outline":"btn-primary")+'" id="courierAvailabilityToggle" data-available="'+courierPresenceAvailable+'">'+(courierPresenceAvailable?"Pausar":"Activar")+'</button></div></header><div id="courierAssignments" class="courier-assignments"><p class="admin-empty">Cargando tus asignaciones…</p></div></section>';
  $("#courierAvailabilityToggle")?.addEventListener("click",async e=>{const button=e.currentTarget;button.disabled=true;const next=button.dataset.available!=="true";const {error}=await db.rpc("cercasv_set_courier_presence",{p_is_online:true,p_is_available:next});if(error){notify(error.message||"No se pudo cambiar la disponibilidad")}else{courierPresenceAvailable=next;button.dataset.available=String(next);button.textContent=next?"Pausar":"Activar";button.classList.toggle("btn-primary",!next);button.classList.toggle("btn-outline",next);const card=button.closest(".courier-presence-card");const note=card?.querySelector("small");if(note)note.textContent=next?"Puedes recibir asignaciones":"No estás recibiendo asignaciones";card?.querySelector(".courier-presence-indicator")?.classList.toggle("is-available",next);card?.querySelector(".courier-presence-indicator")?.classList.toggle("is-paused",!next);notify(next?"Ahora puedes recibir asignaciones":"Has pausado nuevas asignaciones")}button.disabled=false});
  const host=$("#courierAssignments");if(!host)return;
- let riderNavigationMap=null;
  const render=async()=>{
-  if(riderNavigationMap){riderNavigationMap.remove();riderNavigationMap=null}
+  if(courierRiderNavigationMap){courierRiderNavigationMap.remove();courierRiderNavigationMap=null}
   host.innerHTML='<p class="admin-empty">Actualizando asignaciones…</p>';
   const {data,error}=await db.from("courier_delivery_orders").select("*").order("assigned_at",{ascending:false});
   if(error){host.innerHTML='<p class="admin-empty">No se pudieron cargar tus repartos: '+esc(error.message)+'</p>';return}
@@ -371,10 +371,10 @@ async function courierPanel(){
   const navigationMapHost=host.querySelector("#riderNavigationMap");
   if(navigationMapHost&&window.L){
    const orderSelect=host.querySelector("#riderNavigationOrder"),routeStatus=host.querySelector("#riderNavigationStatus"),routeButton=host.querySelector("#riderLocateAndRoute");
-   let riderMap=riderNavigationMap,routeLayer=null,riderPosition=null,destinationMarker=null,riderMarker=null;
+   let riderMap=courierRiderNavigationMap,routeLayer=null,riderPosition=null,destinationMarker=null,riderMarker=null;
    const selectedDestination=()=>navigableRows.find(item=>String(item.order_id)===String(orderSelect?.value))||navigableRows[0];
    const destinationPoint=item=>[Number(item.destination_latitude),Number(item.destination_longitude)];
-   riderMap=L.map(navigationMapHost,{scrollWheelZoom:false}).setView(destinationPoint(selectedDestination()),15);riderNavigationMap=riderMap;
+   riderMap=L.map(navigationMapHost,{scrollWheelZoom:false}).setView(destinationPoint(selectedDestination()),15);courierRiderNavigationMap=riderMap;
    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(riderMap);
    const destinationIcon=L.divIcon({className:"rider-map-destination-icon",html:"<span>⌖</span>",iconSize:[36,36],iconAnchor:[18,34]});
    const riderIcon=L.divIcon({className:"rider-map-current-icon",html:"<span></span>",iconSize:[22,22],iconAnchor:[11,11]});
