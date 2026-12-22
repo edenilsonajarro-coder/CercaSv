@@ -3048,3 +3048,16 @@ body[data-workspace="vendedor"] .nav-actions #cartBtn{display:none!important;vis
 .seller-backlog-row small em.is-up{color:#a45d24}
 .seller-backlog-row small em.is-down{color:#24724c}
 .seller-backlog-row small em.is-neutral{color:var(--text-muted,#64748b)}
+
+
+/* Evita mostrar el espacio comprador mientras se restaura la sesión y el espacio guardado */
+body.workspace-booting{overflow:hidden}
+body.workspace-booting>.topline,
+body.workspace-booting>header,
+body.workspace-booting>.desktop-workspace-nav,
+body.workspace-booting>main,
+body.workspace-booting>.mobile-bottom-nav,
+body.workspace-booting>footer{visibility:hidden}
+body.workspace-booting:before{content:"";position:fixed;inset:0;z-index:99998;background:var(--page-bg,#f5f7fa)}
+body.workspace-booting:after{content:"";position:fixed;z-index:99999;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border:3px solid #d8e2ec;border-top-color:#2d7658;border-radius:50%;animation:cercasv-workspace-boot-spin .8s linear infinite}
+@keyframes cercasv-workspace-boot-spin{to{transform:rotate(360deg)}}
