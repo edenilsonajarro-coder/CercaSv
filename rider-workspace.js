@@ -11,8 +11,7 @@
   ["trabajo","Trabajo","▣"],
   ["pedidos","Mis pedidos","▤"],
   ["rendimiento","Rendimiento","↗"],
-  ["negocios","Negocios","⌖"],
-  ["cuenta","Mi cuenta","♙"]
+  ["negocios","Negocios","⌖"]
  ];
  let assignmentObserver=null,observerHost=null,observerFrame=0;
  const $=selector=>document.querySelector(selector);
@@ -26,7 +25,14 @@
   $(".search")?.setAttribute("hidden","");
   $(".topline")?.setAttribute("hidden","");
   const nav=$(".nav-actions");
-  if(nav)nav.classList.add("rider-nav-actions");
+  if(nav){
+   nav.classList.add("rider-nav-actions");
+   const notification=$("#notificationBtn");
+   if(notification){notification.hidden=false;notification.style.display="";notification.setAttribute("aria-hidden","false");}
+   let profile=$("#riderProfileButton");
+   if(!profile){profile=document.createElement("button");profile.type="button";profile.id="riderProfileButton";profile.className="rider-profile-button";profile.innerHTML="<span aria-hidden=\\"true\\">♙</span><span>Mi perfil</span>";nav.append(profile);}
+   profile.onclick=()=>{activeWorkspaceTab="cuenta";persistWorkspaceState?.();showPage("account");bindRiderAccountBack();};
+  }
  }
  function restoreHeader(){
   ["#loginBtn","#locationBtn","#cartBtn","#sellerBtn"].forEach(selector=>{
@@ -36,6 +42,7 @@
   $(".search")?.removeAttribute("hidden");
   $(".topline")?.removeAttribute("hidden");
   $(".nav-actions")?.classList.remove("rider-nav-actions");
+  $("#riderProfileButton")?.remove();
  }
  function renderRiderNav(){
   const renderInto=(target,desktop)=>{
