@@ -2990,3 +2990,12 @@ body[data-workspace="vendedor"] .nav-actions #cartBtn{display:none!important;vis
 .seller-performance-insights strong{font-size:1.2rem;line-height:1.25;color:var(--text-primary,inherit);overflow-wrap:anywhere}
 .seller-performance-insights span{font-size:.82rem;color:var(--text-muted,#64748b);text-transform:capitalize}
 @media(max-width:640px){.seller-performance-insights{grid-template-columns:1fr}.seller-performance-insights article{padding:12px}}
+
+
+/* Controles de agrupación del gráfico de rendimiento */
+.seller-performance-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.seller-performance-section-head>div{min-width:0;flex:1}
+.seller-performance-grouping{display:flex;align-items:center;gap:8px;color:var(--text-muted,#64748b);font-size:.8rem;white-space:nowrap}
+.seller-performance-grouping select{max-width:132px;min-height:38px;padding:7px 30px 7px 10px;border:1px solid var(--border-color,#e5e7eb);border-radius:10px;background:var(--surface,#fff);color:var(--text-primary,inherit)}
+.seller-chart-col small{text-align:center;white-space:nowrap}
+@media(max-width:520px){.seller-performance-section-head{align-items:flex-start;flex-direction:column}.seller-performance-grouping{width:100%;justify-content:space-between}.seller-performance-grouping select{max-width:none}}
