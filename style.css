@@ -3027,3 +3027,17 @@ body[data-workspace="vendedor"] .nav-actions #cartBtn{display:none!important;vis
 .seller-method-metrics b{color:var(--text-primary,inherit);font-size:1.05rem}
 .seller-method-card>small{display:block;margin-top:6px;color:var(--text-muted,#64748b);font-size:.72rem}
 @media(max-width:600px){.seller-method-grid{grid-template-columns:1fr}.seller-method-card{padding:12px}}
+
+
+/* Rendimiento: detalle de pedidos pendientes por estado */
+.seller-backlog-list{display:flex;flex-direction:column;gap:13px;margin-top:14px}
+.seller-backlog-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,1.1fr);gap:6px 14px;align-items:center}
+.seller-backlog-row>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.seller-backlog-row b{font-size:.84rem;overflow-wrap:anywhere}
+.seller-backlog-row span,.seller-backlog-row small,.seller-backlog-note,.seller-backlog-empty{color:var(--text-muted,#64748b);font-size:.76rem}
+.seller-backlog-row small{grid-column:1/-1}
+.seller-backlog-row .seller-performance-track{margin:0}
+.seller-backlog-row .seller-performance-track i{background:var(--accent,#438b68)}
+.seller-backlog-note{margin:12px 0 0;padding:10px 12px;border-radius:9px;background:var(--surface-secondary,#f8fafc)}
+.seller-backlog-empty{margin:0;padding:12px 0}
+@media(max-width:520px){.seller-backlog-row{grid-template-columns:minmax(0,1fr)}.seller-backlog-row .seller-performance-track{grid-row:2}.seller-backlog-row small{grid-row:3}}
