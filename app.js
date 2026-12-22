@@ -368,9 +368,11 @@ async function courierPanel(){
   host.querySelectorAll("[data-courier-status]").forEach(button=>button.addEventListener("click",async()=>{
    const next=button.dataset.courierStatus;
    let note=null;
+   let confirmationCode=null;
    if(next==="incident"||next==="rejected"){note=prompt(next==="rejected"?"Indica por qué rechazas este reparto:":"Describe brevemente la incidencia:");if(note===null)return;if(!note.trim()){notify(next==="rejected"?"Debes indicar el motivo del rechazo.":"Debes describir la incidencia.");return}}
+   if(next==="delivered"){confirmationCode=prompt("Solicita al comprador el código de entrega de 6 dígitos:");if(confirmationCode===null)return;confirmationCode=confirmationCode.trim();if(!/^[0-9]{6}$/.test(confirmationCode)){notify("El código debe tener exactamente 6 dígitos.");return}}
    button.disabled=true;
-   const {error}=await db.rpc("cercasv_update_delivery_assignment",{p_assignment_id:button.dataset.assignment,p_new_status:next,p_notes:note});
+   const {error}=await db.rpc("cercasv_update_delivery_assignment",{p_assignment_id:button.dataset.assignment,p_new_status:next,p_notes:note,p_confirmation_code:confirmationCode});
    if(error){notify(error.message||"No se pudo actualizar el reparto.");button.disabled=false;return}
    if(next==="delivered"){const assignment=await db.from("delivery_assignments").select("order_id").eq("id",button.dataset.assignment).maybeSingle();if(assignment.data?.order_id)await endOrderLocationTracking(assignment.data.order_id,"delivery",null);else console.warn("Delivery tracking: no se pudo resolver el pedido para cerrar el seguimiento remoto.")}
    notify(({accepted:"Reparto aceptado",rejected:"Reparto rechazado. El negocio podrá asignarlo a otra persona.",picked_up:"Recogida confirmada",delivered:"Entrega completada",incident:"Incidencia registrada"})[next]);
