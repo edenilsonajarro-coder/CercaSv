@@ -41,7 +41,8 @@ function create(deps){
   if(error){console.warn("Checkout delivery availability:",shop.id,error.message);return {shop,deliveryAvailable:false}}
   return {shop,deliveryAvailable:data===true};
  }));
- const shopOptions=availabilityResults.map(({shop,deliveryAvailable})=>({id:shop.id,nombre:shop.nombre,methods:(shop.metodos_entrega||["recogida"]).filter(method=>method!=="delivery"||deliveryAvailable)})).map(shop=>({...shop,methods:shop.methods.length?shop.methods:["recogida"]}));
+ const shopOptions=availabilityResults.map(({shop,deliveryAvailable})=>({id:shop.id,nombre:shop.nombre,methods:(shop.metodos_entrega||[]).filter(method=>method!=="delivery"||deliveryAvailable)}));
+ if(shopOptions.some(shop=>!shop.methods.length)){notify("Una tienda no tiene métodos de entrega disponibles en este momento. Actualiza el carrito o contacta con el negocio.");return}
  const subtotal=cart.reduce((sum,item)=>sum+Number(item.price)*Number(item.qty),0);
  const addressOptions=addresses.map(a=>'<option value="'+esc(a.id)+'" '+(a.predeterminada?'selected':'')+'>'+esc(a.etiqueta+' · '+a.municipio+' · '+a.direccion)+'</option>').join("");
  const checkoutStoreSummaries=shopOptions.map(shop=>{const items=cart.filter(item=>String(item.negocio_id)===String(shop.id));const storeTotal=items.reduce((sum,item)=>sum+Number(item.price)*Number(item.qty),0);return '<section class="checkout-store-summary"><header><span>🏪</span><b>'+esc(shop.nombre)+'</b><strong>'+money(storeTotal)+'</strong></header>'+items.map(item=>'<div><span>'+esc(item.name)+' <small>× '+formatQuantity(item.qty,item.unit)+'</small></span><b>'+money(Number(item.price)*Number(item.qty))+'</b></div>').join("")+'</section>'}).join("");
