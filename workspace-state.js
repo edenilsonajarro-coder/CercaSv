@@ -8,7 +8,7 @@
  const TABS=Object.freeze({
   comprador:Object.freeze(["inicio","pedidos","cuenta"]),
   vendedor:Object.freeze(["inicio","productos","pedidos","inventario","rendimiento"]),
-  repartidor:Object.freeze(["trabajo","pedidos","rendimiento","cuenta"]),
+  repartidor:Object.freeze(["trabajo","pedidos","rendimiento","negocios","cuenta"]),
   admin:Object.freeze(["productos","negocios","pedidos","usuarios","cuenta"])
  });
  const WORKSPACES=Object.freeze(Object.keys(TABS));
