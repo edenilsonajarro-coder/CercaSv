@@ -10,58 +10,14 @@
 </head>
 <body>
   <svg class="cercasv-icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><symbol id="cs-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></symbol><symbol id="cs-heart" viewBox="0 0 24 24"><path d="M20.8 4.8a5.5 5.5 0 0 0-7.8 0L12 5.9l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.3 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></symbol><symbol id="cs-user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2z"/></symbol><symbol id="cs-store" viewBox="0 0 24 24"><path d="M3 10h18v11H3zM2 3h20l-2 7H4zM7 21v-6h4v6"/></symbol><symbol id="cs-bag" viewBox="0 0 24 24"><path d="M4 8h16l-1 13H5zM8 8V5a4 4 0 0 1 8 0v3"/></symbol><symbol id="cs-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7.3"/><path d="m16.2 16.2 5 5"/></symbol><symbol id="cs-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol><symbol id="cs-bell" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></symbol><symbol id="cs-package" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M8 4l9 5"/></symbol><symbol id="cs-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol></svg>
-
   <div class="topline">Compra local • Apoya a los negocios de El Salvador</div>
-  <header>
-    <div class="wrap">
-      <div class="nav">
-        <div class="brand-row"><a class="brand" href="#" aria-label="CercaSV inicio"><div class="mark" aria-hidden="true"><img class="brand-symbol" src="assets/cercasv-symbol.svg" alt=""></div><div class="brand-lockup"><div class="brand-name">Cerca<span>SV</span></div><small>Marketplace salvadoreño</small><span class="brand-mini-banner"><span class="mini-dot"></span> Compra local · Apoya lo nuestro</span></div></a><button class="btn btn-outline" id="loginBtn" type="button">Ingresar</button></div>
-        <div class="nav-actions"><button class="btn btn-outline location-action" id="locationBtn" aria-label="Cambiar ubicación"><svg class="cs-icon"><use href="#cs-pin"/></svg><span class="action-label" id="locationLabel">Ilobasco</span></button><button class="btn btn-outline notification-action" id="notificationBtn" aria-label="Avisos y notificaciones"><svg class="cs-icon"><use href="#cs-bell"/></svg><span class="action-label">Avisos</span></button><button class="btn btn-outline cart-action" aria-label="Abrir carrito" id="cartBtn"><svg class="cs-icon" aria-hidden="true"><use href="#cs-bag"/></svg><span class="action-label">Carrito</span></button><button class="btn btn-primary seller-action" id="sellerBtn"><svg class="cs-icon"><use href="#cs-store"/></svg><span class="action-label">Vender</span></button></div>
-      </div>
-      <label class="search" aria-label="Buscar tiendas o negocios"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" aria-label="Buscar productos o tiendas" autocomplete="off" placeholder="¿Qué tienda o negocio buscas?" /><button type="button" class="search-clear" id="clearSearch" aria-label="Limpiar búsqueda" hidden>×</button></label>
-      
-      </div>
-  </header>
+  <header><div class="wrap"><div class="nav"><div class="brand-row"><a class="brand" href="#" aria-label="CercaSV inicio"><div class="mark" aria-hidden="true"><img class="brand-symbol" src="assets/cercasv-symbol.svg" alt=""></div><div class="brand-lockup"><div class="brand-name">Cerca<span>SV</span></div><small>Marketplace salvadoreño</small><span class="brand-mini-banner"><span class="mini-dot"></span> Compra local · Apoya lo nuestro</span></div></a><button class="btn btn-outline" id="loginBtn" type="button">Ingresar</button></div><div class="nav-actions"><button class="btn btn-outline location-action" id="locationBtn" aria-label="Cambiar ubicación"><svg class="cs-icon"><use href="#cs-pin"/></svg><span class="action-label" id="locationLabel">Ilobasco</span></button><button class="btn btn-outline notification-action" id="notificationBtn" aria-label="Avisos y notificaciones"><svg class="cs-icon"><use href="#cs-bell"/></svg><span class="action-label">Avisos</span></button><button class="btn btn-outline cart-action" aria-label="Abrir carrito" id="cartBtn"><svg class="cs-icon" aria-hidden="true"><use href="#cs-bag"/></svg><span class="action-label">Carrito</span></button><button class="btn btn-primary seller-action" id="sellerBtn"><svg class="cs-icon"><use href="#cs-store"/></svg><span class="action-label">Vender</span></button></div></div><label class="search" aria-label="Buscar tiendas o negocios"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" aria-label="Buscar productos o tiendas" autocomplete="off" placeholder="¿Qué tienda o negocio buscas?"><button type="button" class="search-clear" id="clearSearch" aria-label="Limpiar búsqueda" hidden>×</button></label></div></header>
   <nav class="desktop-workspace-nav" id="desktopWorkspaceNav" aria-label="Navegación del espacio" hidden></nav>
-  <main class="wrap">
-    <section class="hero seller-discovery-hero" aria-labelledby="sellerDiscoveryTitle"><div class="hero-copy"><span class="eyebrow">CRECE CON CERCASV</span><h1 id="sellerDiscoveryTitle">¿Tienes un emprendimiento?<br><em>Abre tu tienda digital.</em></h1><p>Presenta tu negocio, publica tu catálogo y conecta con clientes de tu comunidad desde CercaSV.</p><div class="hero-buttons"><button class="btn btn-orange" id="sellerHeroBtn" type="button">Quiero vender en CercaSV →</button></div><small class="seller-hero-note">Tu negocio pasa por revisión antes de aparecer en CercaSV.</small></div><div class="hero-art seller-hero-art" aria-label="Tu negocio puede tener su propia tienda en CercaSV"><div class="seller-hero-card"><span>TU NEGOCIO, EN CERCASV</span><strong>Una tienda propia para llegar a más clientes.</strong><div class="seller-hero-pills"><i>Tu perfil</i><i>Tu catálogo</i><i>Tus pedidos</i></div></div></div></section>
-<section class="section featured-stores-section" id="tiendas" aria-labelledby="storesHeading">
-  <div class="section-head">
-    <div><h2 id="storesHeading">Tiendas cerca de ti</h2><p id="storesLocationLabel">Negocios en Ilobasco, Cabañas</p></div>
-    <span class="stores-count" id="storesCount">Cargando…</span>
-  </div>
-  <div class="featured-stores-grid" id="featuredStores" aria-live="polite" aria-busy="true">
-    <div class="stores-loading"><span class="store-loader"></span><p>Buscando tiendas disponibles…</p></div>
-  </div>
-</section>
-
-    
-  </main>
+  <main class="wrap"><section class="hero seller-discovery-hero" aria-labelledby="sellerDiscoveryTitle"><div class="hero-copy"><span class="eyebrow">CRECE CON CERCASV</span><h1 id="sellerDiscoveryTitle">¿Tienes un emprendimiento?<br><em>Abre tu tienda digital.</em></h1><p>Presenta tu negocio, publica tu catálogo y conecta con clientes de tu comunidad desde CercaSV.</p><div class="hero-buttons"><button class="btn btn-orange" id="sellerHeroBtn" type="button">Quiero vender en CercaSV →</button></div><small class="seller-hero-note">Tu negocio pasa por revisión antes de aparecer en CercaSV.</small></div><div class="hero-art seller-hero-art" aria-label="Tu negocio puede tener su propia tienda en CercaSV"><div class="seller-hero-card"><span>TU NEGOCIO, EN CERCASV</span><strong>Una tienda propia para llegar a más clientes.</strong><div class="seller-hero-pills"><i>Tu perfil</i><i>Tu catálogo</i><i>Tus pedidos</i></div></div></div></section><section class="section featured-stores-section" id="tiendas" aria-labelledby="storesHeading"><div class="section-head"><div><h2 id="storesHeading">Tiendas cerca de ti</h2><p id="storesLocationLabel">Negocios en Ilobasco, Cabañas</p></div><span class="stores-count" id="storesCount">Cargando…</span></div><div class="featured-stores-grid" id="featuredStores" aria-live="polite" aria-busy="true"><div class="stores-loading"><span class="store-loader"></span><p>Buscando tiendas disponibles…</p></div></div></section></main>
   <div class="mobile-bottom-nav cs-bottom-nav" id="bottomNav"><button class="bottom-tab active" id="bottomHome"><svg class="cs-icon"><use href="#cs-home"/></svg><span>Inicio</span></button><button class="bottom-tab" id="bottomFavorites"><svg class="cs-icon"><use href="#cs-heart"/></svg><span>Favoritos</span></button><button class="bottom-tab" id="bottomAccount"><svg class="cs-icon"><use href="#cs-user"/></svg><span>Mi cuenta</span></button><button class="bottom-tab" id="bottomBusiness" hidden><svg class="cs-icon"><use href="#cs-store"/></svg><span>Negocio</span></button><button class="bottom-tab" id="bottomAdmin" hidden><span aria-hidden="true">⚙</span><span>Admin</span></button></div>
   <footer><div class="wrap foot"><span><strong style="color:#142D3B">Cerca<span style="color:#F36F45">SV</span></strong> · Marketplace de El Salvador</span><span>Proyecto en desarrollo · Ilobasco, Cabañas</span><span>Compra • Vende • Crece</span></div></footer>
-  <div class="toast" id="toast" role="status"></div>
-  <div id="appFailure" role="alert" style="display:none;position:fixed;z-index:9999;left:12px;right:12px;bottom:12px;background:#7f1d1d;color:white;padding:14px;border-radius:12px;font:14px system-ui;box-shadow:0 8px 30px #0004"></div>
-  <script>
-    (function(){
-      const failure=document.getElementById("appFailure");
-      function showFailure(message){failure.textContent=message;failure.style.display="block";}
-      window.addEventListener("error",function(e){if(e.target&&e.target.tagName==="SCRIPT"){showFailure("CercaSV no pudo cargar un componente ("+(e.target.src||"script")+"). Recarga la página; si continúa, el servicio externo está fallando.");}else if(e.message){showFailure("Error de CercaSV: "+e.message);}});
-      window.addEventListener("unhandledrejection",function(e){showFailure("CercaSV encontró un error al conectar. "+(e.reason&&e.reason.message||"Intenta recargar la página."));});
-    })();
-  </script>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="workspace-state.js?v=workspace-state-20261216-v1"></script>
-  <script src="seller-access.js?v=seller-access-20261216-v1"></script>
-  <script src="seller-catalog.js?v=products-inventory-separation-20261220-v1"></script>
-  <script src="seller-inventory.js?v=products-purchase-add-menu-20261221-v2"></script>
-<script src="seller-orders.js?v=seller-orders-speed-20261220-v2"></script>
-<script src="order-tracking.js?v=order-tracking-20261216-v1"></script>
-<script src="buyer-orders.js?v=buyer-orders-20261216-v1"></script>
-<script src="checkout.js?v=checkout-20261216-v1"></script>
-<script src="cart.js?v=cart-20261216-v1"></script>
-<script src="buyer-addresses.js?v=buyer-addresses-20261216-v1"></script>
-<script src="app.js?v=phase4-admin-users-shops-20261221-v1"></script>
-</body>
-</html>
+  <div class="toast" id="toast" role="status"></div><div id="appFailure" role="alert" style="display:none;position:fixed;z-index:9999;left:12px;right:12px;bottom:12px;background:#7f1d1d;color:white;padding:14px;border-radius:12px;font:14px system-ui;box-shadow:0 8px 30px #0004"></div>
+  <script>(function(){const failure=document.getElementById("appFailure");function showFailure(message){failure.textContent=message;failure.style.display="block"}window.addEventListener("error",function(e){if(e.target&&e.target.tagName==="SCRIPT"){showFailure("CercaSV no pudo cargar un componente ("+(e.target.src||"script")+"). Recarga la página; si continúa, el servicio externo está fallando.")}else if(e.message){showFailure("Error de CercaSV: "+e.message)}});window.addEventListener("unhandledrejection",function(e){showFailure("CercaSV encontró un error al conectar. "+(e.reason&&e.reason.message||"Intenta recargar la página."))})})();</script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="workspace-state.js?v=workspace-state-20261216-v1"></script><script src="seller-access.js?v=seller-access-20261216-v1"></script><script src="seller-catalog.js?v=products-inventory-separation-20261220-v1"></script><script src="seller-inventory.js?v=products-purchase-add-menu-20261221-v2"></script><script src="seller-orders.js?v=seller-orders-speed-20261220-v2"></script><script src="order-tracking.js?v=order-tracking-20261216-v1"></script><script src="buyer-orders.js?v=buyer-orders-20261216-v1"></script><script src="checkout.js?v=checkout-delivery-availability-20261222-v2"></script><script src="cart.js?v=cart-20261216-v1"></script><script src="buyer-addresses.js?v=buyer-addresses-20261216-v1"></script><script src="app.js?v=phase4-admin-users-shops-20261221-v1"></script>
+</body></html>
