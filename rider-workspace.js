@@ -11,6 +11,7 @@
   ["trabajo","Trabajo","▣"],
   ["pedidos","Mis pedidos","▤"],
   ["rendimiento","Rendimiento","↗"],
+  ["negocios","Negocios","⌖"],
   ["cuenta","Mi cuenta","♙"]
  ];
  let assignmentObserver=null,observerHost=null,observerFrame=0;
@@ -56,7 +57,38 @@
   persistWorkspaceState?.();
   renderRiderNav();
   if(tab==="cuenta"){showPage("account");bindRiderAccountBack();return}
+  if(tab==="negocios"){renderBusinessMap();return}
   root.courierPanel();
+ }
+ async function renderBusinessMap(){
+  if(!isRider())return;
+  showPage("courier");
+  const section=$(".courier-workspace");
+  if(!section)return;
+  const heading=section.querySelector(".courier-page-heading h1"),description=section.querySelector(".courier-page-heading p");
+  if(heading)heading.textContent="Negocios";
+  if(description)description.textContent="Ubica los comercios afiliados a CercaSV y sus puntos de recogida.";
+  const host=$("#courierAssignments");
+  if(!host)return;
+  host.innerHTML='<section class="rider-navigation-panel rider-business-map-panel"><div class="rider-navigation-heading"><div><span class="courier-eyebrow">MAPA DE COMERCIOS</span><h2>Negocios CercaSV</h2><p>Ubicaciones registradas por los comercios y aprobadas para aparecer en la plataforma.</p></div><span class="rider-navigation-pin" aria-hidden="true">⌖</span></div><div id="riderBusinessMap" class="rider-navigation-map" role="application" aria-label="Mapa de negocios afiliados"></div><p class="rider-navigation-status" id="riderBusinessMapStatus" aria-live="polite">Cargando ubicaciones…</p></section>';
+  const {data,error}=await db.from("negocios").select("id,nombre,categoria,direccion_texto,municipio,departamento,latitud,longitud").eq("estado","aprobado").not("latitud","is",null).not("longitud","is",null);
+  if(!host.isConnected||activeWorkspaceTab!=="negocios")return;
+  const mapHost=host.querySelector("#riderBusinessMap"),status=host.querySelector("#riderBusinessMapStatus");
+  if(error){if(status)status.textContent="No se pudieron cargar los negocios: "+(error.message||"Error de conexión");return}
+  const businesses=(data||[]).filter(item=>Number.isFinite(Number(item.latitud))&&Number.isFinite(Number(item.longitud)));
+  if(!businesses.length){if(status)status.textContent="Todavía no hay negocios aprobados con coordenadas registradas.";mapHost?.remove();return}
+  if(!window.L||!mapHost){if(status)status.textContent="El mapa no está disponible en este momento.";return}
+  if(courierRiderNavigationMap){courierRiderNavigationMap.remove();courierRiderNavigationMap=null}
+  const map=L.map(mapHost,{scrollWheelZoom:false}).setView([Number(businesses[0].latitud),Number(businesses[0].longitud)],13);
+  courierRiderNavigationMap=map;
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
+  const markers=businesses.map(item=>{
+   const marker=L.marker([Number(item.latitud),Number(item.longitud)]).addTo(map);
+   marker.bindPopup("<b>"+escapeHtml(item.nombre||"Negocio")+"</b><br>"+escapeHtml([item.direccion_texto,item.municipio,item.departamento].filter(Boolean).join(", "))+(item.categoria?"<br>"+escapeHtml(item.categoria):""));
+   return marker;
+  });
+  if(markers.length>1)map.fitBounds(L.featureGroup(markers).getBounds().pad(.18));
+  if(status)status.textContent=businesses.length+" negocio"+(businesses.length===1?"":"s")+" con ubicación registrada.";
  }
  function bindRiderAccountBack(){
   const old=$("#riderAccountBack");
@@ -180,6 +212,7 @@
  root.courierPanel=async function(){
   if(!user){authModal?.();return}
   if(activeWorkspaceTab==="cuenta"){showPage("account");bindRiderAccountBack();return}
+  if(activeWorkspaceTab==="negocios"){await renderBusinessMap();renderRiderNav();return}
   await originalCourierPanel();
   if(!isRider())return;
   const section=$(".courier-workspace");
