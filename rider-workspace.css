@@ -580,3 +580,6 @@ body[data-workspace="repartidor"] .desktop-workspace-nav{display:grid;grid-templ
 .rider-order-timeline li time,.rider-order-timeline li small{color:#78847d;font-size:11px}
 .rider-order-timeline li p{margin:4px 0 0;padding:8px 10px;border-radius:9px;background:#f6f8f6;color:#53645a;font-size:12px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:700px){.rider-order-timeline{margin-top:12px;padding:13px;border-radius:13px}.rider-order-timeline h3{font-size:15px}}
+
+.rider-order-proof{display:inline-flex;align-items:center;gap:5px;width:max-content;max-width:100%;margin-top:5px;padding:5px 8px;border:1px solid #cce5d3;border-radius:8px;background:#eef8f0;color:#21613b;font-size:11px;font-weight:750;line-height:1.35}
+.rider-order-proof.is-pending{border-color:#e8dfc8;background:#fbf7ec;color:#806326}
