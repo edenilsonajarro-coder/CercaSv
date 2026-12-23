@@ -784,7 +784,7 @@ async function adminSetShop(businessId,decision){
  const reasonSelect=form?.querySelector('[name="reason"]');
  const detailField=$("#adminReviewDetailField");
  const detailInput=form?.querySelector('[name="reason_detail"]');
- reasonSelect?.addEventListener("change",()=>{const show=reasonSelect.value.startsWith("Otro");if(detailField)detailField.hidden=!show;if(detailInput)detailInput.required=show});
+ reasonSelect?.addEventListener("change",()=>{const show=reasonSelect.value.startsWith("Otro");if(detailField)detailField.hidden=!show;if(detailInput){detailInput.required=show;if(!show)detailInput.value=""}});
  $("#cancelAdminBusinessReview")?.addEventListener("click",()=>{$("#modal")?.remove();document.body.classList.remove("modal-open")});
  form?.addEventListener("submit",async event=>{
   event.preventDefault();
