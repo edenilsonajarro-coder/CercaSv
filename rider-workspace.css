@@ -542,3 +542,24 @@ body[data-workspace="repartidor"] .desktop-workspace-nav{display:grid;grid-templ
  body[data-workspace="repartidor"] .rider-orders-filter-options button:first-child{grid-column:1/-1}
  body[data-workspace="repartidor"] .rider-orders-filter-empty{padding:18px 10px}
 }
+
+
+/* Mis pedidos · detalle accesible por pedido */
+.rider-order-detail-trigger{cursor:pointer;transition:border-color .16s ease,box-shadow .16s ease}
+.rider-order-detail-trigger:hover{border-color:#b8d5c3;box-shadow:0 8px 24px #153c2510}
+.rider-order-detail-trigger:focus-visible{outline:3px solid #78ae8b;outline-offset:3px}
+.rider-order-detail-backdrop{position:fixed;inset:0;z-index:1500;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(13,28,23,.48);backdrop-filter:blur(3px)}
+.rider-order-detail-panel{display:flex;flex-direction:column;width:min(620px,100%);max-height:min(88vh,820px);overflow:hidden;border:1px solid #e2eae4;border-radius:20px;background:#f8faf8;box-shadow:0 24px 70px #10251d35}
+.rider-order-detail-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 19px;border-bottom:1px solid #e5ebe6;background:#fff}
+.rider-order-detail-header h2{margin:3px 0 0;color:var(--cs-ink,#142d3b);font-size:20px}
+.rider-order-detail-close{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border:1px solid #e1e8e2;border-radius:12px;background:#fff;color:#30463a;font-size:25px;cursor:pointer}
+.rider-order-detail-body{overflow:auto;padding:14px}
+.rider-order-detail-body .courier-delivery-card{margin:0;cursor:default;box-shadow:none}
+.rider-order-detail-body .courier-delivery-actions{display:none!important}
+@media(max-width:700px){
+ .rider-order-detail-backdrop{align-items:flex-end;padding:0}
+ .rider-order-detail-panel{width:100%;max-height:91dvh;border-radius:19px 19px 0 0}
+ .rider-order-detail-header{padding:14px 15px}
+ .rider-order-detail-header h2{font-size:18px}
+ .rider-order-detail-body{padding:10px 12px calc(14px + env(safe-area-inset-bottom))}
+}
