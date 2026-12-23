@@ -209,7 +209,7 @@
   const toolbar=document.createElement("section");
   toolbar.className="courier-filter-toolbar rider-orders-toolbar";
   toolbar.innerHTML='<label class="rider-orders-search"><span aria-hidden="true">⌕</span><input type="search" id="riderOrdersSearch" placeholder="Buscar por pedido, cliente o dirección" autocomplete="off" aria-label="Buscar pedidos"></label><div class="rider-orders-filter-head"><b>Filtrar por estado</b><small>'+counts.todos+' asignaciones</small></div><div class="rider-orders-filter-options" role="group" aria-label="Filtrar mis pedidos">'+[
-   ["todos","Todos",counts.todos],["recogida","Por recoger",counts.recogida],["curso","En curso",counts.curso],["completados","Entregados",counts.completados],["incidencias","Incidencias",counts.incidencias]
+   ["todos","Todos",counts.todos],["recogida","Por recoger",counts.recogida],["curso","En curso",counts.curso],["completados","Entregados",counts.completados],["incidencias","Incidencias",counts.incidencias],["pendientes","Pendientes",counts.pendientes],["rechazadas","Rechazadas",counts.rechazadas],["resueltas","Resueltas",counts.resueltas]
   ].map(([key,label,count],index)=>'<button type="button" class="'+(index===0?"active":"")+'" data-rider-filter="'+key+'">'+label+' <span>'+count+'</span></button>').join("")+'</div>';
   overview.after(toolbar);
   const empty=document.createElement("div");
@@ -280,7 +280,10 @@
    if(filter==="recogida")return status==="assigned";
    if(filter==="curso")return ["accepted","picked_up"].includes(status);
    if(filter==="completados")return status==="delivered";
-   if(filter==="incidencias")return ["incident","rejected","cancelled"].includes(status);
+   if(filter==="incidencias")return status==="incident"||status==="rejected"||(status==="cancelled"&&String(card.textContent||"").includes("Resolución:"));
+   if(filter==="pendientes")return status==="incident";
+   if(filter==="rechazadas")return status==="rejected";
+   if(filter==="resueltas")return status==="cancelled"&&String(card.textContent||"").includes("Resolución:");
    return true;
   };
   const apply=()=>{
