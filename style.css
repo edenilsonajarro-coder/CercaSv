@@ -3173,3 +3173,97 @@ body[data-workspace="repartidor"] .rider-account-action i{font-style:normal;font
  .admin-user-detail{max-height:65vh}
  .admin-user-detail dl>div{grid-template-columns:minmax(92px,.7fr) minmax(0,1.3fr)}
 }
+
+
+/* CercaSV · Navegación administrativa de escritorio: orden, aire y legibilidad */
+@media(min-width:761px){
+  .desktop-workspace-nav:not([hidden]){
+    box-sizing:border-box;
+    width:100%;
+    min-height:68px;
+    height:auto;
+    display:flex;
+    flex-flow:row wrap;
+    align-items:center;
+    justify-content:flex-start;
+    gap:7px;
+    padding:10px clamp(18px,3.2vw,52px);
+    background:linear-gradient(180deg,#fff 0%,#fbfcfa 100%);
+    border-bottom:1px solid #e3e9e3;
+    box-shadow:0 3px 12px rgba(25,55,40,.035);
+  }
+  .desktop-workspace-nav .bottom-tab{
+    box-sizing:border-box;
+    flex:0 1 auto;
+    display:inline-flex;
+    flex-direction:row;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    min-width:0;
+    min-height:42px;
+    padding:9px 12px;
+    border:1px solid transparent;
+    border-radius:11px;
+    background:transparent;
+    color:#52675d;
+    font-size:12px;
+    font-weight:750;
+    line-height:1.2;
+    white-space:nowrap;
+    letter-spacing:0;
+  }
+  .desktop-workspace-nav .bottom-tab .bottom-tab-icon{
+    display:inline-flex;
+    flex:0 0 auto;
+    align-items:center;
+    justify-content:center;
+    width:17px;
+    height:17px;
+    font-size:15px;
+    line-height:1;
+    color:#527365;
+  }
+  .desktop-workspace-nav .bottom-tab>span:not(.bottom-tab-icon){
+    display:inline-block;
+    font-size:12px;
+    line-height:1.2;
+    color:inherit;
+  }
+  .desktop-workspace-nav .bottom-tab:hover{
+    background:#f1f6f1;
+    border-color:#e1eae2;
+    color:#174b37;
+  }
+  .desktop-workspace-nav .bottom-tab.active{
+    background:#eaf3ec;
+    border-color:#d5e5d8;
+    color:#174b37;
+    box-shadow:inset 0 -2px 0 #43845c;
+  }
+  .desktop-workspace-nav .bottom-tab.active .bottom-tab-icon{color:#1e5a40}
+  .desktop-workspace-nav .desktop-workspace-switch{
+    flex:0 0 auto;
+    margin-left:auto;
+    min-height:42px;
+    padding:9px 15px;
+    border:1px solid #dce5dc;
+    border-radius:11px;
+    background:#fff;
+    color:#214d39;
+    font-size:12px;
+    font-weight:800;
+    white-space:nowrap;
+    box-shadow:0 2px 6px rgba(22,60,42,.035);
+  }
+  .desktop-workspace-nav .desktop-workspace-switch:hover{
+    background:#f3f7f2;
+    border-color:#bfd2c2;
+  }
+}
+@media(min-width:761px) and (max-width:1050px){
+  .desktop-workspace-nav:not([hidden]){gap:5px;padding-inline:16px}
+  .desktop-workspace-nav .bottom-tab{padding-inline:9px;font-size:11px}
+  .desktop-workspace-nav .bottom-tab>span:not(.bottom-tab-icon){font-size:11px}
+  .desktop-workspace-nav .desktop-workspace-switch{margin-left:0}
+}
