@@ -30,7 +30,7 @@
    const notification=$("#notificationBtn");
    if(notification){notification.hidden=false;notification.style.display="";notification.setAttribute("aria-hidden","false");}
    let profile=$("#riderProfileButton");
-   if(!profile){profile=document.createElement("button");profile.type="button";profile.id="riderProfileButton";profile.className="rider-profile-button";profile.innerHTML="<span aria-hidden=\\"true\\">♙</span><span>Mi perfil</span>";nav.append(profile);}
+   if(!profile){profile=document.createElement("button");profile.type="button";profile.id="riderProfileButton";profile.className="rider-profile-button";profile.innerHTML='<span aria-hidden="true">♙</span><span>Mi perfil</span>';nav.append(profile);}
    profile.onclick=()=>{activeWorkspaceTab="cuenta";persistWorkspaceState?.();showPage("account");bindRiderAccountBack();};
   }
  }
