@@ -194,13 +194,13 @@
  function applyOrdersView(host){
   host.querySelectorAll(".courier-work-overview,.courier-filter-toolbar,.rider-orders-overview").forEach(node=>node.remove());
   const cards=[...host.querySelectorAll(".courier-delivery-card")];
-  const counts={todos:cards.length,recogida:0,curso:0,completados:0,incidencias:0};
+  const counts={todos:cards.length,recogida:0,curso:0,completados:0,incidencias:0,pendientes:0,rechazadas:0,resueltas:0};
   cards.forEach(card=>{
    const status=statusOf(card);
    if(status==="assigned")counts.recogida++;
    else if(["accepted","picked_up"].includes(status))counts.curso++;
    else if(status==="delivered")counts.completados++;
-   else if(["incident","rejected","cancelled"].includes(status))counts.incidencias++;
+   else if(status==="incident"){counts.incidencias++;counts.pendientes++;}else if(status==="rejected"){counts.incidencias++;counts.rechazadas++;}else if(status==="cancelled"&&String(card.textContent||"").includes("Resolución:")){counts.incidencias++;counts.resueltas++;}
   });
   const overview=document.createElement("section");
   overview.className="rider-orders-overview";
@@ -275,7 +275,7 @@
    card.addEventListener("keydown",event=>{if((event.key==="Enter"||event.key===" ")&&event.target===card){event.preventDefault();openDetail()}});
   });
   let currentFilter="todos",query="";
-  const matches=(status,filter)=>{
+  const matches=(card,filter)=>{\n   const status=statusOf(card);
    if(filter==="todos")return true;
    if(filter==="recogida")return status==="assigned";
    if(filter==="curso")return ["accepted","picked_up"].includes(status);
@@ -291,7 +291,7 @@
    cards.forEach(card=>{
     const status=statusOf(card);
     const text=(card.textContent||"").toLocaleLowerCase("es");
-    const show=matches(status,currentFilter)&&(!query||text.includes(query));
+    const show=matches(card,currentFilter)&&(!query||text.includes(query));
     card.hidden=!show;
     if(show)visible++;
    });
