@@ -1,0 +1,24 @@
+/* Modal integrado para revisión administrativa de negocios */
+.admin-review-form{display:grid;gap:16px}
+.admin-review-description{margin:0;color:#536477;font-size:13px;line-height:1.55}
+.admin-review-context{display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border:1px solid #e4eaf1;border-radius:13px;background:#f7f9fc}
+.admin-review-context>span{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border-radius:50%;background:#e7edf5;color:#344b68;font-weight:850}
+.admin-review-context p{margin:2px 0 0;color:#43536a;font-size:12px;line-height:1.5}
+.admin-review-context-warning{background:#fffaf0;border-color:#f0dfb7}
+.admin-review-context-warning>span{background:#f7e8c5;color:#8a5b12}
+.admin-review-context-danger{background:#fff6f5;border-color:#f1d7d3}
+.admin-review-context-danger>span{background:#f5dfdc;color:#9b3830}
+.admin-review-context-success{background:#f2faf5;border-color:#d7e9dc}
+.admin-review-context-success>span{background:#dcefe2;color:#25633e}
+.admin-review-field{display:grid;gap:7px;color:#334155;font-size:12px;font-weight:750}
+.admin-review-field>span{display:flex;align-items:center;gap:8px}
+.admin-review-field>span>b{font-size:9px;letter-spacing:.03em;text-transform:uppercase;color:#a14b37;background:#fff0ed;padding:3px 7px;border-radius:99px}
+.admin-review-field>span>small{font-size:10px;font-weight:600;color:#7a8797}
+.admin-review-field select,.admin-review-field textarea{width:100%;min-height:43px;padding:11px 12px;border:1px solid #d9e1eb;border-radius:11px;background:#fff;color:#26364c;font:inherit;font-size:13px;outline:none}
+.admin-review-field textarea{min-height:92px;resize:vertical;line-height:1.5}
+.admin-review-field select:focus,.admin-review-field textarea:focus{border-color:#5b8acb;box-shadow:0 0 0 3px #0d47a114}
+.admin-review-hint{font-size:10px;color:#7a8797;font-weight:500;line-height:1.4}
+.admin-review-actions{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:9px;padding-top:4px}
+.admin-review-actions .btn{min-height:44px;padding:10px 12px;font-size:12px;white-space:normal}
+.admin-review-actions .btn:disabled{opacity:.55;cursor:wait}
+@media(max-width:520px){.admin-review-form{gap:13px}.admin-review-actions{grid-template-columns:1fr 1.4fr}.admin-review-actions .btn{font-size:11px;padding:9px 8px}}
