@@ -4860,3 +4860,19 @@ body.admin-workspace-mode main.wrap{width:min(1240px,calc(100% - 36px));padding-
 .admin-workspace-mode .admin-account-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:18px}
 .admin-workspace-mode .admin-account-actions .btn{min-height:46px}
 @media(max-width:760px){.admin-workspace-mode .admin-tabs{margin-right:-12px;padding-right:12px}.admin-workspace-mode .admin-account-actions{grid-template-columns:1fr}}
+
+/* Administración · módulo Negocios */
+.admin-workspace-mode .admin-shop-row{align-items:flex-start;gap:16px}
+.admin-workspace-mode .admin-shop-main{display:grid;gap:5px;min-width:0}
+.admin-workspace-mode .admin-shop-main p,.admin-workspace-mode .admin-shop-main small{margin:0}
+.admin-workspace-mode .admin-shop-status{justify-self:start;margin-top:5px;padding:4px 9px;border-radius:999px;background:#eef1f2;color:#52636a;font-size:11px;font-weight:800}
+.admin-workspace-mode .admin-shop-status-aprobado{background:#e8f3e9;color:#25633a}
+.admin-workspace-mode .admin-shop-status-pendiente{background:#fff3dc;color:#8a5b12}
+.admin-workspace-mode .admin-shop-status-rechazado{background:#fcebea;color:#a33a35}
+.admin-shop-detail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.admin-shop-detail>div,.admin-shop-detail>section{display:grid;gap:4px;padding:11px;border:1px solid var(--cs-line);border-radius:10px;min-width:0}
+.admin-shop-detail small{color:var(--cs-muted);font-size:11px}
+.admin-shop-detail b{font-size:13px;overflow-wrap:anywhere}
+.admin-shop-detail>section{grid-column:1/-1}
+.admin-shop-detail p{margin:0;white-space:pre-wrap}
+@media(max-width:680px){.admin-workspace-mode .admin-shop-row{display:grid;grid-template-columns:1fr}.admin-workspace-mode .admin-shop-row .admin-row-actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.admin-workspace-mode .admin-shop-row .admin-row-actions .btn{min-width:0}.admin-shop-detail{grid-template-columns:1fr}}
