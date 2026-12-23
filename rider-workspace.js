@@ -258,13 +258,13 @@
     close.focus();
     const assignmentId=card.dataset.assignmentId;
     if(assignmentId){
-     db.from("delivery_assignment_events").select("previous_status,new_status,notes,created_at").eq("assignment_id",assignmentId).order("created_at",{ascending:true}).then(({data,error})=>{
+     db.from("delivery_assignment_events").select("previous_status,new_status,notes,created_at,confirmation_verified").eq("assignment_id",assignmentId).order("created_at",{ascending:true}).then(({data,error})=>{
       if(!history.isConnected)return;
       if(error){history.innerHTML='<header><span class="courier-eyebrow">SEGUIMIENTO</span><h3>Historial de la entrega</h3></header><p class="rider-order-timeline-empty">No se pudo cargar la cronología. Comprueba tu conexión e inténtalo de nuevo.</p>';return}
       const events=data||[];
       const labels={assigned:"Reparto asignado",accepted:"Reparto aceptado",picked_up:"Pedido recogido",delivered:"Entrega confirmada",incident:"Incidencia reportada",rejected:"Reparto rechazado",cancelled:"Asignación cancelada"};
       const date=value=>new Date(value).toLocaleString("es-SV",{dateStyle:"medium",timeStyle:"short"});
-      const list=events.map((item,index)=>'<li class="'+(index===events.length-1?"is-latest":"")+'"><span class="rider-order-timeline-marker"></span><div><b>'+escapeHtml(labels[item.new_status]||item.new_status)+'</b><time>'+escapeHtml(date(item.created_at))+'</time>'+(item.previous_status?'<small>Estado anterior: '+escapeHtml(labels[item.previous_status]||item.previous_status)+'</small>':"")+(item.notes?'<p>'+escapeHtml(item.notes)+'</p>':"")+'</div></li>').join("");
+      const list=events.map((item,index)=>'<li class="'+(index===events.length-1?"is-latest":"")+'"><span class="rider-order-timeline-marker"></span><div><b>'+escapeHtml(labels[item.new_status]||item.new_status)+'</b><time>'+escapeHtml(date(item.created_at))+'</time>'+(item.previous_status?'<small>Estado anterior: '+escapeHtml(labels[item.previous_status]||item.previous_status)+'</small>':"")+(item.new_status==="delivered"?(item.confirmation_verified?'<span class="rider-order-proof">✓ Código de entrega validado</span>':'<span class="rider-order-proof is-pending">Entrega registrada; confirmación no disponible</span>'):"")+(item.notes?'<p>'+escapeHtml(item.notes)+'</p>':"")+'</div></li>').join("");
       history.innerHTML='<header><span class="courier-eyebrow">SEGUIMIENTO</span><h3>Historial de la entrega</h3></header>'+(events.length?'<ol>'+list+'</ol>':'<p class="rider-order-timeline-empty">Este pedido es anterior al registro de movimientos. Su historial detallado estará disponible para las nuevas actualizaciones.</p>');
      });
     }else{
