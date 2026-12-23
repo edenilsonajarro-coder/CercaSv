@@ -245,13 +245,31 @@
     clone.classList.remove("rider-order-detail-trigger");
     clone.querySelectorAll("button").forEach(button=>button.remove());
     body.append(clone);
+    const history=document.createElement("section");
+    history.className="rider-order-timeline";
+    history.innerHTML='<header><span class="courier-eyebrow">SEGUIMIENTO</span><h3>Historial de la entrega</h3></header><p class="rider-order-timeline-loading">Cargando movimientos…</p>';
+    body.append(history);
     panel.append(header,body);backdrop.append(panel);host.append(backdrop);
-    const closeDetail=()=>backdrop.remove();
+    const onKey=event=>{if(event.key==="Escape")closeDetail()};
+    const closeDetail=()=>{backdrop.remove();document.removeEventListener("keydown",onKey)};
     close.addEventListener("click",closeDetail);
     backdrop.addEventListener("click",event=>{if(event.target===backdrop)closeDetail()});
-    const onKey=event=>{if(event.key==="Escape"){closeDetail();document.removeEventListener("keydown",onKey)}};
     document.addEventListener("keydown",onKey);
     close.focus();
+    const assignmentId=card.dataset.assignmentId;
+    if(assignmentId){
+     db.from("delivery_assignment_events").select("previous_status,new_status,notes,created_at").eq("assignment_id",assignmentId).order("created_at",{ascending:true}).then(({data,error})=>{
+      if(!history.isConnected)return;
+      if(error){history.innerHTML='<header><span class="courier-eyebrow">SEGUIMIENTO</span><h3>Historial de la entrega</h3></header><p class="rider-order-timeline-empty">No se pudo cargar la cronología. Comprueba tu conexión e inténtalo de nuevo.</p>';return}
+      const events=data||[];
+      const labels={assigned:"Reparto asignado",accepted:"Reparto aceptado",picked_up:"Pedido recogido",delivered:"Entrega confirmada",incident:"Incidencia reportada",rejected:"Reparto rechazado",cancelled:"Asignación cancelada"};
+      const date=value=>new Date(value).toLocaleString("es-SV",{dateStyle:"medium",timeStyle:"short"});
+      const list=events.map((item,index)=>'<li class="'+(index===events.length-1?"is-latest":"")+'"><span class="rider-order-timeline-marker"></span><div><b>'+escapeHtml(labels[item.new_status]||item.new_status)+'</b><time>'+escapeHtml(date(item.created_at))+'</time>'+(item.previous_status?'<small>Estado anterior: '+escapeHtml(labels[item.previous_status]||item.previous_status)+'</small>':"")+(item.notes?'<p>'+escapeHtml(item.notes)+'</p>':"")+'</div></li>').join("");
+      history.innerHTML='<header><span class="courier-eyebrow">SEGUIMIENTO</span><h3>Historial de la entrega</h3></header>'+(events.length?'<ol>'+list+'</ol>':'<p class="rider-order-timeline-empty">Este pedido es anterior al registro de movimientos. Su historial detallado estará disponible para las nuevas actualizaciones.</p>');
+     });
+    }else{
+     history.innerHTML='<header><span class="courier-eyebrow">SEGUIMIENTO</span><h3>Historial de la entrega</h3></header><p class="rider-order-timeline-empty">No encontramos el identificador de esta asignación para consultar sus movimientos.</p>';
+    }
    };
    card.addEventListener("click",event=>{if(event.target.closest("button,a,input,select,textarea"))return;openDetail()});
    card.addEventListener("keydown",event=>{if((event.key==="Enter"||event.key===" ")&&event.target===card){event.preventDefault();openDetail()}});
