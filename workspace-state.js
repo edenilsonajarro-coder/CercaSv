@@ -9,7 +9,7 @@
   comprador:Object.freeze(["inicio","pedidos","cuenta"]),
   vendedor:Object.freeze(["inicio","productos","pedidos","inventario","rendimiento"]),
   repartidor:Object.freeze(["trabajo","pedidos","rendimiento","negocios","cuenta"]),
-  admin:Object.freeze(["productos","negocios","pedidos","usuarios","cuentas","repartidores","recuperaciones","qa","cuenta"])
+  admin:Object.freeze(["productos","negocios","pedidos","usuarios","cuentas","repartidores","recuperaciones","cuenta"])
  });
  const WORKSPACES=Object.freeze(Object.keys(TABS));
  const BUSINESS_SECTIONS=TABS.vendedor;
