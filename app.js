@@ -771,16 +771,50 @@ function accountMenu(){showPage("account")}
 async function adminSetShop(businessId,decision){
  if(!user||!hasRole("admin")){notify("Acceso exclusivo de administrador.");return}
  if(!["aprobado","requiere_correccion","rechazado"].includes(decision)){notify("Decisión no válida.");return}
- const reason=decision==="aprobado"?"":String(prompt(decision==="requiere_correccion"?"Indica qué debe corregir el negocio:":"Indica el motivo del rechazo definitivo:")||"").trim();
- if(decision!=="aprobado"&&!reason){notify("Debes indicar un motivo para continuar.");return}
- const observations=decision==="requiere_correccion"?String(prompt("Observaciones adicionales (opcional):")||"").trim():"";
- const confirmText=decision==="aprobado"?"¿Aprobar este negocio y habilitarlo en CercaSv?":decision==="requiere_correccion"?"¿Enviar estas correcciones al propietario? Podrá editar y reenviar sin periodo de espera.":"¿Rechazar definitivamente esta solicitud? Usa esta opción solo ante un impedimento serio.";
- if(!confirm(confirmText))return;
- const {data,error}=await db.rpc("cercasv_admin_review_business",{p_business_id:businessId,p_decision:decision,p_reason:reason||null,p_observations:observations||null});
- if(error){notify("No se pudo actualizar el negocio: "+error.message);return}
- if(!data?.success){notify(data?.message||"La solicitud no pudo procesarse. Actualiza la lista.");return}
- notify(decision==="aprobado"?"Negocio aprobado y habilitado.":decision==="requiere_correccion"?"Correcciones enviadas al propietario.":"Solicitud rechazada definitivamente.");
- await adminPanel("shops");
+ const config={
+  aprobado:{title:"Aprobar negocio",description:"El negocio quedará habilitado para operar y publicar su catálogo.",button:"Aprobar y habilitar",tone:"success",reasons:[]},
+  requiere_correccion:{title:"Solicitar correcciones",description:"El propietario recibirá estas indicaciones y podrá corregir y reenviar la solicitud sin periodo de espera.",button:"Enviar correcciones",tone:"warning",reasons:["Información de contacto incompleta","Ubicación o dirección insuficiente","Horario de atención por aclarar","Métodos de entrega por aclarar","Categoría del negocio incorrecta","Información del negocio inconsistente","Otro motivo"]},
+  rechazado:{title:"Rechazar solicitud",description:"El rechazo es definitivo. Utilízalo únicamente cuando exista un impedimento serio para aceptar el negocio.",button:"Confirmar rechazo definitivo",tone:"danger",reasons:["Actividad no permitida en CercaSv","Información falsa o suplantación comprobada","Solicitud duplicada no subsanable","No fue posible validar la legitimidad del negocio","Otro impedimento serio"]}
+ }[decision];
+ if(!config)return;
+ const reasonField=decision==="aprobado"?"":'<label class="admin-review-field"><span>Motivo <b>Obligatorio</b></span><select name="reason" required><option value="">Selecciona un motivo</option>'+config.reasons.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("")+'</select></label><label class="admin-review-field" id="adminReviewDetailField" hidden><span>Explica el motivo</span><textarea name="reason_detail" rows="3" maxlength="800" placeholder="Describe el impedimento concreto..." ></textarea></label>';
+ const html='<form id="adminBusinessReviewForm" class="admin-review-form" data-decision="'+decision+'"><p class="admin-review-description">'+esc(config.description)+'</p><div class="admin-review-context admin-review-context-'+config.tone+'"><span>'+({aprobado:"✓",requiere_correccion:"!",rechazado:"×"}[decision])+'</span><p>'+({aprobado:"La tienda podrá habilitarse en CercaSv.",requiere_correccion:"El negocio conservará su solicitud y podrá reenviarla después de corregirla.",rechazado:"Esta decisión cerrará la solicitud. Verifica el motivo antes de continuar."}[decision])+'</p></div>'+reasonField+'<label class="admin-review-field"><span>Observaciones para el propietario <small>Opcional</small></span><textarea name="observations" rows="4" maxlength="1200" placeholder="Añade detalles útiles, pasos concretos o contexto adicional..."></textarea><small class="admin-review-hint">Estas observaciones se comunicarán al propietario.</small></label><div class="admin-review-actions"><button type="button" class="btn btn-outline" id="cancelAdminBusinessReview">Cancelar</button><button type="submit" class="btn '+(decision==="aprobado"?"btn-primary":"btn-primary")+'" id="submitAdminBusinessReview">'+config.button+'</button></div></form>';
+ modal(config.title,html,{fullScreen:false});
+ const form=$("#adminBusinessReviewForm");
+ const reasonSelect=form?.querySelector('[name="reason"]');
+ const detailField=$("#adminReviewDetailField");
+ const detailInput=form?.querySelector('[name="reason_detail"]');
+ reasonSelect?.addEventListener("change",()=>{const show=reasonSelect.value==="Otro motivo";if(detailField)detailField.hidden=!show;if(detailInput)detailInput.required=show});
+ $("#cancelAdminBusinessReview")?.addEventListener("click",()=>{$("#modal")?.remove();document.body.classList.remove("modal-open")});
+ form?.addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(form.dataset.submitting==="true")return;
+  const values=new FormData(form);
+  let reason=decision==="aprobado"?"":String(values.get("reason")||"").trim();
+  const detail=String(values.get("reason_detail")||"").trim();
+  if(decision!=="aprobado"&&!reason){notify("Selecciona un motivo para continuar.");return}
+  if(reason==="Otro motivo"){if(!detail){notify("Explica el motivo antes de continuar.");detailInput?.focus();return}reason=detail}
+  const observations=String(values.get("observations")||"").trim();
+  if(!user||!hasRole("admin")){notify("Tu sesión administrativa ya no está activa.");$("#modal")?.remove();document.body.classList.remove("modal-open");return}
+  form.dataset.submitting="true";
+  const submit=$("#submitAdminBusinessReview"),cancel=$("#cancelAdminBusinessReview");
+  if(submit){submit.disabled=true;submit.textContent="Guardando revisión…"}
+  if(cancel)cancel.disabled=true;
+  try{
+   const {data,error}=await db.rpc("cercasv_admin_review_business",{p_business_id:businessId,p_decision:decision,p_reason:reason||null,p_observations:observations||null});
+   if(error)throw error;
+   if(!data?.success)throw new Error(data?.message||"La solicitud no pudo procesarse. Actualiza la lista.");
+   $("#modal")?.remove();document.body.classList.remove("modal-open");
+   notify(decision==="aprobado"?"Negocio aprobado y habilitado.":decision==="requiere_correccion"?"Correcciones enviadas al propietario.":"Solicitud rechazada definitivamente.");
+   await adminPanel("shops");
+  }catch(error){
+   console.error("Admin business review:",error);
+   notify("No se pudo guardar la revisión: "+(error.message||"Error inesperado"));
+   form.dataset.submitting="false";
+   if(submit){submit.disabled=false;submit.textContent=config.button}
+   if(cancel)cancel.disabled=false;
+  }
+ });
 }
 
 async function adminPanel(initialTab="shops"){
@@ -1354,3 +1388,33 @@ async function renderBusinessPage(screen){
  });
  applyProductFilters();
 }
+
+/* Modal integrado para revisión administrativa de negocios */
+.admin-review-form{display:grid;gap:16px}
+.admin-review-description{margin:0;color:#536477;font-size:13px;line-height:1.55}
+.admin-review-context{display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border:1px solid #e4eaf1;border-radius:13px;background:#f7f9fc}
+.admin-review-context>span{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border-radius:50%;background:#e7edf5;color:#344b68;font-weight:850}
+.admin-review-context p{margin:2px 0 0;color:#43536a;font-size:12px;line-height:1.5}
+.admin-review-context-warning{background:#fffaf0;border-color:#f0dfb7}
+.admin-review-context-warning>span{background:#f7e8c5;color:#8a5b12}
+.admin-review-context-danger{background:#fff6f5;border-color:#f1d7d3}
+.admin-review-context-danger>span{background:#f5dfdc;color:#9b3830}
+.admin-review-context-success{background:#f2faf5;border-color:#d7e9dc}
+.admin-review-context-success>span{background:#dcefe2;color:#25633e}
+.admin-review-field{display:grid;gap:7px;color:#334155;font-size:12px;font-weight:750}
+.admin-review-field>span{display:flex;align-items:center;gap:8px}
+.admin-review-field>span>b{font-size:9px;letter-spacing:.03em;text-transform:uppercase;color:#a14b37;background:#fff0ed;padding:3px 7px;border-radius:99px}
+.admin-review-field>span>small{font-size:10px;font-weight:600;color:#7a8797}
+.admin-review-field select,.admin-review-field textarea{width:100%;min-height:43px;padding:11px 12px;border:1px solid #d9e1eb;border-radius:11px;background:#fff;color:#26364c;font:inherit;font-size:13px;outline:none}
+.admin-review-field textarea{min-height:92px;resize:vertical;line-height:1.5}
+.admin-review-field select:focus,.admin-review-field textarea:focus{border-color:#5b8acb;box-shadow:0 0 0 3px #0d47a114}
+.admin-review-hint{font-size:10px;color:#7a8797;font-weight:500;line-height:1.4}
+.admin-review-actions{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:9px;padding-top:4px}
+.admin-review-actions .btn{min-height:44px;padding:10px 12px;font-size:12px;white-space:normal}
+.admin-review-actions .btn:disabled{opacity:.55;cursor:wait}
+@media(max-width:520px){
+ .admin-review-form{gap:13px}
+ .admin-review-actions{grid-template-columns:1fr 1.4fr}
+ .admin-review-actions .btn{font-size:11px;padding:9px 8px}
+}
+
