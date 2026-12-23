@@ -563,3 +563,20 @@ body[data-workspace="repartidor"] .desktop-workspace-nav{display:grid;grid-templ
  .rider-order-detail-header h2{font-size:18px}
  .rider-order-detail-body{padding:10px 12px calc(14px + env(safe-area-inset-bottom))}
 }
+
+
+/* Mis pedidos · cronología de estados persistida en base de datos */
+.rider-order-timeline{margin-top:16px;padding:16px;border:1px solid #e3ebe5;border-radius:15px;background:#fff}
+.rider-order-timeline>header{margin-bottom:12px}
+.rider-order-timeline h3{margin:3px 0 0;color:var(--cs-ink,#142d3b);font-size:17px}
+.rider-order-timeline-loading,.rider-order-timeline-empty{margin:0;padding:12px;border-radius:10px;background:#f6f8f6;color:#68766e;font-size:12px;line-height:1.5}
+.rider-order-timeline ol{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.rider-order-timeline li{position:relative;display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;padding:0 0 17px}
+.rider-order-timeline li:not(:last-child)::after{position:absolute;content:"";left:5px;top:12px;bottom:0;width:2px;background:#dfe9e2}
+.rider-order-timeline-marker{position:relative;z-index:1;width:12px;height:12px;margin-top:3px;border:2px solid #a9c7b2;border-radius:50%;background:#fff}
+.rider-order-timeline li.is-latest .rider-order-timeline-marker{border-color:#27804d;background:#dff0e4;box-shadow:0 0 0 3px #eaf5ed}
+.rider-order-timeline li>div{display:grid;gap:3px;min-width:0}
+.rider-order-timeline li b{color:#263d30;font-size:13px}
+.rider-order-timeline li time,.rider-order-timeline li small{color:#78847d;font-size:11px}
+.rider-order-timeline li p{margin:4px 0 0;padding:8px 10px;border-radius:9px;background:#f6f8f6;color:#53645a;font-size:12px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:700px){.rider-order-timeline{margin-top:12px;padding:13px;border-radius:13px}.rider-order-timeline h3{font-size:15px}}
