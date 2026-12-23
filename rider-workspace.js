@@ -217,6 +217,45 @@
   empty.hidden=true;
   empty.innerHTML='<b>No encontramos pedidos</b><p>Prueba con otro término o cambia el filtro.</p>';
   toolbar.after(empty);
+  cards.forEach(card=>{
+   card.classList.add("rider-order-detail-trigger");
+   card.setAttribute("role","button");
+   card.setAttribute("tabindex","0");
+   card.setAttribute("aria-label","Abrir detalle del pedido "+(card.querySelector(".courier-delivery-card-head b")?.textContent||""));
+   const openDetail=()=>{
+    if(host.querySelector(".rider-order-detail-backdrop"))return;
+    const backdrop=document.createElement("div");
+    backdrop.className="rider-order-detail-backdrop";
+    const panel=document.createElement("section");
+    panel.className="rider-order-detail-panel";
+    panel.setAttribute("role","dialog");
+    panel.setAttribute("aria-modal","true");
+    panel.setAttribute("aria-label","Detalle del pedido");
+    const header=document.createElement("header");
+    header.className="rider-order-detail-header";
+    const title=document.createElement("div");
+    title.innerHTML='<span class="courier-eyebrow">DETALLE DE ASIGNACIÓN</span><h2>Información del pedido</h2>';
+    const close=document.createElement("button");
+    close.type="button";close.className="rider-order-detail-close";close.setAttribute("aria-label","Cerrar detalle");close.textContent="×";
+    header.append(title,close);
+    const body=document.createElement("div");
+    body.className="rider-order-detail-body";
+    const clone=card.cloneNode(true);
+    clone.removeAttribute("role");clone.removeAttribute("tabindex");clone.removeAttribute("aria-label");
+    clone.classList.remove("rider-order-detail-trigger");
+    clone.querySelectorAll("button").forEach(button=>button.remove());
+    body.append(clone);
+    panel.append(header,body);backdrop.append(panel);host.append(backdrop);
+    const closeDetail=()=>backdrop.remove();
+    close.addEventListener("click",closeDetail);
+    backdrop.addEventListener("click",event=>{if(event.target===backdrop)closeDetail()});
+    const onKey=event=>{if(event.key==="Escape"){closeDetail();document.removeEventListener("keydown",onKey)}};
+    document.addEventListener("keydown",onKey);
+    close.focus();
+   };
+   card.addEventListener("click",event=>{if(event.target.closest("button,a,input,select,textarea"))return;openDetail()});
+   card.addEventListener("keydown",event=>{if((event.key==="Enter"||event.key===" ")&&event.target===card){event.preventDefault();openDetail()}});
+  });
   let currentFilter="todos",query="";
   const matches=(status,filter)=>{
    if(filter==="todos")return true;
