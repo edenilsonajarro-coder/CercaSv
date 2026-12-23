@@ -52,7 +52,7 @@ function create(deps){
  const labels={recibido:"Nuevo",aceptado:"Confirmado",preparando:"Preparando",en_camino:"En reparto",entregado:"Entregado",listo_recoger:"Listo para recoger",recogido:"Retirado",costo_acordado:"Costo acordado",despachado:"Despachado",recibido_comprador:"Recibido por comprador",cancelado:"Cancelado"};
  const orders=data||[];
  const pickupOrders=orders.filter(o=>o.metodo_entrega==="recogida"&&o.estado==="listo_recoger");
- const deliveryOrders=orders.filter(o=>o.metodo_entrega==="delivery"&&["preparando","en_camino"].includes(o.estado));
+ const deliveryOrders=orders.filter(o=>o.metodo_entrega==="delivery"&&["preparando","listo_recoger","en_camino"].includes(o.estado));
  const orderIds=orders.map(o=>o.id);
  // Consultas independientes en paralelo: el tiempo total deja de ser la suma de cada petición.
  const [trackingResult,assignmentResult,courierResult]=await Promise.all([
@@ -81,7 +81,7 @@ function create(deps){
  const latestClosedAssignmentByOrder=new Map();
  (assignmentRows||[]).filter(x=>x.status==="rejected").sort((a,b)=>new Date(b.updated_at||0)-new Date(a.updated_at||0)).forEach(x=>{const key=String(x.order_id);if(!latestClosedAssignmentByOrder.has(key))latestClosedAssignmentByOrder.set(key,x)});
  const availableCouriers=courierRows||[];
- const nextByMethod={delivery:{recibido:["aceptado","cancelado"],aceptado:["preparando","cancelado"],preparando:["en_camino"]},recogida:{recibido:["aceptado","cancelado"],aceptado:["preparando","cancelado"],preparando:["listo_recoger"],listo_recoger:["recogido"]},encomienda:{recibido:["aceptado","cancelado"],costo_acordado:["despachado"]}};
+ const nextByMethod={delivery:{recibido:["aceptado","cancelado"],aceptado:["preparando","cancelado"],preparando:["listo_recoger"]},recogida:{recibido:["aceptado","cancelado"],aceptado:["preparando","cancelado"],preparando:["listo_recoger"],listo_recoger:["recogido"]},encomienda:{recibido:["aceptado","cancelado"],costo_acordado:["despachado"]}};
  const counts={new:orders.filter(o=>o.estado==="recibido").length,preparing:orders.filter(o=>["aceptado","preparando"].includes(o.estado)).length,ready:orders.filter(o=>o.estado==="listo_recoger"||(o.estado==="preparando"&&o.metodo_entrega==="delivery")).length,delivery:orders.filter(o=>o.estado==="en_camino").length,history:orders.filter(o=>["entregado","recogido","cancelado","recibido_comprador"].includes(o.estado)).length};
  let activeTab="active",quickFilter="all",searchTerm="",selectedId=(orders.find(o=>!["entregado","recogido","cancelado","recibido_comprador"].includes(o.estado))||orders[0])?.id||null;
  const methodLabel=o=>({recogida:"Recogida en local",delivery:"Entrega a domicilio",encomienda:"Encomienda"})[o.metodo_entrega||"delivery"]||"Entrega";
