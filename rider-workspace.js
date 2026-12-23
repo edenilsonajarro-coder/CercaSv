@@ -192,15 +192,32 @@
   }
  }
  function applyOrdersView(host){
-  host.querySelectorAll(".courier-work-overview,.courier-filter-toolbar").forEach(node=>node.remove());
+  host.querySelectorAll(".courier-work-overview,.courier-filter-toolbar,.rider-orders-overview").forEach(node=>node.remove());
   const cards=[...host.querySelectorAll(".courier-delivery-card")];
-  cards.forEach(card=>{card.hidden=false});
-  const toolbar=document.createElement("div");
-  toolbar.className="courier-filter-toolbar";
-  toolbar.innerHTML='<span>Filtrar pedidos</span><div role="group" aria-label="Filtrar mis pedidos">'+[
-   ["todos","Todos"],["recogida","Por recoger"],["curso","En curso"],["completados","Completados"],["incidencias","Incidencias"]
-  ].map(([key,label],index)=>'<button type="button" class="'+(index===0?"active":"")+'" data-rider-filter="'+key+'">'+label+'</button>').join("")+'</div>';
-  host.prepend(toolbar);
+  const counts={todos:cards.length,recogida:0,curso:0,completados:0,incidencias:0};
+  cards.forEach(card=>{
+   const status=statusOf(card);
+   if(status==="assigned")counts.recogida++;
+   else if(["accepted","picked_up"].includes(status))counts.curso++;
+   else if(status==="delivered")counts.completados++;
+   else if(["incident","rejected","cancelled"].includes(status))counts.incidencias++;
+  });
+  const overview=document.createElement("section");
+  overview.className="rider-orders-overview";
+  overview.innerHTML='<div class="rider-orders-overview-copy"><span class="courier-eyebrow">GESTIÓN DE REPARTOS</span><h2>Tu historial de pedidos</h2><p>Consulta cada asignación, su estado y los datos de entrega.</p></div><div class="rider-orders-stats"><article><strong>'+counts.todos+'</strong><span>Total</span></article><article><strong>'+counts.recogida+'</strong><span>Por recoger</span></article><article><strong>'+counts.curso+'</strong><span>En curso</span></article><article><strong>'+counts.completados+'</strong><span>Entregados</span></article></div>';
+  host.prepend(overview);
+  const toolbar=document.createElement("section");
+  toolbar.className="courier-filter-toolbar rider-orders-toolbar";
+  toolbar.innerHTML='<label class="rider-orders-search"><span aria-hidden="true">⌕</span><input type="search" id="riderOrdersSearch" placeholder="Buscar por pedido, cliente o dirección" autocomplete="off" aria-label="Buscar pedidos"></label><div class="rider-orders-filter-head"><b>Filtrar por estado</b><small>'+counts.todos+' asignaciones</small></div><div class="rider-orders-filter-options" role="group" aria-label="Filtrar mis pedidos">'+[
+   ["todos","Todos",counts.todos],["recogida","Por recoger",counts.recogida],["curso","En curso",counts.curso],["completados","Entregados",counts.completados],["incidencias","Incidencias",counts.incidencias]
+  ].map(([key,label,count],index)=>'<button type="button" class="'+(index===0?"active":"")+'" data-rider-filter="'+key+'">'+label+' <span>'+count+'</span></button>').join("")+'</div>';
+  overview.after(toolbar);
+  const empty=document.createElement("div");
+  empty.className="rider-orders-filter-empty";
+  empty.hidden=true;
+  empty.innerHTML='<b>No encontramos pedidos</b><p>Prueba con otro término o cambia el filtro.</p>';
+  toolbar.after(empty);
+  let currentFilter="todos",query="";
   const matches=(status,filter)=>{
    if(filter==="todos")return true;
    if(filter==="recogida")return status==="assigned";
@@ -209,11 +226,31 @@
    if(filter==="incidencias")return ["incident","rejected","cancelled"].includes(status);
    return true;
   };
+  const apply=()=>{
+   let visible=0;
+   cards.forEach(card=>{
+    const status=statusOf(card);
+    const text=(card.textContent||"").toLocaleLowerCase("es");
+    const show=matches(status,currentFilter)&&(!query||text.includes(query));
+    card.hidden=!show;
+    if(show)visible++;
+   });
+   empty.hidden=visible!==0;
+   empty.querySelector("b").textContent=query?"No encontramos coincidencias":"No hay pedidos en esta categoría";
+   empty.querySelector("p").textContent=query?"Prueba con otro nombre, número de pedido o dirección.":"Cuando existan pedidos en esta categoría, aparecerán aquí.";
+   const summary=toolbar.querySelector(".rider-orders-filter-head small");
+   if(summary)summary.textContent=visible+" de "+counts.todos+" pedidos";
+  };
   toolbar.querySelectorAll("[data-rider-filter]").forEach(button=>button.addEventListener("click",()=>{
-   const filter=button.dataset.riderFilter;
-   toolbar.querySelectorAll("button").forEach(item=>item.classList.toggle("active",item===button));
-   cards.forEach(card=>card.hidden=!matches(statusOf(card),filter));
+   currentFilter=button.dataset.riderFilter;
+   toolbar.querySelectorAll("[data-rider-filter]").forEach(item=>{
+    const active=item===button;item.classList.toggle("active",active);item.setAttribute("aria-pressed",String(active));
+   });
+   apply();
   }));
+  const search=toolbar.querySelector("#riderOrdersSearch");
+  search?.addEventListener("input",()=>{query=search.value.trim().toLocaleLowerCase("es");apply()});
+  apply();
  }
  async function renderDailyWorkSummary(host){
   if(!host||!isRider()||activeWorkspaceTab!=="trabajo")return;
