@@ -583,3 +583,10 @@ body[data-workspace="repartidor"] .desktop-workspace-nav{display:grid;grid-templ
 
 .rider-order-proof{display:inline-flex;align-items:center;gap:5px;width:max-content;max-width:100%;margin-top:5px;padding:5px 8px;border:1px solid #cce5d3;border-radius:8px;background:#eef8f0;color:#21613b;font-size:11px;font-weight:750;line-height:1.35}
 .rider-order-proof.is-pending{border-color:#e8dfc8;background:#fbf7ec;color:#806326}
+
+
+/* Aviso prioritario cuando el negocio termina de preparar una entrega. */
+.courier-delivery-card.is-ready-for-pickup{border:1.5px solid var(--success,#269b68);box-shadow:0 0 0 3px color-mix(in srgb,var(--success,#269b68) 12%,transparent)}
+.courier-ready-pickup-alert{display:flex;flex-direction:column;gap:5px;margin:12px 0;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--success,#269b68) 11%,transparent);border:1px solid color-mix(in srgb,var(--success,#269b68) 32%,transparent)}
+.courier-ready-pickup-alert b{font-size:.92rem;color:var(--success,#21865b)}
+.courier-ready-pickup-alert span{font-size:.84rem;line-height:1.45}
