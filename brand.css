@@ -4854,3 +4854,9 @@ body.admin-workspace-mode main.wrap{width:min(1240px,calc(100% - 36px));padding-
 .admin-workspace-mode #adminTabContent>section>h3{margin:0 0 15px;font-size:20px;color:var(--cs-ink)}
 .admin-workspace-mode .admin-row{margin:9px 0;border-color:var(--cs-line);border-radius:13px}
 @media(max-width:760px){body.admin-workspace-mode{padding-bottom:88px}body.admin-workspace-mode main.wrap{width:calc(100% - 24px);padding-top:13px}.admin-workspace-header{align-items:flex-start;flex-direction:column;padding:20px 17px;border-radius:18px;gap:14px}.admin-workspace-header .btn{width:100%}.admin-workspace-mode .admin-tabs{top:4px;margin-inline:-2px}.admin-workspace-mode #adminTabContent>section{padding:14px}.admin-workspace-mode .admin-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.admin-workspace-mode .admin-tabs{scrollbar-width:thin;overscroll-behavior-x:contain}
+.admin-workspace-mode .admin-tabs button{white-space:nowrap}
+.admin-workspace-mode .admin-account-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:18px}
+.admin-workspace-mode .admin-account-actions .btn{min-height:46px}
+@media(max-width:760px){.admin-workspace-mode .admin-tabs{margin-right:-12px;padding-right:12px}.admin-workspace-mode .admin-account-actions{grid-template-columns:1fr}}
