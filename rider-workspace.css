@@ -498,3 +498,47 @@ body[data-workspace="repartidor"] .desktop-workspace-nav{display:grid;grid-templ
  body[data-workspace="repartidor"] #bottomNav.mobile-bottom-nav.cs-bottom-nav>.bottom-tab{grid-row:1!important}
  body[data-workspace="repartidor"]{padding-bottom:calc(72px + env(safe-area-inset-bottom))!important}
 }
+
+
+/* Mis pedidos · panel de historial y filtros */
+.rider-orders-overview{display:grid;gap:15px;margin:0 0 14px;padding:18px;border:1px solid var(--cs-line,#e7e6e1);border-radius:17px;background:linear-gradient(135deg,#fff 0%,#f8fbf8 100%)}
+.rider-orders-overview-copy{display:grid;gap:5px}
+.rider-orders-overview-copy h2{margin:0;color:var(--cs-ink,#142d3b);font-size:21px;letter-spacing:-.5px}
+.rider-orders-overview-copy p{margin:0;color:var(--cs-muted,#667781);font-size:13px;line-height:1.45}
+.rider-orders-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rider-orders-stats article{display:grid;gap:3px;min-width:0;padding:11px;border:1px solid #e8eee9;border-radius:12px;background:#fff}
+.rider-orders-stats article strong{font-size:22px;line-height:1.1;color:var(--cs-ink,#142d3b);font-variant-numeric:tabular-nums}
+.rider-orders-stats article span{font-size:11px;color:var(--cs-muted,#667781);font-weight:650}
+.rider-orders-toolbar{display:grid;gap:11px;margin:0 0 12px;padding:13px;border:1px solid var(--cs-line,#e7e6e1);border-radius:15px;background:#fff}
+.rider-orders-search{display:flex;align-items:center;gap:9px;min-height:43px;padding:0 12px;border:1px solid #e5e9e7;border-radius:11px;background:#fbfcfb;color:#668077}
+.rider-orders-search>span{font-size:22px;line-height:1}
+.rider-orders-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--cs-ink,#142d3b);font:inherit;font-size:13px}
+.rider-orders-search input::placeholder{color:#87938e}
+.rider-orders-filter-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rider-orders-filter-head b{font-size:12px;color:var(--cs-ink,#142d3b)}
+.rider-orders-filter-head small{font-size:11px;color:var(--cs-muted,#667781)}
+.rider-orders-filter-options{display:flex;flex-wrap:wrap;gap:7px}
+.rider-orders-filter-options button{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:7px 10px;border:1px solid #e4e9e6;border-radius:10px;background:#fff;color:#64736d;font-size:11px;font-weight:750;cursor:pointer}
+.rider-orders-filter-options button span{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:20px;background:#f0f3f1;color:#64736d;font-size:10px}
+.rider-orders-filter-options button.active{border-color:#cfe2d5;background:#eaf3ed;color:#20563c}
+.rider-orders-filter-options button.active span{background:#d6e9dc;color:#20563c}
+.rider-orders-filter-empty{padding:22px 14px;margin:0 0 12px;border:1px dashed #dce5df;border-radius:13px;background:#fff;text-align:center}
+.rider-orders-filter-empty[hidden]{display:none!important}
+.rider-orders-filter-empty b{color:var(--cs-ink,#142d3b);font-size:14px}
+.rider-orders-filter-empty p{margin:5px 0 0;color:var(--cs-muted,#667781);font-size:12px}
+@media(max-width:700px){
+ body[data-workspace="repartidor"] .rider-orders-overview{gap:11px;margin-bottom:10px;padding:13px;border-radius:14px}
+ body[data-workspace="repartidor"] .rider-orders-overview-copy h2{font-size:18px}
+ body[data-workspace="repartidor"] .rider-orders-overview-copy p{font-size:11px}
+ body[data-workspace="repartidor"] .rider-orders-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ body[data-workspace="repartidor"] .rider-orders-stats article{padding:8px 5px;gap:4px;border-radius:9px;text-align:center}
+ body[data-workspace="repartidor"] .rider-orders-stats article strong{font-size:18px}
+ body[data-workspace="repartidor"] .rider-orders-stats article span{font-size:9px;line-height:1.2}
+ body[data-workspace="repartidor"] .rider-orders-toolbar{gap:9px;margin-bottom:10px;padding:10px;border-radius:12px}
+ body[data-workspace="repartidor"] .rider-orders-search{min-height:40px;padding:0 9px}
+ body[data-workspace="repartidor"] .rider-orders-search input{font-size:12px}
+ body[data-workspace="repartidor"] .rider-orders-filter-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ body[data-workspace="repartidor"] .rider-orders-filter-options button{justify-content:space-between;min-width:0;min-height:34px;padding:7px 8px;font-size:10px}
+ body[data-workspace="repartidor"] .rider-orders-filter-options button:first-child{grid-column:1/-1}
+ body[data-workspace="repartidor"] .rider-orders-filter-empty{padding:18px 10px}
+}
