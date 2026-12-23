@@ -8,7 +8,7 @@
   if(!user)return [];
   const expectedUserId=user.id;
   const [membershipResult,ownedResult]=await Promise.all([
-   db.from("business_memberships").select("business_id,role,active").eq("user_id",expectedUserId).eq("active",true),
+   db.from("business_memberships").select("business_id,role,active").eq("user_id",expectedUserId).eq("active",true).neq("role","courier"),
    db.from("negocios").select("id").eq("propietario_id",expectedUserId)
   ]);
   if(membershipResult.error)throw membershipResult.error;
