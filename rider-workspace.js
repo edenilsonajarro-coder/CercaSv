@@ -275,7 +275,8 @@
    card.addEventListener("keydown",event=>{if((event.key==="Enter"||event.key===" ")&&event.target===card){event.preventDefault();openDetail()}});
   });
   let currentFilter="todos",query="";
-  const matches=(card,filter)=>{\n   const status=statusOf(card);
+  const matches=(card,filter)=>{
+   const status=statusOf(card);
    if(filter==="todos")return true;
    if(filter==="recogida")return status==="assigned";
    if(filter==="curso")return ["accepted","picked_up"].includes(status);
