@@ -3413,3 +3413,8 @@ body[data-workspace="repartidor"] .rider-account-action i{font-style:normal;font
 .admin-user-detail dl dt{flex:0 0 42%;line-height:1.45}
 .admin-user-detail dl dd{min-width:0;overflow-wrap:anywhere;line-height:1.45}
 @media(max-width:560px){.admin-user-detail dl>div{display:grid;gap:4px}.admin-user-detail dl dt{flex:auto}}
+
+
+/* Estado de verificación del correo en el directorio */
+.admin-user-email-confirmed{color:#26734b!important;font-weight:750}
+.admin-user-email-pending{color:#a36a25!important;font-weight:750}
