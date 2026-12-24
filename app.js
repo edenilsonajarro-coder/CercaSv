@@ -942,16 +942,22 @@ root.querySelectorAll("[data-recovery-reset]").forEach(button=>button.onclick=as
  modal("Ficha del usuario",'<div class="admin-user-detail"><div class="admin-user-detail-head"><div class="admin-user-avatar">'+(photo?'<img src="'+esc(photo)+'" alt="Foto de '+esc(target.nombre_completo||"usuario")+'" referrerpolicy="no-referrer">':'<span>'+esc((target.nombre_completo||"U").trim().charAt(0).toUpperCase())+'</span>')+'</div><div><h3>'+esc(target.nombre_completo||"Usuario sin nombre")+'</h3><p>'+esc(target.correo||"Sin correo disponible")+'</p>'+(authInfo.phone?'<small>☎ '+esc(authInfo.phone)+'</small>':'<small>Teléfono no registrado</small>')+'</div></div><section><h4>Roles de plataforma</h4><div class="admin-user-role-list">'+roleHtml+'</div><div class="admin-user-role-controls">'+["vendedor","repartidor","admin"].map(role=>{const active=targetRoles.includes(role);return '<div class="admin-user-role-control"><span>'+esc(roleNames[role])+'</span><button type="button" class="btn btn-outline" data-user-role="'+role+'" data-user-role-enabled="'+(!active)+'" data-user-role-target="'+esc(target.id)+'" '+""+'>'+(active?"Retirar":"Asignar")+'</button></div>'}).join("")+'</div><small>Los roles globales se administran aquí. Los permisos internos de cada negocio permanecen en sus membresías y no se modifican desde este apartado. El servidor bloquea cualquier intento de cambiar tus propios permisos.</small></section><section><h4>Información de cuenta</h4><dl>'+rows.map(([label,value])=>'<div><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>').join("")+'</dl></section><section><h4>Negocios y membresías</h4><ul>'+businessHtml+'</ul></section><section><h4>Actividad registrada como actor</h4><ul>'+auditHtml+'</ul></section></div>');
 });
 
- document.querySelectorAll("[data-user-role]").forEach(button=>button.onclick=async()=>{
-  const role=button.dataset.userRole,enabled=button.dataset.userRoleEnabled==="true",userId=button.dataset.userRoleTarget;
-  const roleLabel=({admin:"Administrador",vendedor:"Vendedor",repartidor:"Repartidor"})[role]||role;
-  if(!confirm((enabled?"¿Asignar":"¿Retirar")+" el rol global de "+roleLabel+" a esta cuenta?"))return;
-  button.disabled=true;
-  const {error}=await db.rpc("cercasv_admin_set_global_role",{p_user_id:userId,p_role:role,p_enabled:enabled});
-  if(error){notify("No se pudo actualizar el rol: "+error.message);button.disabled=false;return}
-  notify("Rol "+(enabled?"asignado":"retirado")+" correctamente.");
-  adminPanel("usuarios");
- });
+ if(!window.__cercaSvAdminRoleDelegation){
+  window.__cercaSvAdminRoleDelegation=true;
+  document.addEventListener("click",async event=>{
+   const button=event.target.closest("[data-user-role]");
+   if(!button)return;
+   const role=button.dataset.userRole,enabled=button.dataset.userRoleEnabled==="true",userId=button.dataset.userRoleTarget;
+   if(!role||!userId)return;
+   const roleLabel=({admin:"Administrador",vendedor:"Vendedor",repartidor:"Repartidor"})[role]||role;
+   if(!confirm((enabled?"¿Asignar":"¿Retirar")+" el rol global de "+roleLabel+" a esta cuenta?"))return;
+   button.disabled=true;
+   const {error}=await db.rpc("cercasv_admin_set_global_role",{p_user_id:userId,p_role:role,p_enabled:enabled});
+   if(error){notify("No se pudo actualizar el rol: "+error.message);button.disabled=false;return}
+   notify("Rol "+(enabled?"asignado":"retirado")+" correctamente.");
+   await adminPanel("usuarios");
+  });
+ }
 root.querySelectorAll("[data-admin-shop-details]").forEach(b=>b.onclick=()=>{const shop=shops.find(x=>String(x.id)===b.dataset.adminShopDetails);if(!shop)return;const owner=byId.get(String(shop.propietario_id));const detailRows=[["Propietario",owner?.nombre_completo||"Sin perfil"],["Correo",owner?.correo||"No disponible"],["Teléfono",shop.telefono||"No registrado"],["Categoría",shop.categoria||"Sin categoría"],["Ubicación",[shop.direccion_texto,shop.municipio,shop.departamento].filter(Boolean).join(", ")||"No registrada"],["Horario",shop.horario_atencion||"No registrado"],["Modalidad",shop.modalidad_atencion||"No definida"],["Entrega",(shop.metodos_entrega||[]).join(", ")||"No definido"],["Coordenadas",shop.latitud!=null&&shop.longitud!=null?shop.latitud+", "+shop.longitud:"No registradas"],["Estado",statusLabel(shop.estado)],["Motivo de revisión",shop.revision_motivo||"Sin observaciones"],["Observaciones",shop.revision_observaciones||"—"],["Última revisión",fmtDate(shop.revision_actualizada_en)],["Fecha de solicitud",fmtDate(shop.creado_en)]];modal("Ficha del negocio · "+shop.nombre,'<div class="admin-shop-detail">'+detailRows.map(([label,value])=>'<div><small>'+esc(label)+'</small><b>'+esc(value)+'</b></div>').join("")+'<section><small>Descripción</small><p>'+esc(shop.descripcion||"Sin descripción")+'</p></section></div>')});
  root.querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>adminSetShop(b.dataset.approve,"aprobado"));
  root.querySelectorAll("[data-correction]").forEach(b=>b.onclick=()=>adminSetShop(b.dataset.correction,"requiere_correccion"));
