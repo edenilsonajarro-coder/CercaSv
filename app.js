@@ -267,19 +267,37 @@ function openCatalogFilters(){
 }
 async function load(){storeCache.clear();featuredStoresCache=null;await loadFeaturedStores({force:true})}
 
+let accountActivityTimer=null,accountActivityLastCall=0,accountActivityListenersReady=false;
 async function registerAccountActivity(){
  if(!user)return true;
  const {data,error}=await db.rpc("registrar_actividad_cuenta");
+ accountActivityLastCall=Date.now();
  if(error){console.error("Account activity:",error);return true}
  if(data?.ok===false){
   const status=data.estado;
   await stopCourierPresence();await db.auth.signOut();
-  user=null;profile=null;updateNav();
-  notify(status==="pendiente_eliminacion"?"Tu cuenta está pendiente de eliminación. Contacta al administrador para recuperarla.":"Tu cuenta está suspendida por inactividad. Contacta al administrador para reactivarla.");
+  user=null;profile=null;watchNotifications();updateNav();
+  notify(status==="pendiente_eliminacion"?"Tu cuenta está pendiente de eliminación. Contacta al administrador para recuperarla.":"Tu cuenta está suspendida. Contacta al administrador para solicitar una revisión.");
   return false;
  }
  return true;
 }
+function queueAccountActivityCheck(){
+ if(!user)return;
+ clearTimeout(accountActivityTimer);
+ accountActivityTimer=setTimeout(async()=>{
+  if(!user)return;
+  if(Date.now()-accountActivityLastCall<5*60*1000)return;
+  await registerAccountActivity();
+ },5*60*1000);
+}
+function startAccountActivityTracking(){
+ if(accountActivityListenersReady)return;
+ accountActivityListenersReady=true;
+ ["pointerdown","keydown","touchstart"].forEach(type=>document.addEventListener(type,queueAccountActivityCheck,{passive:true}));
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")queueAccountActivityCheck()});
+}
+startAccountActivityTracking();
 async function refreshNotificationCount(){
  if(!user){notificationUnread=0;updateNotificationBadge();return}
  const {count,error}=await db.from("notificaciones").select("id",{count:"exact",head:true}).eq("usuario_id",user.id).eq("leida",false);
