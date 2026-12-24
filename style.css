@@ -3326,3 +3326,39 @@ body[data-workspace="repartidor"] .rider-account-action i{font-style:normal;font
  .admin-catalog-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  .admin-catalog-tabs button{white-space:normal}
 }
+
+
+/* CercaSV · Administración · módulo Usuarios */
+.admin-users-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin:4px 0 17px}
+.admin-users-heading h3{margin:5px 0;color:#183f31;font-size:22px;letter-spacing:-.035em}
+.admin-users-heading p{margin:0;color:#68776e;font-size:12px;line-height:1.55}
+.admin-users-total{display:grid;gap:2px;min-width:125px;padding:11px 14px;border:1px solid #e2eae3;border-radius:12px;background:#f8faf7}
+.admin-users-total b{color:#174b37;font-size:21px;font-variant-numeric:tabular-nums}
+.admin-users-total small{color:#718078;font-size:10px}
+.admin-users-filters{display:grid;grid-template-columns:minmax(220px,1.5fr) repeat(2,minmax(150px,.7fr));gap:9px;margin-bottom:11px}
+.admin-users-filters input,.admin-users-filters select{box-sizing:border-box;width:100%;min-width:0;min-height:40px;padding:9px 12px;border:1px solid #dfe7df;border-radius:10px;background:#fff;color:#304b3b;font-size:11px}
+.admin-users-list{display:grid;gap:9px}
+.admin-user-row{display:grid;grid-template-columns:minmax(180px,1.2fr) minmax(190px,1fr) auto;align-items:center;gap:14px;padding:14px;border:1px solid #e4eae4;border-radius:13px;background:#fff}
+.admin-user-row>div:first-child{display:grid;gap:5px;min-width:0}
+.admin-user-row>div:first-child>b{color:#244638;font-size:12px}
+.admin-user-row>div:first-child>p{margin:0;color:#6b796f;font-size:10px;overflow-wrap:anywhere}
+.admin-user-row>div:first-child>small{color:#78847c;font-size:10px}
+.admin-user-row .admin-user-stats{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.admin-user-row .admin-user-stats>span{padding:6px 8px;border:1px solid #e7ece7;border-radius:8px;background:#f8faf7;color:#5e7064;font-size:9px}
+.admin-user-row .admin-row-actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.admin-user-row .admin-row-actions .btn{min-height:34px;padding:7px 10px;font-size:10px}
+.admin-user-detail section ul li small{color:#77837b;font-size:9px}
+@media(max-width:900px){
+ .admin-user-row{grid-template-columns:minmax(0,1fr) auto}
+ .admin-user-row .admin-user-stats{grid-column:1/-1;grid-row:2}
+ .admin-user-row .admin-row-actions{grid-column:1/-1;justify-content:flex-start}
+}
+@media(max-width:620px){
+ .admin-users-heading{display:grid;gap:10px}
+ .admin-users-total{width:max-content;min-width:0}
+ .admin-users-filters{grid-template-columns:1fr}
+ .admin-user-row{grid-template-columns:minmax(0,1fr);gap:10px}
+ .admin-user-row .admin-user-stats,.admin-user-row .admin-row-actions{grid-column:auto;grid-row:auto}
+ .admin-user-row .admin-row-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .admin-user-row .admin-row-actions .btn{width:100%;white-space:normal}
+}
