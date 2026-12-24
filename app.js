@@ -955,7 +955,12 @@ root.querySelectorAll("[data-recovery-reset]").forEach(button=>button.onclick=as
    const {error}=await db.rpc("cercasv_admin_set_global_role",{p_user_id:userId,p_role:role,p_enabled:enabled});
    if(error){notify("No se pudo actualizar el rol: "+error.message);button.disabled=false;return}
    notify("Rol "+(enabled?"asignado":"retirado")+" correctamente.");
-   await adminPanel("usuarios");
+   const activeModal=document.querySelector("#modal");
+   if(activeModal){activeModal.remove();document.body.classList.remove("modal-open");}
+   const adminContent=document.querySelector("#adminWorkspaceContent");
+   if(adminContent)adminContent.innerHTML='<div class="admin-loading">Actualizando usuarios…</div>';
+   try{await adminPanel("users");}
+   catch(refreshError){console.error("Admin users refresh after role change:",refreshError);const content=document.querySelector("#adminWorkspaceContent");if(content)content.innerHTML='<div class="empty-products"><h3>El rol se actualizó, pero no pudimos refrescar la lista.</h3><p>Vuelve a cargar el módulo Usuarios con el botón siguiente.</p><button type="button" class="btn btn-primary" id="retryAdminUsersRefresh">Recargar usuarios</button></div>';document.querySelector("#retryAdminUsersRefresh")?.addEventListener("click",()=>adminPanel("users"));}
   });
  }
 root.querySelectorAll("[data-admin-shop-details]").forEach(b=>b.onclick=()=>{const shop=shops.find(x=>String(x.id)===b.dataset.adminShopDetails);if(!shop)return;const owner=byId.get(String(shop.propietario_id));const detailRows=[["Propietario",owner?.nombre_completo||"Sin perfil"],["Correo",owner?.correo||"No disponible"],["Teléfono",shop.telefono||"No registrado"],["Categoría",shop.categoria||"Sin categoría"],["Ubicación",[shop.direccion_texto,shop.municipio,shop.departamento].filter(Boolean).join(", ")||"No registrada"],["Horario",shop.horario_atencion||"No registrado"],["Modalidad",shop.modalidad_atencion||"No definida"],["Entrega",(shop.metodos_entrega||[]).join(", ")||"No definido"],["Coordenadas",shop.latitud!=null&&shop.longitud!=null?shop.latitud+", "+shop.longitud:"No registradas"],["Estado",statusLabel(shop.estado)],["Motivo de revisión",shop.revision_motivo||"Sin observaciones"],["Observaciones",shop.revision_observaciones||"—"],["Última revisión",fmtDate(shop.revision_actualizada_en)],["Fecha de solicitud",fmtDate(shop.creado_en)]];modal("Ficha del negocio · "+shop.nombre,'<div class="admin-shop-detail">'+detailRows.map(([label,value])=>'<div><small>'+esc(label)+'</small><b>'+esc(value)+'</b></div>').join("")+'<section><small>Descripción</small><p>'+esc(shop.descripcion||"Sin descripción")+'</p></section></div>')});
