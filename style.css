@@ -3418,3 +3418,9 @@ body[data-workspace="repartidor"] .rider-account-action i{font-style:normal;font
 /* Estado de verificación del correo en el directorio */
 .admin-user-email-confirmed{color:#26734b!important;font-weight:750}
 .admin-user-email-pending{color:#a36a25!important;font-weight:750}
+
+.admin-user-role-controls{display:grid;gap:8px;margin-top:12px}
+.admin-user-role-control{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 11px;border:1px solid var(--border-color,#e5e7eb);border-radius:10px}
+.admin-user-role-control>span{font-weight:650}
+.admin-user-role-control button{min-width:92px}
+.admin-user-role-control button:disabled{opacity:.45;cursor:not-allowed}
