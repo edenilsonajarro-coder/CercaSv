@@ -3362,3 +3362,41 @@ body[data-workspace="repartidor"] .rider-account-action i{font-style:normal;font
  .admin-user-row .admin-row-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  .admin-user-row .admin-row-actions .btn{width:100%;white-space:normal}
 }
+
+
+/* Directorio de usuarios · tabla legible con fotografía */
+.admin-users-list{display:grid;gap:0;border:1px solid #e0e8e1;border-radius:14px;overflow:hidden;background:#fff}
+.admin-users-list:before{content:"USUARIO  ·  ROLES  ·  ACTIVIDAD  ·  RELACIONES  ·  ESTADO Y ACCIONES";display:block;padding:11px 15px;background:#f3f7f3;border-bottom:1px solid #e1e9e2;color:#64776a;font-size:9px;font-weight:850;letter-spacing:.08em}
+.admin-user-table-row{display:grid;grid-template-columns:minmax(230px,1.7fr) minmax(115px,.8fr) minmax(120px,.8fr) minmax(130px,.9fr) minmax(145px,auto);align-items:center;gap:14px;padding:13px 15px;border-bottom:1px solid #edf1ed;background:#fff}
+.admin-user-table-row:last-child{border-bottom:0}
+.admin-user-table-row:hover{background:#fbfdfb}
+.admin-user-person{display:flex;align-items:center;gap:12px;min-width:0}
+.admin-user-photo{display:grid;place-items:center;flex:0 0 54px;width:54px;height:54px;overflow:hidden;border:1px solid #e1e9e2;border-radius:50%;background:#edf4ee;color:#286044;font-size:15px;font-weight:850}
+.admin-user-photo img{width:100%;height:100%;object-fit:cover}
+.admin-user-identity{display:grid;gap:4px;min-width:0}
+.admin-user-identity b{color:#203e2e;font-size:12px;line-height:1.35}
+.admin-user-identity span{color:#52675a;font-size:10px;overflow-wrap:anywhere}
+.admin-user-identity small{color:#8a958d;font-size:8px;overflow-wrap:anywhere}
+.admin-user-data{display:grid;gap:4px;min-width:0}
+.admin-user-data b{color:#365442;font-size:10px;line-height:1.4}
+.admin-user-data small{color:#7a867e;font-size:9px;line-height:1.4}
+.admin-user-column-label{display:none;color:#849187;font-size:8px;font-weight:850;text-transform:uppercase;letter-spacing:.07em}
+.admin-user-actions{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.admin-user-actions .btn{min-height:30px;padding:6px 9px;font-size:9px;white-space:nowrap}
+.admin-user-state{display:inline-flex;padding:5px 8px;border-radius:999px;background:#edf3ed;color:#42614c;font-size:9px;font-weight:800}
+.admin-user-state.suspendida{background:#fff0ed;color:#a04d3b}
+.admin-user-state.pendiente_eliminacion{background:#fff5e8;color:#99601d}
+.admin-user-state.sin_registro{background:#f1f2f0;color:#68736b}
+@media(max-width:1050px){
+ .admin-user-table-row{grid-template-columns:minmax(220px,1.4fr) repeat(2,minmax(110px,.8fr))}
+ .admin-user-actions{grid-column:1/-1;flex-direction:row;align-items:center;flex-wrap:wrap;padding-top:8px;border-top:1px solid #edf1ed}
+}
+@media(max-width:650px){
+ .admin-users-list:before{content:"DIRECTORIO DE USUARIOS";font-size:9px}
+ .admin-user-table-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:12px}
+ .admin-user-person{grid-column:1/-1}
+ .admin-user-data{padding:8px;border:1px solid #edf1ed;border-radius:9px;background:#fbfcfb}
+ .admin-user-column-label{display:block}
+ .admin-user-actions{grid-column:1/-1}
+ .admin-user-actions .btn{flex:1}
+}
