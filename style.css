@@ -3425,3 +3425,25 @@ body[data-workspace="repartidor"] .rider-account-action i{font-style:normal;font
 .admin-user-role-control button{min-width:0;padding:5px 9px;font-size:.78rem;line-height:1.2}
 .admin-user-role-control button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:560px){.admin-user-role-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.admin-user-role-control{justify-content:space-between}.admin-user-role-control>span{font-size:.76rem}}
+
+
+/* Administración · control de cuentas */
+.admin-accounts-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:18px}
+.admin-accounts-heading>div:first-child{min-width:0}
+.admin-accounts-heading h3{margin:5px 0 6px}
+.admin-accounts-heading p{margin:0;color:var(--muted,#687386)}
+.admin-accounts-summary{display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+.admin-accounts-summary span{display:grid;gap:3px;min-width:82px;padding:10px 13px;border:1px solid var(--border,#e5e7eb);border-radius:13px;background:var(--surface,#fff);font-size:11px;color:var(--muted,#687386);text-align:center}
+.admin-accounts-summary b{font-size:20px;color:var(--text,#182230);font-variant-numeric:tabular-nums}
+.admin-account-policy{display:grid;gap:5px;margin:14px 0 18px;padding:14px 16px;border:1px solid var(--border,#e5e7eb);border-radius:14px;background:var(--surface-soft,#f8fafc)}
+.admin-account-policy span{font-size:13px;color:var(--text,#182230)}
+.admin-account-policy small{font-size:12px;color:var(--muted,#687386)}
+.admin-account-main{display:grid;gap:4px;min-width:0}
+.admin-account-main>small{line-height:1.45;color:var(--muted,#687386)}
+.admin-account-row{gap:14px}
+.admin-account-row .admin-row-actions{display:flex;gap:8px;flex-wrap:wrap}
+.admin-account-history ol{display:grid;gap:12px;padding-left:20px}
+.admin-account-history li{padding:10px 0;border-bottom:1px solid var(--border,#e5e7eb)}
+.admin-account-history li small{display:block;margin-top:4px;color:var(--muted,#687386)}
+.admin-account-history li p{margin:5px 0 0;color:var(--muted,#687386)}
+@media(max-width:680px){.admin-accounts-heading{display:grid}.admin-accounts-summary{justify-content:stretch}.admin-accounts-summary span{flex:1}.admin-account-row{align-items:stretch}.admin-account-row .admin-row-actions{width:100%}.admin-account-row .admin-row-actions .btn{flex:1}}
