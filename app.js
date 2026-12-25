@@ -272,7 +272,14 @@ async function registerAccountActivity(){
  if(!user)return true;
  const {data,error}=await db.rpc("registrar_actividad_cuenta");
  accountActivityLastCall=Date.now();
- if(error){console.error("Account activity:",error);return true}
+ if(error){
+  console.error("Account activity check failed; retrying without ending the session:",error);
+  clearTimeout(accountActivityTimer);
+  accountActivityTimer=setTimeout(()=>{
+   if(user)registerAccountActivity().catch(retryError=>console.error("Account activity retry:",retryError));
+  },60*1000);
+  return true;
+ }
  if(data?.ok===false){
   const status=data.estado;
   await stopCourierPresence();await db.auth.signOut();
