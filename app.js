@@ -1017,14 +1017,14 @@ root.querySelectorAll("[data-admin-shop-details]").forEach(b=>b.onclick=()=>{con
   const main=row.querySelector(".admin-account-main"),actions=row.querySelector(".admin-row-actions");
   const name=main?.querySelector("b")?.textContent||"Usuario";
   const email=main?.querySelector("p")?.textContent||"";
-  const nowLabel=new Date().toLocaleString("es-SV");
   const labels={activa:"Activa",suspendida:"Suspendida",pendiente_eliminacion:"Pendiente de revisión"};
   const hints={activa:"La cuenta puede iniciar sesión.",suspendida:"El acceso está suspendido.",pendiente_eliminacion:"Pendiente de revisión administrativa. No se elimina automáticamente."};
-  if(main)main.innerHTML="<b>"+esc(name)+"</b><p>"+esc(email)+"</p><small>"+labels[nextState]+" · Última actividad: "+nowLabel+" · 0 día(s) sin actividad</small><small>"+hints[nextState]+"</small>";
+  const previousActivity=main?.querySelector("small")?.textContent.split(" · Última actividad: ")[1]?.split(" · ")[0]||"Sin actividad registrada";
+  const activity=nextState==="activa"?new Date().toLocaleString("es-SV"):previousActivity;
+  if(main)main.innerHTML="<b>"+esc(name)+"</b><p>"+esc(email)+"</p><small>"+labels[nextState]+" · Última actividad: "+esc(activity)+"</small><small>"+hints[nextState]+"</small>";
   if(actions){
    const history=actions.querySelector("[data-account-history]");
-   actions.innerHTML=(nextState==="activa"?'<button type="button" class="btn btn-outline" data-account-action="suspend" data-account-user="'+esc(row.dataset.accountId)+'">Suspender</button>':nextState==="suspendida"?'<button type="button" class="btn btn-primary" data-account-action="reactivate" data-account-user="'+esc(row.dataset.accountId)+'">Reactivar</button>':'<button type="button" class="btn btn-primary" data-account-action="reactivate" data-account-user="'+esc(row.dataset.accountId)+'">Cancelar revisión y reactivar</button>')+(history?history.outerHTML:'<button type="button" class="btn btn-outline" data-account-history="'+esc(row.dataset.accountId)+'">Historial</button>');
-   actions.querySelectorAll("[data-account-action]").forEach(btn=>btn.addEventListener("click",()=>notify("El estado se actualizó. Para realizar otra acción, vuelve a abrir el módulo Cuentas.")));
+   actions.innerHTML='<span class="admin-account-state-note">Estado actualizado</span>'+(history?history.outerHTML:'<button type="button" class="btn btn-outline" data-account-history="'+esc(row.dataset.accountId)+'">Historial</button>');
   }
   const summary=root.querySelector(".admin-accounts-summary");
   if(summary){
