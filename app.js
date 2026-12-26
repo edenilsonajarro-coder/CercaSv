@@ -1023,8 +1023,10 @@ root.querySelectorAll("[data-admin-shop-details]").forEach(b=>b.onclick=()=>{con
   const activity=nextState==="activa"?new Date().toLocaleString("es-SV"):previousActivity;
   if(main)main.innerHTML="<b>"+esc(name)+"</b><p>"+esc(email)+"</p><small>"+labels[nextState]+" · Última actividad: "+esc(activity)+"</small><small>"+hints[nextState]+"</small>";
   if(actions){
-   const history=actions.querySelector("[data-account-history]");
-   actions.innerHTML='<span class="admin-account-state-note">Estado actualizado</span>'+(history?history.outerHTML:'<button type="button" class="btn btn-outline" data-account-history="'+esc(row.dataset.accountId)+'">Historial</button>');
+   const history=actions.querySelector("[data-account-history]"),note=document.createElement("span");
+   note.className="admin-account-state-note";note.textContent="Estado actualizado";
+   actions.replaceChildren(note);
+   if(history)actions.appendChild(history);
   }
   const summary=root.querySelector(".admin-accounts-summary");
   if(summary){
