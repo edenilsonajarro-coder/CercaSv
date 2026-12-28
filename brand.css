@@ -4878,23 +4878,34 @@ body.admin-workspace-mode main.wrap{width:min(1240px,calc(100% - 36px));padding-
 @media(max-width:680px){.admin-workspace-mode .admin-shop-row{display:grid;grid-template-columns:1fr}.admin-workspace-mode .admin-shop-row .admin-row-actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.admin-workspace-mode .admin-shop-row .admin-row-actions .btn{min-width:0}.admin-shop-detail{grid-template-columns:1fr}}
 
 
-/* CercaSV · acceso unificado y altas de espacios */
-.workspace-selector{display:grid;gap:14px}
-.workspace-welcome{padding:20px 21px;border:1px solid var(--cs-line);border-radius:18px;background:linear-gradient(125deg,rgba(27,91,72,.09),rgba(243,111,69,.08))}
-.workspace-eyebrow{display:block;margin-bottom:7px;color:var(--cs-muted);font-size:10px;font-weight:850;letter-spacing:.13em}
-.workspace-welcome h3{margin:0 0 6px;color:var(--cs-ink);font-size:clamp(20px,3vw,25px);letter-spacing:-.45px}
-.workspace-welcome p{max-width:620px;margin:0;color:var(--cs-muted);font-size:13px;line-height:1.55}
-.workspace-section-title{margin:5px 0 -5px;color:var(--cs-ink);font-size:12px;font-weight:850;letter-spacing:.04em}
+/* CercaSV · selector de espacios e incorporación */
+.workspace-selector{display:grid;gap:17px;padding-bottom:2px}
+.workspace-welcome{position:relative;overflow:hidden;padding:22px 23px;border:1px solid var(--cs-line);border-radius:19px;background:linear-gradient(120deg,rgba(27,91,72,.11),rgba(243,111,69,.075)),var(--cs-surface,#fff)}
+.workspace-welcome:after{content:"";position:absolute;width:130px;height:130px;right:-45px;top:-65px;border:1px solid rgba(39,132,94,.16);border-radius:50%;box-shadow:0 0 0 18px rgba(39,132,94,.035),0 0 0 36px rgba(39,132,94,.025);pointer-events:none}
+.workspace-eyebrow{display:block;margin-bottom:8px;color:var(--cs-green,#267653);font-size:10px;font-weight:850;letter-spacing:.13em}
+.workspace-welcome h3{margin:0 0 7px;color:var(--cs-ink);font-size:clamp(20px,3vw,25px);letter-spacing:-.55px}
+.workspace-welcome p{position:relative;z-index:1;max-width:600px;margin:0;color:var(--cs-muted);font-size:13px;line-height:1.6}
+.workspace-welcome-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.workspace-welcome-tags span{padding:5px 9px;border:1px solid rgba(39,132,94,.14);border-radius:999px;background:rgba(255,255,255,.55);color:var(--cs-ink);font-size:10px;font-weight:750}
+.workspace-group{display:grid;gap:10px}
+.workspace-group-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.workspace-group-heading>span{color:var(--cs-muted);font-size:10px;font-weight:700}
+.workspace-section-title{margin:0;color:var(--cs-ink);font-size:12px;font-weight:850;letter-spacing:.035em}
 .workspace-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-.workspace-card{display:flex;align-items:center;gap:13px;min-width:0;min-height:105px;padding:16px;text-align:left;border:1px solid var(--cs-line);border-radius:16px;background:var(--cs-surface,#fff);color:var(--cs-ink);cursor:pointer;transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease}
-.workspace-card:hover{border-color:rgba(36,116,88,.42);transform:translateY(-2px);box-shadow:0 8px 22px rgba(20,45,59,.07)}
-.workspace-icon{display:grid;place-items:center;flex:0 0 47px;width:47px;height:47px;border-radius:14px;background:rgba(39,132,94,.11);font-size:23px}
+.workspace-card{display:flex;align-items:center;gap:13px;min-width:0;min-height:108px;padding:15px;text-align:left;border:1px solid var(--cs-line);border-radius:16px;background:var(--cs-surface,#fff);color:var(--cs-ink);cursor:pointer;transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease,background .18s ease}
+.workspace-card:hover,.workspace-card:focus-visible{border-color:rgba(36,116,88,.48);transform:translateY(-2px);box-shadow:0 9px 22px rgba(20,45,59,.075);outline:none}
+.workspace-card:focus-visible{box-shadow:0 0 0 3px rgba(39,132,94,.17),0 9px 22px rgba(20,45,59,.075)}
+.workspace-active-card{background:linear-gradient(145deg,var(--cs-surface,#fff),rgba(39,132,94,.025))}
+.workspace-join-card{background:linear-gradient(145deg,var(--cs-surface,#fff),rgba(39,132,94,.045))}
+.workspace-join-card:nth-child(2){background:linear-gradient(145deg,var(--cs-surface,#fff),rgba(243,111,69,.055))}
+.workspace-icon{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border:1px solid rgba(39,132,94,.08);border-radius:15px;background:rgba(39,132,94,.10);font-size:23px}
 .workspace-copy{display:grid;gap:5px;flex:1;min-width:0}
-.workspace-copy b{font-size:14px;line-height:1.25}
+.workspace-copy b{color:var(--cs-ink);font-size:14px;line-height:1.25}
 .workspace-copy small{color:var(--cs-muted);font-size:11px;line-height:1.45}
 .workspace-copy em{margin-top:3px;color:var(--cs-green,#267653);font-size:10px;font-style:normal;font-weight:850}
-.workspace-arrow{color:var(--cs-muted);font-size:23px}
-.workspace-join-card{background:linear-gradient(145deg,var(--cs-surface,#fff),rgba(39,132,94,.035))}
-.workspace-join-card:nth-child(2){background:linear-gradient(145deg,var(--cs-surface,#fff),rgba(243,111,69,.045))}
-.workspace-footnote{margin:0;padding:12px 14px;border-radius:12px;background:rgba(120,130,135,.08);color:var(--cs-muted);font-size:11px;line-height:1.5}
-@media(max-width:600px){.workspace-grid{grid-template-columns:1fr}.workspace-card{min-height:92px;padding:13px}.workspace-welcome{padding:17px}.workspace-selector{gap:12px}}
+.workspace-arrow{flex:0 0 auto;color:var(--cs-muted);font-size:23px;transition:transform .18s ease}
+.workspace-card:hover .workspace-arrow{transform:translateX(3px)}
+.workspace-footnote{display:flex;align-items:flex-start;gap:8px;margin:0;padding:12px 14px;border:1px solid var(--cs-line);border-radius:12px;background:rgba(120,130,135,.055);color:var(--cs-muted);font-size:11px;line-height:1.5}
+.workspace-footnote span{color:var(--cs-green,#267653);font-weight:800}
+@media(max-width:600px){.workspace-grid{grid-template-columns:1fr}.workspace-card{min-height:92px;padding:13px}.workspace-welcome{padding:18px}.workspace-selector{gap:13px}}
+@media(prefers-reduced-motion:reduce){.workspace-card,.workspace-arrow{transition:none}}
