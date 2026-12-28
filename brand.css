@@ -4909,3 +4909,94 @@ body.admin-workspace-mode main.wrap{width:min(1240px,calc(100% - 36px));padding-
 .workspace-footnote span{color:var(--cs-green,#267653);font-weight:800}
 @media(max-width:600px){.workspace-grid{grid-template-columns:1fr}.workspace-card{min-height:92px;padding:13px}.workspace-welcome{padding:18px}.workspace-selector{gap:13px}}
 @media(prefers-reduced-motion:reduce){.workspace-card,.workspace-arrow{transition:none}}
+
+
+/* CercaSV · escaparate comprador · pulido responsive 2026-12 */
+.featured-store-card{
+  padding:clamp(15px,2vw,22px);
+  border-radius:20px;
+  box-shadow:0 8px 24px rgba(20,45,59,.055);
+}
+.featured-store-heading{display:flex;align-items:center;gap:13px;min-width:0}
+.featured-store-heading .featured-store-logo{
+  flex:0 0 58px;width:58px;height:58px;margin:0;
+  border:1px solid var(--cs-line);border-radius:16px;
+  background:linear-gradient(145deg,#fff4ec,#f4e5dc);
+  color:var(--cs-primary);font-size:22px;
+}
+.featured-store-title{gap:7px}
+.featured-store-title h3{font-size:clamp(17px,1.5vw,20px);letter-spacing:-.025em}
+.featured-store-meta{gap:8px}
+.featured-store-meta .store-approved-label{padding:4px 8px}
+.featured-store-description{margin:12px 0 6px;font-size:13px;line-height:1.55}
+.featured-store-location{display:flex;align-items:center;gap:5px;font-size:11px}
+.featured-store-products{margin-top:16px;padding-top:14px}
+.featured-store-products-head{margin-bottom:11px}
+.featured-store-products-head h4{font-size:13px}
+.featured-products-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.featured-product{
+  border-radius:15px;background:var(--cs-card);
+  box-shadow:0 2px 8px rgba(20,45,59,.035);
+  transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease;
+}
+.featured-product:hover{border-color:var(--cs-green);box-shadow:0 7px 16px rgba(20,45,59,.08);transform:translateY(-1px)}
+.featured-product-open{padding:8px 9px 11px}
+.featured-product-image{
+  height:clamp(112px,13vw,158px);border-radius:11px;
+  background:var(--cs-surface-soft);font-size:30px;
+}
+.featured-product-image img{object-fit:cover}
+.featured-product-name{min-height:2.6em;margin-top:9px;font-size:12px;line-height:1.3}
+.featured-product-open strong{margin-top:7px;font-size:14px;line-height:1.3}
+.featured-product-open strong small{font-size:10px}
+.featured-product-add{
+  right:9px;top:9px;width:34px;height:34px;
+  border:1px solid rgba(255,255,255,.8);
+  background:var(--cs-card);font-size:20px;
+  box-shadow:0 3px 10px rgba(20,45,59,.16);
+}
+.featured-product-add:hover{background:var(--cs-primary);color:#fff}
+.featured-store-footer{
+  align-items:center;gap:10px;margin-top:15px;padding-top:13px;
+}
+.featured-store-footer>span{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:7px 10px;border:1px solid var(--cs-line);
+  border-radius:999px;background:var(--cs-surface-soft);font-size:10px;
+}
+.featured-store-visit{min-height:42px;padding:10px 16px}
+@media(max-width:760px){
+  .featured-stores-grid{grid-template-columns:minmax(0,1fr);gap:13px}
+  .featured-store-card{padding:14px;border-radius:17px}
+  .featured-store-heading{gap:10px}
+  .featured-store-heading .featured-store-logo{flex-basis:48px;width:48px;height:48px;border-radius:14px}
+  .featured-store-title h3{font-size:16px}
+  .featured-store-description{margin-top:10px;font-size:12px}
+  .featured-store-products{margin-top:13px;padding-top:12px}
+  .featured-products-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .featured-product-image{height:clamp(104px,29vw,150px)}
+  .featured-product-open{padding:7px 8px 10px}
+  .featured-product-name{font-size:11px}
+  .featured-product-open strong{font-size:12px}
+  .featured-product-add{right:7px;top:7px;width:31px;height:31px}
+  .featured-store-footer{gap:7px;margin-top:12px;padding-top:11px}
+  .featured-store-footer>span{padding:6px 8px;font-size:9px}
+  .featured-store-visit{width:100%;justify-content:center;margin:3px 0 0}
+}
+@media(max-width:390px){
+  .featured-store-card{padding:12px}
+  .featured-products-grid{gap:7px}
+  .featured-product-image{height:108px}
+  .featured-product-open{padding:6px}
+  .featured-product-name{font-size:10px}
+  .featured-product-open strong{font-size:11px}
+  .featured-product-open strong small{font-size:9px}
+  .featured-product-add{width:29px;height:29px}
+}
+@media(hover:none){
+  .featured-product:hover{transform:none;box-shadow:0 2px 8px rgba(20,45,59,.035)}
+}
+@media(prefers-reduced-motion:reduce){
+  .featured-product{transition:none}
+  .featured-product:hover{transform:none}
+}
