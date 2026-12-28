@@ -586,16 +586,19 @@ async function restoreSavedWorkspace(){
  }
 }
 function workspaceSelector(){
- if(!user){authModal();return}
+ if(!user){authModal("registro");return}
  const spaces=[
-  ...(hasRole("comprador")?[{role:"comprador",title:"Comprar",description:"Explora negocios, gestiona tus pedidos y favoritos.",icon:"🛍️",action:()=>{activeWorkspace="comprador";activeWorkspaceTab="inicio";showPage("home");renderWorkspaceNav()}}]:[]),
-  ...(hasRole("vendedor")?[{role:"vendedor",title:"Mi negocio",description:"Productos, inventario, pedidos y ventas.",icon:"🏪",action:()=>{activeWorkspace="vendedor";activeWorkspaceTab="inicio";activeBusinessSection="inicio";showPage("business");renderWorkspaceNav()}}]:[]),
-  ...(hasRole("repartidor")?[{role:"repartidor",title:"Mis repartos",description:"Acepta entregas, confirma recogidas y reporta incidencias.",icon:"🚚",action:()=>{activeWorkspace="repartidor";activeWorkspaceTab="trabajo";courierPanel();renderWorkspaceNav()}}]:[]),
-  ...(hasRole("admin")?[{role:"admin",title:"Administración",description:"Usuarios, negocios, catálogo y operaciones de CercaSV.",icon:"⚙️",action:()=>{activeWorkspace="admin";activeWorkspaceTab="negocios";adminPanel("shops");renderWorkspaceNav()}}]:[])
+  ...(hasRole("comprador")?[{role:"comprador",title:"Comprar",description:"Explora negocios, gestiona tus pedidos y favoritos.",icon:"🛍️",kind:"active",action:()=>{activeWorkspace="comprador";activeWorkspaceTab="inicio";showPage("home");renderWorkspaceNav()}}]:[]),
+  ...(hasRole("vendedor")?[{role:"vendedor",title:"Mi negocio",description:"Productos, inventario, pedidos y ventas.",icon:"🏪",kind:"active",action:()=>{activeWorkspace="vendedor";activeWorkspaceTab="inicio";activeBusinessSection="inicio";showPage("business");renderWorkspaceNav()}}]:[]),
+  ...(hasRole("repartidor")?[{role:"repartidor",title:"Mis repartos",description:"Gestiona entregas, confirma recogidas y reporta incidencias.",icon:"🚚",kind:"active",action:()=>{activeWorkspace="repartidor";activeWorkspaceTab="trabajo";courierPanel();renderWorkspaceNav()}}]:[]),
+  ...(hasRole("admin")?[{role:"admin",title:"Administración",description:"Gestiona usuarios, negocios y operaciones de CercaSV.",icon:"⚙️",kind:"active",action:()=>{activeWorkspace="admin";activeWorkspaceTab="negocios";adminPanel("shops");renderWorkspaceNav()}}]:[]),
+  ...(!hasRole("vendedor")&&!hasRole("admin")?[{role:"apply-business",title:"Abrir un negocio",description:"Publica tu negocio en CercaSV y gestiona tus productos y pedidos.",icon:"🏪",kind:"apply",action:()=>sellerPanel()}]:[]),
+  ...(!hasRole("repartidor")&&!hasRole("admin")?[{role:"apply-rider",title:"Ser repartidor",description:"Registra tus datos y vehículo para solicitar acceso al espacio de repartos.",icon:"🛵",kind:"apply",action:()=>riderApplicationPanel()}]:[])
  ];
- modal("Tus espacios CercaSV",'<div class="workspace-selector"><p class="workspace-intro">Elige el espacio al que quieres entrar. Solo aparecen los accesos autorizados para tu cuenta.</p><div class="workspace-grid">'+spaces.map(x=>'<button type="button" class="workspace-card" data-workspace="'+x.role+'"><span class="workspace-icon">'+x.icon+'</span><span class="workspace-copy"><b>'+x.title+'</b><small>'+x.description+'</small></span><span class="workspace-arrow">›</span></button>').join("")+'</div><p class="workspace-footnote">Una sola cuenta, varios espacios. Tus permisos no cambian al seleccionar una opción.</p></div>',{fullScreen:false});
+ const active=spaces.filter(x=>x.kind==="active"),apply=spaces.filter(x=>x.kind==="apply");
+ modal("Tu cuenta en CercaSV",'<div class="workspace-selector"><div class="workspace-welcome"><span class="workspace-eyebrow">UN SOLO ACCESO · MÁS POSIBILIDADES</span><h3>Crece con CercaSV</h3><p>Compra, administra tu negocio o forma parte de nuestra red de repartidores. Elige un espacio activo o envía una solicitud.</p></div>'+(active.length?'<h4 class="workspace-section-title">Tus espacios</h4><div class="workspace-grid">'+active.map(x=>'<button type="button" class="workspace-card" data-workspace="'+x.role+'"><span class="workspace-icon">'+x.icon+'</span><span class="workspace-copy"><b>'+x.title+'</b><small>'+x.description+'</small><em>Entrar a este espacio</em></span><span class="workspace-arrow">›</span></button>').join("")+'</div>':'')+(apply.length?'<h4 class="workspace-section-title">Únete a CercaSV</h4><div class="workspace-grid workspace-join-grid">'+apply.map(x=>'<button type="button" class="workspace-card workspace-join-card" data-workspace="'+x.role+'"><span class="workspace-icon">'+x.icon+'</span><span class="workspace-copy"><b>'+x.title+'</b><small>'+x.description+'</small><em>Enviar solicitud <span aria-hidden="true">↗</span></em></span><span class="workspace-arrow">›</span></button>').join("")+'</div>':'')+'<p class="workspace-footnote">Las solicitudes para vender y repartir requieren revisión administrativa. Cada espacio conserva sus propios permisos.</p></div>',{fullScreen:false});
  const screen=$("#modal .modal-content");
- screen?.querySelectorAll("[data-workspace]").forEach(button=>button.addEventListener("click",async()=>{const target=spaces.find(x=>x.role===button.dataset.workspace);if(target){$("#closeModal")?.click();if(activeWorkspace==="repartidor"&&target.role!=="repartidor")await stopCourierPresence();target.action();persistWorkspaceState()}}));
+ screen?.querySelectorAll("[data-workspace]").forEach(button=>button.addEventListener("click",async()=>{const target=spaces.find(x=>x.role===button.dataset.workspace);if(target){$("#closeModal")?.click();if(activeWorkspace==="repartidor"&&target.role!=="repartidor")await stopCourierPresence();target.action();if(target.kind==="active")persistWorkspaceState()}}));
 }
 async function openBusinessSection(section){
  const allowed=["inicio","productos","pedidos","inventario","rendimiento"];
@@ -764,16 +767,15 @@ function updateNav(){
  const login=$("#loginBtn");if(login){login.hidden=false;login.textContent=user?"Mi perfil":"Ingresar";login.onclick=()=>user?accountMenu():authModal("login")}
  const seller=$("#sellerBtn");
  if(seller){
-  const label=user?(hasRole("admin")||hasRole("vendedor")||hasRole("repartidor")?"Mis espacios":"Mi negocio"):"Vender";
+  const label=user?"Mis espacios":"Únete";
   seller.innerHTML='<svg class="cs-icon" aria-hidden="true"><use href="#cs-store"/></svg><span class="action-label">'+label+'</span>';
-  seller.title=user?"Abrir los espacios autorizados de tu cuenta":"Crear una cuenta para vender";
+  seller.title=user?"Abrir tus espacios o solicitar acceso a nuevas modalidades":"Crea tu cuenta y únete a CercaSV";
   seller.hidden=false;
   seller.onclick=async()=>{
    if(!user){authModal("registro");return}
    if(!profileLoaded){try{await refreshAuth()}catch(error){console.error("Seller access verification:",error);notify("No se pudieron verificar tus permisos. Intenta nuevamente.");return}}
    if(!user){authModal("login");return}
-   if(hasRole("admin")||hasRole("vendedor")||hasRole("repartidor"))workspaceSelector();
-   else sellerPanel();
+   workspaceSelector();
   };
  }
  const cartButton=$("#cartBtn");if(cartButton)cartButton.onclick=cartModal;
