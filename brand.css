@@ -5293,3 +5293,15 @@ body:not(.profile-mode) .seller-hero-note{display:block;max-width:480px;line-hei
   .catalog-card,.catalog-card .product-symbol img{transition:none}
   .catalog-card:hover,.catalog-card:hover .product-symbol img{transform:none}
 }
+
+/* Estados visuales explícitos de disponibilidad en catálogo */
+.catalog-card-info .stock.is-available{
+  border-color:rgba(63,117,91,.16);
+  background:rgba(63,117,91,.09);
+  color:var(--cs-green,#3F755B);
+}
+.catalog-card-info .stock.is-unavailable{
+  border-color:rgba(180,75,56,.18);
+  background:rgba(180,75,56,.08);
+  color:#A84429;
+}
