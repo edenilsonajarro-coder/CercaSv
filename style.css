@@ -3447,3 +3447,17 @@ body[data-workspace="repartidor"] .rider-account-action i{font-style:normal;font
 .admin-account-history li small{display:block;margin-top:4px;color:var(--muted,#687386)}
 .admin-account-history li p{margin:5px 0 0;color:var(--muted,#687386)}
 @media(max-width:680px){.admin-accounts-heading{display:grid}.admin-accounts-summary{justify-content:stretch}.admin-accounts-summary span{flex:1}.admin-account-row{align-items:stretch}.admin-account-row .admin-row-actions{width:100%}.admin-account-row .admin-row-actions .btn{flex:1}}
+
+
+/* Administración: solicitudes de repartidor e historial */
+.rider-admin-row>div:first-child{display:grid;gap:5px;min-width:0}
+.rider-admin-row>div:first-child small{display:block;line-height:1.45;overflow-wrap:anywhere}
+.rider-history-list{display:grid;gap:10px}
+.rider-history-list article{display:grid;gap:5px;padding:12px;border:1px solid var(--border,#e5e7eb);border-radius:12px;background:var(--surface,#fff)}
+.rider-history-list article small{color:var(--muted,#687386);font-size:12px}
+.rider-history-list article p{margin:2px 0 0;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+@media(max-width:600px){
+ .rider-admin-row{align-items:stretch;gap:12px}
+ .rider-admin-row .admin-row-actions{width:100%;display:flex;justify-content:stretch;gap:8px}
+ .rider-admin-row .admin-row-actions .btn{flex:1 1 125px;min-width:0;white-space:normal}
+}
