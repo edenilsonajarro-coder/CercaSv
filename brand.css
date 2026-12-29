@@ -7164,23 +7164,38 @@ body.profile-mode #pageScreen .profile-logout{
   body.profile-mode #pageScreen .profile-join-banner .seller-store-icon{width:36px;height:36px}
   body.profile-mode #pageScreen .profile-join-banner button{grid-column:1/-1;width:100%;min-height:42px}
 }
-@media(prefers-color-scheme:dark){
-  body.profile-mode #pageScreen .profile-card,
-  body.profile-mode #pageScreen .profile-access-card,
-  body.profile-mode #pageScreen .profile-settings{background:#172B34;border-color:#304650;color:#EDF3F4}
-  body.profile-mode #pageScreen .profile-main strong,
-  body.profile-mode #pageScreen .profile-access-card b,
-  body.profile-mode #pageScreen .profile-settings button{color:#EDF3F4}
-  body.profile-mode #pageScreen .profile-main>span,
-  body.profile-mode #pageScreen .profile-main small,
-  body.profile-mode #pageScreen .profile-access-card small,
-  body.profile-mode #pageScreen .profile-settings button small{color:#B7C5CA}
-  body.profile-mode #pageScreen .profile-settings button{border-color:#304650}
-  body.profile-mode #pageScreen .profile-settings button>span{background:#263E49;color:#F4B49C}
-  body.profile-mode #pageScreen .profile-access-icon{background:#49352F;color:#FFC0A8}
-  body.profile-mode #pageScreen .profile-section h2>span{background:#49352F;color:#FFC0A8}
-  body.profile-mode #pageScreen .profile-edit{background:#203944;border-color:#405660;color:#EDF3F4}
+[data-theme="dark"] body.profile-mode #pageScreen .profile-card,
+[data-theme="dark"] body.profile-mode #pageScreen .profile-access-card,
+[data-theme="dark"] body.profile-mode #pageScreen .profile-settings,
+:root:not([data-theme="light"]) body.profile-mode #pageScreen .profile-card,
+:root:not([data-theme="light"]) body.profile-mode #pageScreen .profile-access-card,
+:root:not([data-theme="light"]) body.profile-mode #pageScreen .profile-settings{
+  background:#17251F;border-color:#344A3C;color:#E5EEDF;
 }
+[data-theme="dark"] body.profile-mode #pageScreen .profile-main strong,
+[data-theme="dark"] body.profile-mode #pageScreen .profile-access-card b,
+[data-theme="dark"] body.profile-mode #pageScreen .profile-settings button,
+:root:not([data-theme="light"]) body.profile-mode #pageScreen .profile-main strong,
+:root:not([data-theme="light"]) body.profile-mode #pageScreen .profile-access-card b,
+:root:not([data-theme="light"]) body.profile-mode #pageScreen .profile-settings button{color:#F0F4EA}
+[data-theme="dark"] body.profile-mode #pageScreen .profile-main>span,
+[data-theme="dark"] body.profile-mode #pageScreen .profile-main small,
+[data-theme="dark"] body.profile-mode #pageScreen .profile-access-card small,
+[data-theme="dark"] body.profile-mode #pageScreen .profile-settings button small,
+:root:not([data-theme="light"]) body.profile-mode #pageScreen .profile-main>span,
+:root:not([data-theme="light"]) body.profile-mode #pageScreen .profile-main small,
+:root:not([data-theme="light"]) body.profile-mode #pageScreen .profile-access-card small,
+:root:not([data-theme="light"]) body.profile-mode #pageScreen .profile-settings button small{color:#BDCCBE}
+[data-theme="dark"] body.profile-mode #pageScreen .profile-settings button,
+:root:not([data-theme="light"]) body.profile-mode #pageScreen .profile-settings button{border-color:#344A3C}
+[data-theme="dark"] body.profile-mode #pageScreen .profile-settings button>span,
+:root:not([data-theme="light"]) body.profile-mode #pageScreen .profile-settings button>span{background:#263B2F;color:#C3E7A7}
+[data-theme="dark"] body.profile-mode #pageScreen .profile-access-icon,
+[data-theme="dark"] body.profile-mode #pageScreen .profile-section h2>span,
+:root:not([data-theme="light"]) body.profile-mode #pageScreen .profile-access-icon,
+:root:not([data-theme="light"]) body.profile-mode #pageScreen .profile-section h2>span{background:#263B2F;color:#C3E7A7}
+[data-theme="dark"] body.profile-mode #pageScreen .profile-edit,
+:root:not([data-theme="light"]) body.profile-mode #pageScreen .profile-edit{background:#17251F;border-color:#49614F;color:#E5EEDF}
 @media(prefers-reduced-motion:reduce){
   body.profile-mode #pageScreen .profile-access-card,
   body.profile-mode #pageScreen .profile-settings button{transition:none}
