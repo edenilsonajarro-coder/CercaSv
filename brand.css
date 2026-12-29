@@ -5710,3 +5710,25 @@ img,svg{max-width:100%}
  .featured-store-visit{width:100%;margin:3px 0 0;white-space:normal}
 }
 @media(prefers-reduced-motion:reduce){.featured-store-visit{transition:none}}
+
+/* CercaSV · escaparates · jerarquía de productos y estados vacíos */
+.featured-products-grid{align-items:stretch}
+.featured-product{display:flex;flex-direction:column;background:var(--cs-card)}
+.featured-product-open{flex:1;gap:0}
+.featured-product-image{aspect-ratio:1.18/1;border:1px solid rgba(35,75,55,.05);background:var(--cs-surface-soft)}
+.featured-product-image>span{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:var(--cs-card);font-size:29px;box-shadow:0 5px 15px rgba(20,45,59,.07)}
+.featured-product-name{overflow-wrap:anywhere}
+.featured-product-add{z-index:1;width:34px;height:34px;border:1px solid var(--cs-line);background:var(--cs-card);color:var(--cs-primary);font-size:21px;box-shadow:0 3px 10px rgba(20,45,59,.14)}
+.featured-product-add:focus-visible,.featured-product-open:focus-visible{position:relative;z-index:2;outline:3px solid rgba(130,185,91,.5);outline-offset:2px;border-radius:10px}
+.featured-products-empty{display:flex;align-items:center;min-height:52px;padding:12px 14px;border:1px dashed var(--cs-line);background:var(--cs-surface-soft);line-height:1.45}
+.featured-store-products-head>span{flex:0 0 auto;padding:4px 8px;border-radius:999px;background:var(--cs-surface-soft);font-weight:700}
+.featured-store-footer{justify-content:flex-start}
+.featured-store-visit{margin-left:auto}
+@media(max-width:760px){
+ .featured-product-image{aspect-ratio:1.12/1}
+ .featured-product-image>span{width:42px;height:42px;font-size:25px}
+ .featured-product-add{width:32px;height:32px}
+ .featured-store-footer{align-items:stretch}
+ .featured-store-visit{margin-left:0}
+}
+@media(prefers-reduced-motion:reduce){.featured-product,.featured-product-add{transition:none}}
