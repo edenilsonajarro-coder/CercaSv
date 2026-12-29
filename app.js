@@ -193,8 +193,8 @@ function renderFeaturedStoreCards(stores,productsByStore,area,hasGps,shopDistanc
   if(demo){
    const key=String(demo.dataset.featuredDemoName||"").trim().toLowerCase();
    const catalog=key==="global mundi"?[["Audífonos inalámbricos","$12.00","electronic","🎧"],["Cargador USB-C","$8.00","electronic","🔌"],["Cable USB-C","$4.00","electronic","〰️"],["Mouse inalámbrico","$9.00","electronic","🖱️"],["Teclado compacto","$16.00","electronic","⌨️"],["Memoria USB","$7.00","electronic","💾"]]:[["Tomates","$0.25","produce","🍅"],["Chile verde","$0.20","produce","🫑"],["Cebolla blanca","$0.35","produce","🧅"],["Papas","$0.30","produce","🥔"],["Plátanos","$0.25","produce","🍌"],["Aceite de cocina","$2.50","produce","🫙"]];
-   const product=catalog[Number(demo.dataset.featuredDemoIndex)];
-   if(product)openFeaturedDemoDetail(product[0],demo.dataset.featuredDemoStore,demo.dataset.featuredDemoName,product);
+   const item=catalog[Number(demo.dataset.featuredDemoIndex)];
+   if(item)productDetail({id:"demo-"+demo.dataset.featuredDemoStore+"-"+demo.dataset.featuredDemoIndex,negocio_id:demo.dataset.featuredDemoStore,nombre:item[0],descripcion:"Producto de muestra. No está registrado para venta.",precio:Number(String(item[1]).replace("$","")),stock:0,unidad_medida:"unidad",imagen_url:"",imagenes:[],demo:true,demo_symbol:item[3],demo_category:item[2],negocios:{id:demo.dataset.featuredDemoStore,nombre:demo.dataset.featuredDemoName,municipio:"",departamento:""}});
    return;
   }
   const store=e.target.closest("[data-featured-store]");if(store)openStore(store.dataset.featuredStore);
