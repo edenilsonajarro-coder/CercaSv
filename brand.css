@@ -5693,3 +5693,20 @@ img,svg{max-width:100%}
 @media(hover:none){
   .featured-store-card:hover,.catalog-card:hover,.admin-catalog-card:hover{transform:none}
 }
+
+/* CercaSV · escaparates de negocios · ajuste de proporción y CTA */
+.featured-stores-grid{align-items:start}
+.featured-store-card{align-self:start;height:auto;min-height:0}
+.featured-store-products{min-width:0}
+.featured-product-image{height:auto;aspect-ratio:4/3;min-height:0}
+.featured-product-image img{width:100%;height:100%;object-fit:cover}
+.featured-store-visit{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:40px;margin-left:auto;padding:9px 14px;border:1px solid var(--cs-primary);border-radius:12px;background:var(--cs-primary);color:#fff!important;font-size:11px;font-weight:850;line-height:1.2;white-space:nowrap}
+.featured-store-visit span{display:inline-block;color:inherit;font-size:17px;line-height:1}
+.featured-store-visit:focus-visible{outline:3px solid rgba(130,185,91,.45);outline-offset:3px}
+@media(max-width:760px){
+ .featured-stores-grid{align-items:stretch}
+ .featured-store-card{align-self:stretch}
+ .featured-product-image{aspect-ratio:4/3;height:auto}
+ .featured-store-visit{width:100%;margin:3px 0 0;white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){.featured-store-visit{transition:none}}
