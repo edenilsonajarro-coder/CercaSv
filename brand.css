@@ -7058,3 +7058,130 @@ body:not(.profile-mode) header .search .search-clear[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){
  #pageScreen:has(.buyer-orders-hero) .buyer-order-stats>button{transition:none}
 }
+
+
+/* CercaSV · perfil comprador v2: jerarquía, lectura y controles táctiles */
+body.profile-mode #pageScreen > .profile-page-toolbar{
+  display:flex;align-items:center;gap:12px;max-width:920px;margin:0 auto 16px;
+}
+body.profile-mode #pageScreen > .profile-page-toolbar .btn{
+  min-height:42px;padding:9px 13px;border-radius:12px;
+}
+body.profile-mode #pageScreen > .profile-hero,
+body.profile-mode #pageScreen > .profile-section,
+body.profile-mode #pageScreen > .profile-logout{
+  width:min(920px,100%);margin-left:auto;margin-right:auto;
+}
+body.profile-mode #pageScreen > .profile-hero{
+  overflow:hidden;padding:22px 22px 0;border-radius:22px;
+}
+body.profile-mode #pageScreen .profile-hero-title{margin-bottom:17px}
+body.profile-mode #pageScreen .profile-hero-title span{font-size:27px;font-weight:850;letter-spacing:-.9px}
+body.profile-mode #pageScreen .profile-card{
+  display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;
+  gap:15px;padding:17px;border-radius:17px 17px 0 0;
+}
+body.profile-mode #pageScreen .profile-avatar{
+  width:70px;height:70px;min-width:70px;border-radius:20px;font-size:27px;
+}
+body.profile-mode #pageScreen .profile-avatar img{width:100%;height:100%;object-fit:cover}
+body.profile-mode #pageScreen .profile-main{display:grid;gap:5px;min-width:0}
+body.profile-mode #pageScreen .profile-main strong{font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+body.profile-mode #pageScreen .profile-main>span,
+body.profile-mode #pageScreen .profile-phone{font-size:12px;overflow-wrap:anywhere}
+body.profile-mode #pageScreen .profile-verification{
+  width:max-content;max-width:100%;padding:5px 9px;border-radius:999px;font-size:10px;font-weight:750;
+}
+body.profile-mode #pageScreen .profile-edit{min-height:40px;padding:9px 12px;border-radius:11px;white-space:nowrap}
+body.profile-mode #pageScreen .profile-section{margin-top:23px;margin-bottom:23px}
+body.profile-mode #pageScreen .profile-section h2{
+  display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:18px;font-weight:850;
+}
+body.profile-mode #pageScreen .profile-section h2>span{
+  display:grid;place-items:center;width:29px;height:29px;border-radius:9px;
+  background:#FCECE5;color:#A84429;font-size:15px;
+}
+body.profile-mode #pageScreen .profile-access-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+body.profile-mode #pageScreen .profile-access-card{
+  position:relative;display:grid;grid-template-columns:40px minmax(0,1fr) 12px;
+  align-items:center;column-gap:10px;min-height:88px;padding:13px;
+  border:1px solid var(--cs-line);border-radius:15px;background:#fff;text-align:left;
+  box-shadow:0 4px 14px rgba(20,45,59,.035);
+}
+body.profile-mode #pageScreen .profile-access-icon{
+  display:grid;place-items:center;width:40px;height:40px;border-radius:12px;
+  background:#FCECE5;color:#A84429;font-size:19px;
+}
+body.profile-mode #pageScreen .profile-access-card b{color:var(--cs-ink);font-size:13px}
+body.profile-mode #pageScreen .profile-access-card small{grid-column:2;color:var(--cs-muted);font-size:11px;line-height:1.4}
+body.profile-mode #pageScreen .profile-access-card i{grid-column:3;grid-row:1/3;color:var(--cs-orange);font-size:20px;font-style:normal}
+body.profile-mode #pageScreen .profile-settings{overflow:hidden;background:#fff}
+body.profile-mode #pageScreen .profile-settings button{
+  display:grid;grid-template-columns:39px minmax(0,1fr) 14px;align-items:center;
+  gap:11px;width:100%;min-height:68px;padding:11px 14px;text-align:left;
+}
+body.profile-mode #pageScreen .profile-settings button>span{
+  display:grid;place-items:center;width:39px;height:39px;border-radius:11px;
+  background:#F3F1EC;color:var(--cs-ink);font-size:17px;
+}
+body.profile-mode #pageScreen .profile-settings button>div{display:grid;gap:4px;min-width:0}
+body.profile-mode #pageScreen .profile-settings button b{font-size:13px}
+body.profile-mode #pageScreen .profile-settings button small{font-size:11px;line-height:1.4}
+body.profile-mode #pageScreen .profile-settings button i{font-size:21px;font-style:normal}
+body.profile-mode #pageScreen .profile-join-banner{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:12px}
+body.profile-mode #pageScreen .profile-join-banner button{min-height:40px;padding:9px 12px;border-radius:10px;font-size:11px;font-weight:800}
+body.profile-mode #pageScreen .profile-logout{
+  display:block;min-height:46px;margin-top:25px;margin-bottom:28px;border-radius:12px;font-weight:800;
+}
+@media(max-width:650px){
+  body.profile-mode #pageScreen > .profile-page-toolbar{margin-bottom:12px}
+  body.profile-mode #pageScreen > .profile-hero{padding:17px 13px 0;border-radius:0 0 19px 19px}
+  body.profile-mode #pageScreen .profile-hero-title{margin-bottom:13px}
+  body.profile-mode #pageScreen .profile-hero-title span{font-size:24px}
+  body.profile-mode #pageScreen .profile-card{
+    grid-template-columns:58px minmax(0,1fr);gap:10px;padding:12px 10px;
+  }
+  body.profile-mode #pageScreen .profile-avatar{width:56px;height:56px;min-width:56px;border-radius:16px;font-size:23px}
+  body.profile-mode #pageScreen .profile-main strong{font-size:14px}
+  body.profile-mode #pageScreen .profile-main>span,
+  body.profile-mode #pageScreen .profile-phone{font-size:10px}
+  body.profile-mode #pageScreen .profile-verification{font-size:9px;padding:4px 7px}
+  body.profile-mode #pageScreen .profile-edit{grid-column:1/-1;width:100%;min-height:39px}
+  body.profile-mode #pageScreen .profile-section{margin-top:19px;margin-bottom:19px}
+  body.profile-mode #pageScreen .profile-section h2{font-size:16px}
+  body.profile-mode #pageScreen .profile-access-grid{gap:8px}
+  body.profile-mode #pageScreen .profile-access-card{
+    grid-template-columns:32px minmax(0,1fr) 9px;column-gap:7px;min-height:90px;padding:10px 8px;
+  }
+  body.profile-mode #pageScreen .profile-access-icon{width:32px;height:32px;border-radius:10px;font-size:16px}
+  body.profile-mode #pageScreen .profile-access-card b{font-size:11px}
+  body.profile-mode #pageScreen .profile-access-card small{font-size:10px}
+  body.profile-mode #pageScreen .profile-settings button{grid-template-columns:35px minmax(0,1fr) 12px;min-height:64px;padding:10px}
+  body.profile-mode #pageScreen .profile-settings button>span{width:35px;height:35px}
+  body.profile-mode #pageScreen .profile-settings button b{font-size:12px}
+  body.profile-mode #pageScreen .profile-settings button small{font-size:10px}
+  body.profile-mode #pageScreen .profile-join-banner{grid-template-columns:36px minmax(0,1fr);gap:9px}
+  body.profile-mode #pageScreen .profile-join-banner .seller-store-icon{width:36px;height:36px}
+  body.profile-mode #pageScreen .profile-join-banner button{grid-column:1/-1;width:100%;min-height:42px}
+}
+@media(prefers-color-scheme:dark){
+  body.profile-mode #pageScreen .profile-card,
+  body.profile-mode #pageScreen .profile-access-card,
+  body.profile-mode #pageScreen .profile-settings{background:#172B34;border-color:#304650;color:#EDF3F4}
+  body.profile-mode #pageScreen .profile-main strong,
+  body.profile-mode #pageScreen .profile-access-card b,
+  body.profile-mode #pageScreen .profile-settings button{color:#EDF3F4}
+  body.profile-mode #pageScreen .profile-main>span,
+  body.profile-mode #pageScreen .profile-main small,
+  body.profile-mode #pageScreen .profile-access-card small,
+  body.profile-mode #pageScreen .profile-settings button small{color:#B7C5CA}
+  body.profile-mode #pageScreen .profile-settings button{border-color:#304650}
+  body.profile-mode #pageScreen .profile-settings button>span{background:#263E49;color:#F4B49C}
+  body.profile-mode #pageScreen .profile-access-icon{background:#49352F;color:#FFC0A8}
+  body.profile-mode #pageScreen .profile-section h2>span{background:#49352F;color:#FFC0A8}
+  body.profile-mode #pageScreen .profile-edit{background:#203944;border-color:#405660;color:#EDF3F4}
+}
+@media(prefers-reduced-motion:reduce){
+  body.profile-mode #pageScreen .profile-access-card,
+  body.profile-mode #pageScreen .profile-settings button{transition:none}
+}
