@@ -6173,3 +6173,148 @@ body:not(.profile-mode) .featured-store-visit:hover{background:#244757}
 @media(prefers-reduced-motion:reduce){
   body:not(.profile-mode) .featured-store-visit{transition:none}
 }
+
+
+/* CercaSV · Comprador · catálogo general de productos */
+body:not(.profile-mode) .product-grid{
+  align-items:stretch;
+  grid-template-columns:repeat(auto-fill,minmax(205px,1fr));
+  gap:17px;
+}
+body:not(.profile-mode) .catalog-card{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  height:100%;
+  padding:11px;
+  gap:9px;
+  border:1px solid var(--cs-line);
+  border-radius:17px;
+  background:var(--cs-card,#fff);
+  box-shadow:0 5px 17px rgba(20,45,59,.045);
+}
+body:not(.profile-mode) .catalog-card .product-detail{
+  display:flex;
+  flex:1;
+  flex-direction:column;
+  align-items:stretch;
+  gap:9px;
+  min-width:0;
+}
+body:not(.profile-mode) .catalog-card .product-symbol{
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:100%;
+  aspect-ratio:1.08/1;
+  overflow:hidden;
+  border-radius:12px;
+  background:var(--cs-surface-soft,#F7F5F0);
+}
+body:not(.profile-mode) .catalog-card .product-symbol img{
+  display:block;width:100%;height:100%;object-fit:cover;
+}
+body:not(.profile-mode) .catalog-card .product-placeholder{
+  display:grid;place-items:center;width:54px;height:54px;
+  border-radius:17px;background:var(--cs-card,#fff);font-size:30px;
+}
+body:not(.profile-mode) .catalog-card-info{
+  display:grid;align-content:start;gap:6px;min-width:0;
+}
+body:not(.profile-mode) .catalog-card-info h3{
+  min-height:2.6em;margin:0;color:var(--cs-ink);
+  font-size:13px;line-height:1.35;font-weight:800;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+body:not(.profile-mode) .catalog-card-info>strong{
+  color:var(--cs-ink);font-size:16px;line-height:1.25;
+  font-weight:900;letter-spacing:-.25px;font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+body:not(.profile-mode) .catalog-card-info .stock{
+  display:inline-flex;align-items:center;gap:5px;width:max-content;max-width:100%;
+  min-height:23px;margin:0;padding:4px 8px;border-radius:999px;
+  background:#EDF5EE;color:#35664A;font-size:10px;font-weight:800;
+}
+body:not(.profile-mode) .catalog-card-info .stock.is-unavailable{
+  background:#FCEDEA;color:#A84436;
+}
+body:not(.profile-mode) .catalog-card .product-store{
+  align-self:flex-start;max-width:100%;min-height:26px;padding:3px 0;
+  color:var(--cs-muted);font-size:10px;font-weight:750;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+body:not(.profile-mode) .catalog-card>.favorite-toggle{
+  z-index:2;top:17px;right:17px;width:35px;height:35px;
+  border:1px solid rgba(20,45,59,.10);border-radius:50%;
+  background:rgba(255,255,255,.96);color:var(--cs-ink);
+  box-shadow:0 3px 10px rgba(20,45,59,.12);font-size:19px;
+}
+body:not(.profile-mode) .catalog-card>.favorite-toggle.is-saved{color:var(--cs-orange)}
+body:not(.profile-mode) .catalog-card>.add-cart{
+  width:100%;min-height:43px;margin-top:auto;
+  border:0;border-radius:11px;background:var(--cs-ink);
+  color:#fff;font-size:11px;font-weight:850;
+}
+body:not(.profile-mode) .catalog-card>.add-cart:hover{background:#244757}
+body:not(.profile-mode) .catalog-card>.add-cart:disabled{
+  background:var(--cs-surface-soft,#F7F5F0);color:var(--cs-muted);
+  border:1px solid var(--cs-line);opacity:1;cursor:not-allowed;
+}
+body:not(.profile-mode) .catalog-pagination{
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;
+  margin:22px auto 8px;padding:16px;border:1px solid var(--cs-line);
+  border-radius:15px;background:var(--cs-card,#fff);text-align:center;
+}
+body:not(.profile-mode) .catalog-pagination p{
+  flex:1 1 220px;margin:0;color:var(--cs-muted);font-size:11px;line-height:1.5;
+}
+body:not(.profile-mode) .catalog-pagination .btn{min-height:42px;border-radius:11px}
+@media(max-width:760px){
+  body:not(.profile-mode) .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  body:not(.profile-mode) .catalog-card{padding:8px;border-radius:14px;gap:7px}
+  body:not(.profile-mode) .catalog-card .product-detail{gap:7px}
+  body:not(.profile-mode) .catalog-card .product-symbol{aspect-ratio:1/1}
+  body:not(.profile-mode) .catalog-card-info h3{font-size:11px;min-height:2.7em}
+  body:not(.profile-mode) .catalog-card-info>strong{font-size:14px}
+  body:not(.profile-mode) .catalog-card .product-store{font-size:9px}
+  body:not(.profile-mode) .catalog-card>.favorite-toggle{top:13px;right:13px;width:31px;height:31px;font-size:17px}
+  body:not(.profile-mode) .catalog-card>.add-cart{min-height:40px;font-size:10px;padding-inline:5px}
+  body:not(.profile-mode) .catalog-pagination{margin-top:16px;padding:12px}
+}
+@media(max-width:360px){
+  body:not(.profile-mode) .product-grid{gap:8px}
+  body:not(.profile-mode) .catalog-card{padding:7px}
+  body:not(.profile-mode) .catalog-card-info>strong{font-size:13px}
+}
+[data-theme="dark"] body:not(.profile-mode) .catalog-card{
+  background:#17251F;border-color:#344A3C;
+}
+[data-theme="dark"] body:not(.profile-mode) .catalog-card .product-symbol{
+  background:#1D2D24;
+}
+[data-theme="dark"] body:not(.profile-mode) .catalog-card .product-placeholder{
+  background:#263B2F;
+}
+[data-theme="dark"] body:not(.profile-mode) .catalog-card-info h3,
+[data-theme="dark"] body:not(.profile-mode) .catalog-card-info>strong{
+  color:#F0F4EA;
+}
+[data-theme="dark"] body:not(.profile-mode) .catalog-card-info .stock{
+  background:#263B2F;color:#DCE8D8;
+}
+[data-theme="dark"] body:not(.profile-mode) .catalog-card-info .stock.is-unavailable{
+  background:#432B29;color:#F2C5BE;
+}
+[data-theme="dark"] body:not(.profile-mode) .catalog-card>.favorite-toggle{
+  background:#203128;border-color:#405246;color:#F0F4EA;
+}
+[data-theme="dark"] body:not(.profile-mode) .catalog-card>.add-cart:disabled{
+  background:#1D2D24;border-color:#344A3C;color:#BDCCBE;
+}
+@media(prefers-reduced-motion:reduce){
+  body:not(.profile-mode) .catalog-card,
+  body:not(.profile-mode) .catalog-card .product-symbol img{transition:none}
+  body:not(.profile-mode) .catalog-card:hover{transform:none}
+}
