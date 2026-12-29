@@ -5633,3 +5633,63 @@ img,svg{max-width:100%}
   html{scroll-behavior:auto}
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* CercaSV · Etapa visual 5: distribución y legibilidad transversal */
+:where(main,section,article,nav,header,footer){min-width:0}
+:where(input,select,textarea,button){max-width:100%}
+:where(table){max-width:100%}
+@media(min-width:761px){
+  body:not(.profile-mode) main.wrap{padding-top:clamp(18px,2.2vw,30px)}
+  body:not(.profile-mode) .section{padding-top:clamp(25px,2.6vw,36px)}
+  body:not(.profile-mode) .section-head{gap:18px}
+  body:not(.profile-mode) .section-head>div{min-width:0}
+  body:not(.profile-mode) .section-head h2{font-size:clamp(20px,1.8vw,25px)}
+  body:not(.profile-mode) .product-grid{grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:16px}
+  body:not(.profile-mode) .featured-stores-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .admin-workspace-mode main.wrap{width:min(1320px,calc(100% - 56px))}
+  .admin-workspace-mode #adminTabContent{min-width:0}
+  .admin-workspace-mode #adminTabContent>section{min-width:0}
+  .admin-users-list,.admin-catalog-list,.admin-business-catalog-list{min-width:0}
+}
+@media(min-width:1100px){
+  body:not(.profile-mode) .featured-stores-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:761px) and (max-width:1050px){
+  .admin-workspace-mode main.wrap{width:calc(100% - 36px)}
+  .admin-user-table-row{gap:10px;padding:12px}
+  .admin-user-actions{flex-direction:row;flex-wrap:wrap}
+}
+@media(max-width:760px){
+  body:not(.profile-mode) main.wrap{padding-top:12px}
+  body:not(.profile-mode) .section{padding-top:22px}
+  body:not(.profile-mode) .section-head{align-items:flex-start;flex-wrap:wrap}
+  body:not(.profile-mode) .section-head>div{min-width:0;flex:1 1 180px}
+  body:not(.profile-mode) .section-head .text-link{align-self:center}
+  .admin-workspace-mode main.wrap{width:calc(100% - 24px)}
+  .admin-workspace-mode #adminTabContent{min-width:0}
+  .admin-workspace-mode #adminTabContent>section{min-width:0;overflow-wrap:anywhere}
+  .admin-workspace-mode .admin-tabs{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+  .admin-workspace-mode .admin-summary{gap:8px}
+  .admin-workspace-mode .admin-stat{min-width:0}
+  .admin-workspace-mode .admin-stat span{overflow-wrap:anywhere}
+  .admin-user-table-row,.admin-user-row,.admin-catalog-card,.admin-incident-row{min-width:0}
+  .admin-user-identity,.admin-user-data,.admin-catalog-info{min-width:0}
+  .admin-user-actions,.admin-catalog-actions{min-width:0}
+  .admin-user-actions .btn,.admin-catalog-actions .btn{min-width:0;white-space:normal}
+  .admin-users-filters input,.admin-users-filters select{font-size:16px}
+  .admin-catalog-tabs{overflow-wrap:anywhere}
+  .admin-modal-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .admin-modal-actions .btn{min-width:0;white-space:normal}
+}
+@media(max-width:380px){
+  .admin-workspace-mode main.wrap{width:calc(100% - 20px)}
+  .admin-workspace-mode #adminTabContent>section{padding:11px}
+  .admin-workspace-mode .admin-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .admin-user-table-row{padding:10px;gap:9px}
+  .admin-user-data{padding:7px}
+  .admin-user-actions .btn{font-size:10px;padding:7px 6px}
+  .admin-modal-actions{grid-template-columns:1fr}
+}
+@media(hover:none){
+  .featured-store-card:hover,.catalog-card:hover,.admin-catalog-card:hover{transform:none}
+}
