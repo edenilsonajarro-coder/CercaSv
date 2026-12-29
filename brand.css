@@ -5584,3 +5584,52 @@ body:not(.profile-mode) header .search-clear{
 [data-theme="dark"] .catalog-active-filters .active-filter-tag{
   background:#263B2F;border-color:#49614F;color:#DCE8D8;
 }
+
+/* CercaSV · auditoría responsive final · Android y escritorio */
+html{overflow-x:clip}
+body{min-width:320px;overflow-x:clip}
+main.wrap,header .wrap{max-width:1180px}
+img,svg{max-width:100%}
+.product-grid,.featured-stores-grid,#pageScreen .store-product-grid{min-width:0}
+.catalog-card,.featured-store-card,#pageScreen .store-product-card{min-width:0}
+.catalog-card .product-symbol img,#pageScreen .store-product-image img{object-fit:cover}
+@media(min-width:761px){
+  main.wrap{width:min(1180px,calc(100% - 48px))}
+  header .wrap{width:min(1180px,calc(100% - 48px))}
+  .product-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+  .catalog-card>.add-cart,#pageScreen .store-product-card>.btn{min-height:44px}
+  .featured-store-card{max-width:none}
+  .featured-stores-grid{gap:16px}
+}
+@media(max-width:760px){
+  body:not(.profile-mode){padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+  main.wrap{width:calc(100% - 28px);padding-left:0;padding-right:0}
+  header .wrap{width:calc(100% - 24px)}
+  .nav-actions{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .nav-actions>.btn{min-width:0;min-height:44px}
+  .search input{min-width:0}
+  .hero-copy,.section-head,.featured-store-card{min-width:0}
+  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .catalog-card{min-width:0;padding:9px}
+  .catalog-card-info h3{overflow-wrap:anywhere}
+  .catalog-card-info>strong{overflow-wrap:anywhere}
+  .catalog-card>.add-cart{min-height:42px}
+  #pageScreen{min-width:0;width:100%}
+  #pageScreen .store-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  #pageScreen .store-product-card>.btn{min-height:42px}
+  .cs-bottom-nav{min-height:66px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+  .cs-bottom-nav .bottom-tab{min-height:44px}
+  footer{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+  #appFailure{bottom:calc(12px + env(safe-area-inset-bottom))!important}
+}
+@media(max-width:380px){
+  main.wrap{width:calc(100% - 24px)}
+  .product-grid,#pageScreen .store-product-grid{gap:8px}
+  .catalog-card{padding:7px}
+  .catalog-card>.add-cart{font-size:10px;padding-inline:3px}
+  .featured-store-card{padding:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
