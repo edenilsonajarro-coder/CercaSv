@@ -5732,3 +5732,12 @@ img,svg{max-width:100%}
  .featured-store-visit{margin-left:0}
 }
 @media(prefers-reduced-motion:reduce){.featured-product,.featured-product-add{transition:none}}
+
+
+/* Catálogos de muestra temporales: Global Mundi y Tienda Flor */
+.featured-product-demo .featured-product-open{cursor:default}
+.featured-demo-image{display:grid;place-items:center;overflow:hidden;border-radius:12px;background:linear-gradient(145deg,#e8edf5,#f7f8fb);font-size:clamp(2rem,5vw,3.2rem)}
+.featured-demo-image.electronic{background:radial-gradient(circle at 50% 35%,#fff 0,#e9eef7 55%,#d8e1ef 100%)}
+.featured-demo-image.produce{background:radial-gradient(circle at 50% 35%,#fff 0,#f1f4e8 55%,#e2ead8 100%)}
+.featured-product-demo strong small{font-size:.68em;opacity:.65;font-weight:600}
+@media(prefers-color-scheme:dark){.featured-demo-image{background:linear-gradient(145deg,#303947,#202833)}.featured-demo-image.electronic{background:radial-gradient(circle at 50% 35%,#46536a,#202833 75%)}.featured-demo-image.produce{background:radial-gradient(circle at 50% 35%,#46513e,#202a25 75%)}}
