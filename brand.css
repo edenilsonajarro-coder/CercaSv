@@ -5838,3 +5838,47 @@ img,svg{max-width:100%}
  .rider-navigation-panel{padding:12px}
  .rider-navigation-map{height:220px;min-height:220px}
 }
+
+
+/* CercaSV · Etapa 6: seguimiento de pedidos del comprador */
+.buyer-orders-hero{overflow:hidden}
+.buyer-orders-hero .profile-hero-title{margin-bottom:8px}
+.buyer-orders-overview{display:grid;gap:6px;max-width:680px}
+.buyer-orders-overview>span{color:var(--cs-orange);font-size:9px;font-weight:900;letter-spacing:.1em}
+.buyer-orders-overview h2{margin:0;color:var(--cs-ink);font-size:clamp(19px,3vw,25px);line-height:1.2}
+.buyer-orders-overview p{margin:0;color:var(--cs-muted);font-size:12px;line-height:1.55}
+.buyer-order-stats>button{display:grid;justify-items:center;gap:4px;min-width:0;padding:13px 9px;border:1px solid var(--cs-line);border-radius:14px;background:var(--cs-card,var(--cs-white));color:var(--cs-muted);cursor:pointer;transition:background .16s ease,border-color .16s ease,transform .16s ease}
+.buyer-order-stats>button strong{color:var(--cs-ink);font-size:23px;line-height:1.1;font-variant-numeric:tabular-nums}
+.buyer-order-stats>button span{font-size:10px;font-weight:800}
+.buyer-order-stats>button:active{transform:scale(.98)}
+.buyer-order-stats>button[aria-pressed="true"]{background:var(--cs-forest-deep,#263d2a);border-color:var(--cs-forest-deep,#263d2a);color:#fff}
+.buyer-order-stats>button[aria-pressed="true"] strong,.buyer-order-stats>button[aria-pressed="true"] span{color:#fff}
+.buyer-order-enhanced{min-width:0;overflow:hidden}
+.buyer-order-enhanced .buyer-order-head>div{display:grid;gap:4px;min-width:0}
+.buyer-order-enhanced .buyer-order-head>div small{color:var(--cs-muted);font-size:9px;font-weight:800;letter-spacing:.04em}
+.buyer-order-enhanced .buyer-order-head>div b{color:var(--cs-ink);font-size:12px;overflow-wrap:anywhere}
+.buyer-order-enhanced .buyer-order-summary{padding:10px 11px;border:1px solid var(--cs-line);border-radius:12px;background:var(--cs-surface,#fff)}
+.buyer-order-enhanced .buyer-order-explanation{font-size:12px}
+.buyer-order-enhanced .order-live-tracking{min-width:0;box-sizing:border-box}
+.buyer-order-enhanced .buyer-delivery-code{width:max-content;max-width:100%;padding:7px 12px;border:1px dashed #8eaf91;border-radius:10px;background:var(--cs-card,#fff);color:var(--cs-forest-deep,#28563d);font-variant-numeric:tabular-nums}
+.buyer-order-enhanced .buyer-order-details summary{min-height:38px}
+.buyer-order-enhanced .buyer-order-products{display:grid;gap:7px}
+.buyer-order-enhanced .buyer-order-products>span{padding-bottom:6px;border-bottom:1px solid var(--cs-line);overflow-wrap:anywhere}
+.buyer-order-enhanced .buyer-order-costs{display:grid;gap:6px;margin-top:10px}
+.buyer-order-enhanced .buyer-order-costs>span{display:flex;justify-content:space-between;gap:10px;color:var(--cs-muted);font-size:11px}
+.buyer-order-enhanced .buyer-order-costs>span b{color:var(--cs-ink);white-space:nowrap}
+.buyer-order-enhanced .buyer-order-actions{display:flex;flex-wrap:wrap;gap:8px}
+.buyer-order-enhanced .buyer-order-actions>.btn{flex:1 1 180px;min-height:44px}
+[data-theme="dark"] .buyer-order-enhanced .buyer-order-summary{background:#17251f;border-color:#344a3c}
+[data-theme="dark"] .buyer-order-enhanced .buyer-delivery-code{background:#1e3026;border-color:#638a5b;color:#c7e3ce}
+@media(max-width:480px){
+ .buyer-orders-overview h2{font-size:19px}
+ .buyer-orders-overview p{font-size:11px}
+ .buyer-order-stats{gap:7px}
+ .buyer-order-stats>button{padding:11px 5px}
+ .buyer-order-stats>button strong{font-size:21px}
+ .buyer-order-enhanced .buyer-order-head{align-items:flex-start}
+ .buyer-order-enhanced .buyer-order-actions{display:grid;grid-template-columns:1fr}
+ .buyer-order-enhanced .buyer-order-actions>.btn{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.buyer-order-stats>button{transition:none}}
