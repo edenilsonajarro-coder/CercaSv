@@ -5787,3 +5787,54 @@ img,svg{max-width:100%}
  .checkout-section-heading{gap:8px}
  .checkout-confirm-button{position:sticky;bottom:max(8px,env(safe-area-inset-bottom))}
 }
+
+
+/* CercaSV · Etapa 6: tarjetas de entrega y navegación del repartidor */
+.courier-delivery-card{gap:13px;padding:15px;min-width:0;border-radius:17px}
+.courier-delivery-card-head{align-items:center}
+.courier-delivery-card-head>div{display:grid;gap:3px}
+.courier-delivery-card-head>div small{font-size:9px;font-weight:850;letter-spacing:.08em;color:var(--cs-muted)}
+.courier-delivery-card-head>div b{font-size:13px;color:var(--cs-ink)}
+.courier-status-badge{display:inline-flex;align-items:center;justify-content:center;min-height:27px;padding:5px 10px;border-radius:999px;background:var(--cs-surface-soft);color:var(--cs-ink);font-size:10px;font-weight:850;white-space:nowrap}
+.courier-status-badge.is-assigned{background:#eef2f7;color:#3d5876}
+.courier-status-badge.is-accepted{background:#e8f1e8;color:#28563d}
+.courier-status-badge.is-picked_up{background:#e7f0fa;color:#245786}
+.courier-status-badge.is-delivered{background:#e8f3e9;color:#25613b}
+.courier-status-badge.is-incident,.courier-status-badge.is-rejected{background:#fff0e9;color:#a84429}
+.courier-delivery-customer,.courier-delivery-products{gap:7px;padding:13px;border-color:var(--cs-line);background:var(--cs-surface,#fff)}
+.courier-delivery-customer>b,.courier-delivery-products>b{font-size:10px;letter-spacing:.055em;color:var(--cs-muted)}
+.courier-delivery-customer>span,.courier-delivery-customer>a{font-size:12px;line-height:1.5;color:var(--cs-ink);overflow-wrap:anywhere}
+.courier-delivery-customer>a{font-weight:800;text-decoration:underline;text-underline-offset:2px}
+.courier-delivery-products ul{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.courier-delivery-products li{display:flex;justify-content:space-between;gap:10px;padding-bottom:7px;border-bottom:1px solid var(--cs-line);font-size:12px;line-height:1.4;color:var(--cs-ink)}
+.courier-delivery-products li:last-child{padding-bottom:0;border-bottom:0}
+.courier-ready-pickup-alert{display:grid;gap:4px;padding:12px 13px;border:1px solid #c9dfcc;border-radius:12px;background:#edf7ee;color:#28563d}
+.courier-ready-pickup-alert b{font-size:12px}
+.courier-ready-pickup-alert span{font-size:11px;line-height:1.45}
+.courier-delivery-actions{display:flex;flex-wrap:wrap;gap:8px}
+.courier-delivery-actions .btn{flex:1 1 135px;min-height:42px}
+.rider-navigation-panel{display:grid;gap:12px;margin:0 0 15px;padding:15px;border:1px solid var(--cs-line);border-radius:17px;background:var(--cs-surface,#fff);box-shadow:0 5px 16px rgba(20,45,59,.045)}
+.rider-navigation-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.rider-navigation-heading>div{min-width:0}
+.rider-navigation-heading h2{margin:3px 0 4px;color:var(--cs-ink);font-size:17px}
+.rider-navigation-heading p{margin:0;color:var(--cs-muted);font-size:11px;line-height:1.5}
+.rider-navigation-pin{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:12px;background:#e8f1e8;color:#28563d;font-size:23px}
+.rider-navigation-select-label{font-size:11px;font-weight:800;color:var(--cs-muted)}
+.rider-navigation-panel select{width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--cs-line);border-radius:11px;background:var(--cs-card,var(--cs-white));color:var(--cs-ink)}
+.rider-navigation-map{width:100%;height:250px;min-height:250px;overflow:hidden;border:1px solid var(--cs-line);border-radius:13px;background:var(--cs-surface-soft)}
+.rider-navigation-footer{display:grid;gap:9px}
+.rider-navigation-footer p{margin:0;color:var(--cs-muted);font-size:11px;line-height:1.5}
+.rider-navigation-footer .btn{min-height:44px}
+[data-theme="dark"] .courier-delivery-customer,[data-theme="dark"] .courier-delivery-products,[data-theme="dark"] .rider-navigation-panel{background:#17251f;border-color:#344a3c}
+[data-theme="dark"] .courier-ready-pickup-alert{background:#203b2b;border-color:#365d43;color:#c7e3ce}
+[data-theme="dark"] .courier-status-badge.is-assigned{background:#273747;color:#c9d8e8}
+[data-theme="dark"] .courier-status-badge.is-accepted,[data-theme="dark"] .courier-status-badge.is-delivered{background:#294334;color:#c7e3ce}
+[data-theme="dark"] .courier-status-badge.is-picked_up{background:#20384f;color:#c5ddf5}
+[data-theme="dark"] .courier-status-badge.is-incident,[data-theme="dark"] .courier-status-badge.is-rejected{background:#492d25;color:#f0c2ae}
+@media(max-width:480px){
+ .courier-delivery-card{padding:12px;gap:11px}
+ .courier-delivery-actions{display:grid;grid-template-columns:1fr}
+ .courier-delivery-actions .btn{width:100%}
+ .rider-navigation-panel{padding:12px}
+ .rider-navigation-map{height:220px;min-height:220px}
+}
