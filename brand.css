@@ -5882,3 +5882,78 @@ img,svg{max-width:100%}
  .buyer-order-enhanced .buyer-order-actions>.btn{width:100%}
 }
 @media(prefers-reduced-motion:reduce){.buyer-order-stats>button{transition:none}}
+
+
+/* CercaSV · cabecera comprador: carrito visible y acciones equilibradas */
+header .nav .nav-actions{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:10px;
+  flex-wrap:wrap;
+}
+header .nav .nav-actions>.location-action,
+header .nav .nav-actions>.notification-action,
+header .nav .nav-actions>.cart-action{
+  min-height:42px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:0 13px;
+  border-radius:12px;
+}
+header .nav .nav-actions>.cart-action{position:relative}
+header .nav .nav-actions>.cart-action #cartBadge{top:-6px;right:-6px}
+@media(max-width:760px){
+  header .nav .nav-actions{
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    grid-template-rows:56px!important;
+    gap:8px!important;
+    width:100%!important;
+  }
+  header .nav .nav-actions>.location-action,
+  header .nav .nav-actions>.notification-action,
+  header .nav .nav-actions>.cart-action{
+    display:flex!important;
+    width:100%!important;
+    min-width:0!important;
+    height:56px!important;
+    min-height:56px!important;
+    margin:0!important;
+    padding:7px 4px!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:4px!important;
+    border-radius:13px!important;
+  }
+  header .nav .nav-actions>.location-action .action-label,
+  header .nav .nav-actions>.notification-action .action-label,
+  header .nav .nav-actions>.cart-action .action-label{
+    display:inline-flex!important;
+    font-size:10px!important;
+    line-height:1.1!important;
+  }
+  header .nav .nav-actions>.location-action .cs-icon,
+  header .nav .nav-actions>.notification-action .cs-icon,
+  header .nav .nav-actions>.cart-action .cs-icon{
+    display:block!important;
+    width:21px!important;
+    height:21px!important;
+    flex:0 0 21px!important;
+  }
+  header .nav .nav-actions>#cartBtn #cartBadge{
+    position:absolute!important;
+    top:3px!important;
+    right:calc(50% - 27px)!important;
+    transform:none!important;
+  }
+}
+@media(max-width:370px){
+  header .nav .nav-actions{gap:6px!important;grid-template-rows:52px!important}
+  header .nav .nav-actions>.location-action,
+  header .nav .nav-actions>.notification-action,
+  header .nav .nav-actions>.cart-action{height:52px!important;min-height:52px!important}
+}
