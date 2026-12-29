@@ -5469,3 +5469,118 @@ body:not(.profile-mode) .seller-hero-note{display:block;max-width:480px;line-hei
 @media(prefers-reduced-motion:reduce){
  #pageScreen .store-product-card,#pageScreen .store-product-image img{transition:none}
 }
+
+/* CercaSV · etapa visual 3: búsqueda, filtros y categorías */
+body:not(.profile-mode) header .search{
+  display:flex;align-items:center;gap:10px;
+  min-height:54px;padding:4px 5px 4px 15px;
+  border:1px solid var(--cs-line);
+  border-radius:16px;
+  background:var(--cs-card,var(--cs-white));
+  box-shadow:0 5px 16px rgba(23,37,31,.045);
+  transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+body:not(.profile-mode) header .search>span{
+  display:grid;place-items:center;flex:0 0 24px;
+  width:24px;height:24px;font-size:0;color:var(--cs-forest);
+}
+body:not(.profile-mode) header .search>span::before{
+  content:"";display:block;width:16px;height:16px;
+  border:2px solid currentColor;border-radius:50%;
+}
+body:not(.profile-mode) header .search>span::after{
+  content:"";position:absolute;width:7px;height:2px;
+  margin:18px 0 0 17px;border-radius:2px;background:currentColor;
+  transform:rotate(45deg);transform-origin:left center;
+}
+body:not(.profile-mode) header .search input{
+  min-width:0;min-height:44px;padding:8px 4px;
+  font-size:14px;font-weight:550;letter-spacing:.005em;
+}
+body:not(.profile-mode) header .search input::placeholder{color:var(--cs-text-secondary);opacity:.9}
+body:not(.profile-mode) header .search:focus-within{
+  border-color:var(--cs-green);
+  box-shadow:0 0 0 3px rgba(68,125,76,.13),0 7px 18px rgba(23,37,31,.06);
+}
+body:not(.profile-mode) header .search-clear{
+  flex:0 0 36px;width:36px;height:36px;margin:0;
+  background:var(--cs-surface-soft);color:var(--cs-text-secondary);
+}
+.catalog-categories{
+  display:flex;align-items:center;gap:9px;
+  max-width:100%;padding:5px 2px 12px;
+  overflow-x:auto;overscroll-behavior-inline:contain;
+  scrollbar-width:none;scroll-snap-type:x proximity;
+}
+.catalog-categories::-webkit-scrollbar{display:none}
+.catalog-categories .category-pill{
+  min-height:39px;padding:0 16px;
+  border:1px solid var(--cs-line);border-radius:999px;
+  background:var(--cs-card,var(--cs-white));color:var(--cs-text-secondary);
+  font-size:12px;font-weight:750;letter-spacing:.005em;
+  box-shadow:0 2px 7px rgba(23,37,31,.035);
+  scroll-snap-align:start;
+  transition:background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease;
+}
+.catalog-categories .category-pill:hover{
+  border-color:#C8D8C1;background:var(--cs-surface-soft);color:var(--cs-forest);
+}
+.catalog-categories .category-pill.active{
+  border-color:var(--cs-forest);background:var(--cs-forest);
+  color:#fff;box-shadow:0 4px 10px rgba(33,77,59,.17);
+}
+.catalog-categories .category-pill:focus-visible,
+.catalog-filter-btn:focus-visible,
+.catalog-sort-label select:focus-visible{
+  outline:3px solid rgba(130,185,91,.42);outline-offset:2px;
+}
+.catalog-toolbar{
+  align-items:center;gap:12px;margin:0 0 13px;
+}
+.catalog-filter-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:42px;padding:0 15px;border-radius:12px;
+  background:var(--cs-card,var(--cs-white));font-size:12px;font-weight:800;
+  box-shadow:0 2px 7px rgba(23,37,31,.035);
+}
+.catalog-filter-btn:hover{border-color:#C8D8C1;background:var(--cs-surface-soft)}
+.catalog-sort-label select{
+  border-radius:12px;background:var(--cs-card,var(--cs-white));
+  font-size:12px;font-weight:700;
+}
+.catalog-active-filters{align-items:center;gap:7px;margin:0 0 13px}
+.catalog-active-filters .active-filter-tag{
+  display:inline-flex;align-items:center;min-height:28px;padding:5px 10px;
+  border:1px solid #D8E4D2;border-radius:999px;
+  background:#EFF5EB;color:var(--cs-forest);font-size:10px;font-weight:750;
+}
+.catalog-active-filters button{
+  min-height:28px;padding:4px 9px;border:0;border-radius:8px;
+  background:transparent;color:var(--cs-orange-text);font-size:11px;font-weight:800;
+}
+@media(max-width:760px){
+  body:not(.profile-mode) header .search{min-height:48px;padding-left:12px;border-radius:14px}
+  body:not(.profile-mode) header .search input{min-height:40px;font-size:13px}
+  .catalog-categories{gap:7px;padding:3px 1px 10px}
+  .catalog-categories .category-pill{min-height:37px;padding-inline:13px;font-size:11px}
+  .catalog-toolbar{gap:8px;margin-bottom:11px}
+  .catalog-filter-btn{min-height:39px;padding-inline:11px;font-size:11px}
+  .catalog-sort-label{gap:5px;font-size:10px}
+  .catalog-sort-label select{min-height:39px;max-width:165px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  body:not(.profile-mode) header .search,
+  .catalog-categories .category-pill{transition:none}
+}
+[data-theme="dark"] .catalog-categories .category-pill{
+  background:#17251F;border-color:#344A3C;color:#BDCCBE;
+}
+[data-theme="dark"] .catalog-categories .category-pill.active{
+  background:#82B95B;border-color:#82B95B;color:#17251F;
+}
+[data-theme="dark"] .catalog-categories .category-pill:hover{
+  background:#263B2F;border-color:#54764A;color:#E5EEDF;
+}
+[data-theme="dark"] .catalog-active-filters .active-filter-tag{
+  background:#263B2F;border-color:#49614F;color:#DCE8D8;
+}
