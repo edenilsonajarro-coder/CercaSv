@@ -8152,3 +8152,67 @@ body.profile-mode #pageScreen .profile-subpage-form textarea:focus{
   body.profile-mode #pageScreen .profile-access-card:hover,
   body.profile-mode #pageScreen .profile-settings>button:hover{transform:none}
 }
+
+
+/* CercaSV · Comprador · corrección responsive de tarjetas en móviles */
+@media (max-width: 760px){
+  body:not(.profile-mode) .featured-stores-grid{
+    grid-template-columns:minmax(0,1fr);
+    gap:14px;
+    align-items:stretch;
+  }
+  body:not(.profile-mode) .featured-store-card{
+    width:100%;
+    min-width:0;
+  }
+  body:not(.profile-mode) .featured-products-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:9px;
+  }
+  body:not(.profile-mode) .featured-product{
+    min-width:0;
+    padding:8px;
+  }
+  body:not(.profile-mode) .featured-product-open{
+    min-width:0;
+    text-align:left;
+  }
+  body:not(.profile-mode) .featured-product-name{
+    min-height:2.6em;
+    font-size:11px;
+    line-height:1.35;
+    overflow-wrap:anywhere;
+    word-break:normal;
+  }
+  body:not(.profile-mode) .featured-product strong{
+    display:block;
+    min-width:0;
+    font-size:12px;
+    line-height:1.35;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    word-break:normal;
+  }
+  body:not(.profile-mode) .featured-product strong small{
+    font-size:10px;
+  }
+}
+@media (max-width: 390px){
+  body:not(.profile-mode) .featured-stores-grid{
+    grid-template-columns:minmax(0,1fr);
+    gap:13px;
+  }
+  body:not(.profile-mode) .featured-products-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+  }
+  body:not(.profile-mode) .featured-product{
+    padding:7px;
+  }
+  body:not(.profile-mode) .featured-product-name{
+    font-size:10px;
+  }
+  body:not(.profile-mode) .featured-product strong{
+    font-size:11px;
+  }
+}
