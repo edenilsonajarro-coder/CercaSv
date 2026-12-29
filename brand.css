@@ -5957,3 +5957,61 @@ header .nav .nav-actions>.cart-action #cartBadge{top:-6px;right:-6px}
   header .nav .nav-actions>.notification-action,
   header .nav .nav-actions>.cart-action{height:52px!important;min-height:52px!important}
 }
+
+
+/* CercaSV · Inicio comprador · portada centrada en descubrir negocios */
+.buyer-discovery-hero{
+  display:grid;
+  grid-template-columns:minmax(0,1.15fr) minmax(250px,.85fr);
+  align-items:center;
+  gap:22px;
+  min-height:300px;
+  overflow:hidden;
+  border-color:#EADFD2;
+  background:
+    radial-gradient(circle at 83% 35%,rgba(243,111,69,.12),transparent 28%),
+    linear-gradient(118deg,#FFF2E5 0%,#FFFAF4 58%,#F4E9DC 100%);
+}
+.buyer-discovery-hero .hero-copy{max-width:650px;padding:40px 42px}
+.buyer-discovery-hero h1{max-width:610px;margin:15px 0 12px;font-size:clamp(36px,4.2vw,54px);line-height:1.04;letter-spacing:-2px}
+.buyer-discovery-hero p{max-width:510px;margin:0 0 20px;font-size:15px;line-height:1.65;color:#586970}
+.buyer-discovery-hero .hero-buttons .btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:0 20px;text-decoration:none}
+.buyer-discovery-hero .buyer-hero-note{display:block;margin-top:14px;color:#68777B;font-size:11px;line-height:1.45}
+.buyer-hero-art{display:grid;place-items:center;min-height:230px;padding:24px}
+.buyer-hero-visual{
+  position:relative;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:17px;
+  width:min(100%,340px);padding:28px 25px;border:1px solid rgba(255,255,255,.85);
+  border-radius:25px;background:rgba(255,255,255,.76);
+  box-shadow:0 18px 45px rgba(20,45,59,.10);transform:rotate(2deg);
+}
+.buyer-hero-bag{display:grid;place-items:center;width:86px;height:86px;border-radius:25px;background:#FCECE5;font-size:49px}
+.buyer-hero-visual>div{display:grid;gap:6px}
+.buyer-hero-visual b{color:var(--cs-ink);font-size:23px;letter-spacing:-.8px}
+.buyer-hero-visual small{color:var(--cs-muted);font-size:13px}
+.buyer-hero-spark{position:absolute;top:14px;right:18px;color:var(--cs-orange);font-size:23px}
+.featured-stores-section{scroll-margin-top:20px}
+.featured-stores-section .section-head{align-items:flex-end}
+.featured-stores-section .stores-count{flex:0 0 auto}
+@media(max-width:760px){
+  .buyer-discovery-hero{display:block;min-height:0;margin-top:14px;border-radius:20px}
+  .buyer-discovery-hero .hero-copy{padding:25px 21px 22px}
+  .buyer-discovery-hero h1{margin:13px 0 10px;font-size:clamp(31px,8.2vw,39px);line-height:1.06;letter-spacing:-1.35px}
+  .buyer-discovery-hero p{margin-bottom:16px;font-size:13px;line-height:1.55}
+  .buyer-discovery-hero .hero-buttons .btn{width:100%;min-height:46px}
+  .buyer-discovery-hero .buyer-hero-note{margin-top:12px;font-size:10px}
+  .buyer-hero-art{display:none}
+  .featured-stores-section{padding-top:24px}
+}
+@media(prefers-reduced-motion:reduce){
+  .buyer-hero-visual{transform:none}
+}
+[data-theme="dark"] .buyer-discovery-hero{
+  border-color:#3E4B43;
+  background:radial-gradient(circle at 83% 35%,rgba(243,111,69,.12),transparent 28%),linear-gradient(118deg,#26352D 0%,#1D2A24 58%,#29332C 100%);
+}
+[data-theme="dark"] .buyer-discovery-hero p,
+[data-theme="dark"] .buyer-discovery-hero .buyer-hero-note{color:#C0CCC3}
+[data-theme="dark"] .buyer-hero-visual{background:rgba(23,37,31,.88);border-color:#405246}
+[data-theme="dark"] .buyer-hero-visual b{color:#F0F4EA}
+[data-theme="dark"] .buyer-hero-visual small{color:#BDCCBE}
+[data-theme="dark"] .buyer-hero-bag{background:#3A302A}
