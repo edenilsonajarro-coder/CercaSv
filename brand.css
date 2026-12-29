@@ -6887,3 +6887,174 @@ body:not(.profile-mode) header .search .search-clear[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){
   .modal:has(.checkout-summary) .checkout-confirm-button{transition:none}
 }
+
+
+/* CercaSV · Comprador · Mis pedidos: historial y seguimiento */
+#pageScreen:has(.buyer-orders-hero) .buyer-orders-toolbar{
+  margin-bottom:14px;
+}
+#pageScreen:has(.buyer-orders-hero) .buyer-orders-toolbar>span{
+  color:var(--cs-ink);font-size:13px;font-weight:850;letter-spacing:.01em;
+}
+#pageScreen:has(.buyer-orders-hero) .buyer-orders-hero{
+  padding:21px 22px;border:1px solid #DCE7D9;border-radius:20px;
+  background:linear-gradient(118deg,#F0F5ED 0%,#FAFBF7 68%,#F4F1E8 100%);
+}
+#pageScreen:has(.buyer-orders-hero) .buyer-orders-hero .profile-hero-title>span{
+  color:#315D42;font-weight:850;
+}
+#pageScreen:has(.buyer-orders-hero) .buyer-orders-overview{gap:8px}
+#pageScreen:has(.buyer-orders-hero) .buyer-orders-overview>span{
+  color:#56784E;font-size:9px;letter-spacing:.13em;
+}
+#pageScreen:has(.buyer-orders-hero) .buyer-orders-overview h2{
+  font-size:clamp(21px,3vw,27px);letter-spacing:-.65px;font-weight:900;
+}
+#pageScreen:has(.buyer-orders-hero) .buyer-orders-overview p{
+  max-width:570px;font-size:12px;line-height:1.6;
+}
+#pageScreen:has(.buyer-orders-hero) .buyer-order-stats{gap:11px;margin:14px 0}
+#pageScreen:has(.buyer-orders-hero) .buyer-order-stats>button{
+  min-height:83px;padding:13px;border-radius:15px;
+  box-shadow:0 3px 12px rgba(20,45,59,.035);
+}
+#pageScreen:has(.buyer-orders-hero) .buyer-order-stats>button strong{
+  font-size:25px;font-weight:900;
+}
+#pageScreen:has(.buyer-orders-hero) .buyer-order-stats>button span{font-size:11px}
+#pageScreen:has(.buyer-orders-hero) .orders-toolbar-enhanced{gap:9px;margin:0 0 11px}
+#pageScreen:has(.buyer-orders-hero) .buyer-order-search{
+  min-height:47px;padding-inline:13px;border-radius:13px;
+}
+#pageScreen:has(.buyer-orders-hero) .buyer-order-search input{font-size:12px}
+#pageScreen:has(.buyer-orders-hero) #refreshBuyerOrders{
+  width:47px;height:47px;flex-basis:47px;border-radius:13px;font-size:20px;
+}
+#pageScreen:has(.buyer-orders-hero) .buyer-order-filters{
+  display:flex;gap:8px;overflow-x:auto;padding:2px 1px 11px;
+  scrollbar-width:none;overscroll-behavior-inline:contain;
+}
+#pageScreen:has(.buyer-orders-hero) .buyer-order-filters::-webkit-scrollbar{display:none}
+#pageScreen:has(.buyer-orders-hero) .buyer-order-filter{
+  flex:0 0 auto;min-height:38px;padding:7px 12px;border-radius:999px;
+  background:var(--cs-card,#fff);font-size:10px;font-weight:800;
+}
+#pageScreen:has(.buyer-orders-hero) .buyer-order-filter span{
+  display:inline-grid;place-items:center;min-width:18px;height:18px;
+  margin-left:3px;padding:0 4px;border-radius:999px;background:rgba(100,120,110,.12);
+  font-size:9px;font-variant-numeric:tabular-nums;
+}
+#pageScreen:has(.buyer-orders-hero) .buyer-order-filter.active{
+  background:#315D42;border-color:#315D42;color:#fff;
+}
+#pageScreen:has(.buyer-orders-hero) .buyer-order-filter.active span{background:rgba(255,255,255,.2);color:#fff}
+#pageScreen:has(.buyer-orders-hero) #buyerOrdersList{display:grid;gap:12px}
+#pageScreen:has(.buyer-orders-hero) .buyer-order-enhanced{
+  gap:12px;padding:15px;border-radius:17px;
+  box-shadow:0 5px 17px rgba(20,45,59,.045);
+}
+#pageScreen:has(.buyer-orders-hero) .buyer-order-enhanced .buyer-order-head{
+  gap:10px;padding-bottom:11px;border-bottom:1px solid var(--cs-line);
+}
+#pageScreen:has(.buyer-orders-hero) .buyer-order-enhanced .buyer-order-head>div>small{
+  font-size:9px;letter-spacing:.045em;
+}
+#pageScreen:has(.buyer-orders-hero) .buyer-order-enhanced .buyer-order-head>div>b{
+  font-size:13px;font-weight:900;
+}
+#pageScreen:has(.buyer-orders-hero) .buyer-order-enhanced .buyer-order-head .status{
+  min-height:27px;padding:5px 9px;font-size:9px;font-weight:850;
+}
+#pageScreen:has(.buyer-orders-hero) .buyer-order-summary{
+  padding:12px 13px;border-radius:13px;background:var(--cs-surface-soft,#F3F6F1);
+}
+#pageScreen:has(.buyer-orders-hero) .buyer-order-summary>div>b{font-size:13px;font-weight:850}
+#pageScreen:has(.buyer-orders-hero) .buyer-order-summary>strong{font-size:20px;font-weight:900}
+#pageScreen:has(.buyer-orders-hero) .buyer-order-explanation{
+  padding:11px 12px;border:1px solid var(--cs-line);border-radius:12px;
+  font-size:11px;line-height:1.55;
+}
+#pageScreen:has(.buyer-orders-hero) .buyer-order-enhanced .order-progress{
+  padding:5px 0 2px;scrollbar-color:#B9C9B6 transparent;
+}
+#pageScreen:has(.buyer-orders-hero) .buyer-order-details{
+  padding-top:8px;border-top:1px solid var(--cs-line);
+}
+#pageScreen:has(.buyer-orders-hero) .buyer-order-details summary{
+  min-height:42px;font-size:11px;
+}
+#pageScreen:has(.buyer-orders-hero) .buyer-order-products>span{
+  display:block;padding:7px 0;font-size:11px;line-height:1.45;
+}
+#pageScreen:has(.buyer-orders-hero) .buyer-order-costs{
+  padding:12px;border:1px solid var(--cs-line);border-radius:12px;
+}
+#pageScreen:has(.buyer-orders-hero) .buyer-order-costs>span{font-size:11px}
+#pageScreen:has(.buyer-orders-hero) .buyer-order-costs>span:last-child b{font-size:13px}
+#pageScreen:has(.buyer-orders-hero) .buyer-order-actions{gap:9px}
+#pageScreen:has(.buyer-orders-hero) .buyer-order-actions>.btn{
+  min-height:45px;border-radius:12px;font-size:11px;font-weight:850;
+}
+#pageScreen:has(.buyer-orders-hero) .buyer-orders-empty{
+  padding:25px 16px;border:1px dashed var(--cs-line);border-radius:15px;
+  background:var(--cs-surface-soft,#F7F5F0);color:var(--cs-muted);
+  font-size:12px;line-height:1.55;text-align:center;
+}
+#pageScreen:has(.buyer-orders-hero) .buyer-orders-first{
+  display:grid;justify-items:center;gap:10px;padding:34px 18px;
+  border:1px solid var(--cs-line);border-radius:18px;background:var(--cs-card,#fff);
+  text-align:center;
+}
+#pageScreen:has(.buyer-orders-hero) .buyer-orders-first>span{
+  display:grid;place-items:center;width:68px;height:68px;border-radius:21px;
+  background:#EDF3E8;font-size:30px;
+}
+#pageScreen:has(.buyer-orders-hero) .buyer-orders-first h3{font-size:18px}
+#pageScreen:has(.buyer-orders-hero) .buyer-orders-first p{max-width:320px;font-size:11px;line-height:1.55}
+@media(max-width:760px){
+  #pageScreen:has(.buyer-orders-hero) .buyer-orders-hero{padding:16px;border-radius:17px}
+  #pageScreen:has(.buyer-orders-hero) .buyer-orders-overview h2{font-size:21px}
+  #pageScreen:has(.buyer-orders-hero) .buyer-orders-overview p{font-size:11px}
+  #pageScreen:has(.buyer-orders-hero) .buyer-order-stats{gap:7px;margin:11px 0}
+  #pageScreen:has(.buyer-orders-hero) .buyer-order-stats>button{min-height:72px;padding:10px 5px;border-radius:12px}
+  #pageScreen:has(.buyer-orders-hero) .buyer-order-stats>button strong{font-size:22px}
+  #pageScreen:has(.buyer-orders-hero) .buyer-order-stats>button span{font-size:9px}
+  #pageScreen:has(.buyer-orders-hero) .buyer-order-enhanced{padding:12px;gap:10px}
+  #pageScreen:has(.buyer-orders-hero) .buyer-order-enhanced .buyer-order-head{align-items:flex-start}
+  #pageScreen:has(.buyer-orders-hero) .buyer-order-summary{padding:10px}
+  #pageScreen:has(.buyer-orders-hero) .buyer-order-summary>strong{font-size:18px}
+  #pageScreen:has(.buyer-orders-hero) .buyer-order-actions{display:grid;grid-template-columns:1fr}
+  #pageScreen:has(.buyer-orders-hero) .buyer-order-actions>.btn{width:100%}
+}
+@media(max-width:380px){
+  #pageScreen:has(.buyer-orders-hero) .buyer-order-stats{gap:5px}
+  #pageScreen:has(.buyer-orders-hero) .buyer-order-stats>button{padding-inline:3px}
+  #pageScreen:has(.buyer-orders-hero) .buyer-order-filter{padding-inline:10px}
+  #pageScreen:has(.buyer-orders-hero) .buyer-order-enhanced .buyer-order-head .status{max-width:45%;white-space:normal;text-align:center}
+}
+[data-theme="dark"] #pageScreen:has(.buyer-orders-hero) .buyer-orders-hero{
+  background:linear-gradient(118deg,#203D2D,#17251F);border-color:#385746;
+}
+[data-theme="dark"] #pageScreen:has(.buyer-orders-hero) .buyer-orders-hero .profile-hero-title>span,
+[data-theme="dark"] #pageScreen:has(.buyer-orders-hero) .buyer-orders-overview>span{color:#C3E7A7}
+[data-theme="dark"] #pageScreen:has(.buyer-orders-hero) .buyer-order-summary,
+[data-theme="dark"] #pageScreen:has(.buyer-orders-hero) .buyer-orders-empty,
+[data-theme="dark"] #pageScreen:has(.buyer-orders-hero) .buyer-orders-first{
+  background:#1E3026;border-color:#344A3C;color:#BDCCBE;
+}
+[data-theme="dark"] #pageScreen:has(.buyer-orders-hero) .buyer-orders-first>span{background:#263B2F}
+[data-theme="dark"] #pageScreen:has(.buyer-orders-hero) .buyer-order-summary>div>b,
+[data-theme="dark"] #pageScreen:has(.buyer-orders-hero) .buyer-order-summary>strong{color:#F0F4EA}
+[data-theme="dark"] #pageScreen:has(.buyer-orders-hero) .buyer-order-enhanced .buyer-order-head{border-color:#344A3C}
+[data-theme="dark"] #pageScreen:has(.buyer-orders-hero) .buyer-order-filter{background:#17251F;border-color:#344A3C;color:#BDCCBE}
+[data-theme="dark"] #pageScreen:has(.buyer-orders-hero) .buyer-order-filter.active{background:#82B95B;border-color:#82B95B;color:#17251F}
+[data-theme="dark"] #pageScreen:has(.buyer-orders-hero) .buyer-order-filter.active span{background:rgba(23,37,31,.16);color:#17251F}
+@media(prefers-color-scheme:dark){
+ :root:not([data-theme="light"]) #pageScreen:has(.buyer-orders-hero) .buyer-orders-hero{background:linear-gradient(118deg,#203D2D,#17251F);border-color:#385746}
+ :root:not([data-theme="light"]) #pageScreen:has(.buyer-orders-hero) .buyer-order-summary,
+ :root:not([data-theme="light"]) #pageScreen:has(.buyer-orders-hero) .buyer-orders-empty,
+ :root:not([data-theme="light"]) #pageScreen:has(.buyer-orders-hero) .buyer-orders-first{background:#1E3026;border-color:#344A3C;color:#BDCCBE}
+}
+@media(prefers-reduced-motion:reduce){
+ #pageScreen:has(.buyer-orders-hero) .buyer-order-stats>button{transition:none}
+}
