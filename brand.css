@@ -8433,3 +8433,161 @@ footer{background:#F5F3EA;border-color:var(--cs-line)}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* CercaSv · Comprador · refinamiento de encabezado y navegación
+   Ajustes exclusivamente visuales; conserva los controles y acciones actuales. */
+body:has(.buyer-discovery-hero) header{
+  background:rgba(255,255,255,.97);
+  border-bottom:1px solid #E2E7DF;
+  box-shadow:0 5px 20px rgba(23,55,43,.055);
+}
+body:has(.buyer-discovery-hero) header .nav{
+  align-items:center;
+  gap:14px;
+}
+body:has(.buyer-discovery-hero) header .brand-row{
+  min-width:0;
+}
+body:has(.buyer-discovery-hero) header .brand{
+  gap:11px;
+}
+body:has(.buyer-discovery-hero) header .mark{
+  width:48px;height:48px;flex:0 0 48px;
+  border-radius:15px;background:var(--cs-green);
+  box-shadow:0 5px 13px rgba(23,107,85,.16);
+}
+body:has(.buyer-discovery-hero) header .brand-name{
+  color:var(--cs-green-deep);
+  font-size:26px;letter-spacing:-1.2px;
+}
+body:has(.buyer-discovery-hero) header .brand-lockup small{
+  color:#68776E;font-size:10px;letter-spacing:.01em;
+}
+body:has(.buyer-discovery-hero) header #loginBtn{
+  min-height:42px;padding:9px 16px;border-radius:13px;
+  border:1px solid #DDE6DE;background:#fff;color:#20352B;
+  font-size:13px;font-weight:750;
+  box-shadow:0 2px 8px rgba(23,55,43,.035);
+}
+body:has(.buyer-discovery-hero) header .nav-actions{
+  gap:9px;
+}
+body:has(.buyer-discovery-hero) header .nav-actions>.location-action,
+body:has(.buyer-discovery-hero) header .nav-actions>.notification-action,
+body:has(.buyer-discovery-hero) header .nav-actions>.cart-action{
+  min-height:43px;border:1px solid #E2E7DF;border-radius:13px;
+  background:#fff;color:#244538;
+  box-shadow:0 2px 8px rgba(23,55,43,.035);
+}
+body:has(.buyer-discovery-hero) header .nav-actions .cs-icon{
+  color:var(--cs-green);stroke-width:2.1;
+}
+body:has(.buyer-discovery-hero) header .search{
+  min-height:52px;margin:12px auto 13px;
+  border:1px solid #DDE6DE;border-radius:16px;
+  background:#FBFCFA;box-shadow:0 3px 12px rgba(23,55,43,.035);
+}
+body:has(.buyer-discovery-hero) header .search:focus-within{
+  border-color:#83B49B;box-shadow:0 0 0 3px rgba(23,107,85,.09);
+}
+body:has(.buyer-discovery-hero) header .search>span{
+  color:var(--cs-green);font-size:22px;
+}
+body:has(.buyer-discovery-hero) header .search input{
+  font-size:14px;font-weight:550;color:var(--cs-ink);
+}
+body:has(.buyer-discovery-hero) #bottomNav.cs-bottom-nav{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:stretch;
+  gap:4px;
+  min-height:76px;
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.98);
+  border-top:1px solid #E1E8E1;
+  box-shadow:0 -7px 24px rgba(23,55,43,.07);
+}
+body:has(.buyer-discovery-hero) #bottomNav .bottom-tab{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:5px;min-width:0;min-height:58px;padding:6px 4px;
+  border:0;border-radius:13px;background:transparent;
+  color:#75847A;font-size:11px;font-weight:750;
+}
+body:has(.buyer-discovery-hero) #bottomNav .bottom-tab.active{
+  background:#EAF3ED;color:var(--cs-green-deep);
+}
+body:has(.buyer-discovery-hero) #bottomNav .bottom-tab svg,
+body:has(.buyer-discovery-hero) #bottomNav .bottom-tab .cs-icon{
+  width:20px;height:20px;color:currentColor;
+}
+body:has(.buyer-discovery-hero) #bottomNav .bottom-tab:active{
+  transform:scale(.97);
+}
+@media(max-width:760px){
+  body:has(.buyer-discovery-hero) header .nav{
+    display:flex!important;flex-direction:column!important;
+    align-items:stretch!important;gap:11px!important;padding:13px 0 10px!important;
+  }
+  body:has(.buyer-discovery-hero) header .brand-row{
+    display:flex;align-items:center;justify-content:space-between;
+    width:100%;gap:10px;
+  }
+  body:has(.buyer-discovery-hero) header .mark{
+    width:50px;height:50px;flex-basis:50px;border-radius:15px;
+  }
+  body:has(.buyer-discovery-hero) header .brand-name{font-size:25px}
+  body:has(.buyer-discovery-hero) header #loginBtn{
+    min-height:42px;padding:8px 14px;font-size:12px;
+  }
+  body:has(.buyer-discovery-hero) header .nav-actions{
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    grid-template-rows:58px!important;
+    gap:8px!important;width:100%!important;
+  }
+  body:has(.buyer-discovery-hero) header .nav-actions>.location-action,
+  body:has(.buyer-discovery-hero) header .nav-actions>.notification-action,
+  body:has(.buyer-discovery-hero) header .nav-actions>.cart-action{
+    display:flex!important;flex-direction:column!important;
+    align-items:center!important;justify-content:center!important;
+    width:100%!important;min-width:0!important;height:58px!important;
+    min-height:58px!important;margin:0!important;padding:6px 4px!important;
+    gap:4px!important;border-radius:13px!important;
+  }
+  body:has(.buyer-discovery-hero) header .nav-actions .action-label,
+  body:has(.buyer-discovery-hero) header .nav-actions #locationLabel{
+    display:inline-flex!important;max-width:100%;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-size:10px!important;line-height:1.15;font-weight:700;
+  }
+  body:has(.buyer-discovery-hero) header .nav-actions .cs-icon{
+    display:block!important;width:21px;height:21px;flex:0 0 21px;
+  }
+  body:has(.buyer-discovery-hero) header .nav-actions #cartBtn{position:relative}
+  body:has(.buyer-discovery-hero) header .nav-actions #cartBadge{
+    position:absolute!important;top:2px!important;right:calc(50% - 28px)!important;
+    transform:none!important;
+  }
+  body:has(.buyer-discovery-hero) header .search{
+    min-height:49px;margin:0 0 1px;border-radius:15px;
+  }
+  body:has(.buyer-discovery-hero) header .search input{
+    min-width:0;font-size:13px;
+  }
+  body:has(.buyer-discovery-hero) #bottomNav.cs-bottom-nav{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    min-height:74px;padding:7px 10px calc(7px + env(safe-area-inset-bottom));
+  }
+  body:has(.buyer-discovery-hero) #bottomNav .bottom-tab{
+    min-height:56px;font-size:11px;
+  }
+}
+@media(max-width:370px){
+  body:has(.buyer-discovery-hero) header .nav-actions{gap:6px!important}
+  body:has(.buyer-discovery-hero) header .nav-actions>.location-action,
+  body:has(.buyer-discovery-hero) header .nav-actions>.notification-action,
+  body:has(.buyer-discovery-hero) header .nav-actions>.cart-action{
+    height:54px!important;min-height:54px!important;
+  }
+}
