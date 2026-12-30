@@ -8216,3 +8216,70 @@ body.profile-mode #pageScreen .profile-subpage-form textarea:focus{
     font-size:11px;
   }
 }
+
+
+/* CercaSv · Comprador · prueba de productos protagonistas en carrusel móvil
+   Carrusel nativo por scroll: no añade JS ni altera los controles existentes. */
+@media (max-width: 760px){
+  body:not(.profile-mode) .featured-products-grid{
+    display:grid;
+    grid-auto-flow:column;
+    grid-template-columns:none;
+    grid-auto-columns:minmax(0, 82%);
+    gap:10px;
+    overflow-x:auto;
+    overflow-y:hidden;
+    overscroll-behavior-x:contain;
+    scroll-snap-type:x mandatory;
+    scroll-padding-inline:2px;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:thin;
+    padding:2px 2px 9px;
+  }
+  body:not(.profile-mode) .featured-product{
+    width:100%;
+    min-width:0;
+    scroll-snap-align:start;
+    scroll-snap-stop:always;
+    padding:9px;
+    border-radius:14px;
+  }
+  body:not(.profile-mode) .featured-product-open{
+    display:grid;
+    grid-template-rows:auto auto auto;
+    gap:8px;
+  }
+  body:not(.profile-mode) .featured-product-image{
+    aspect-ratio:1.55/1;
+    border-radius:11px;
+  }
+  body:not(.profile-mode) .featured-product-image>span{
+    width:54px;
+    height:54px;
+    border-radius:16px;
+    font-size:30px;
+  }
+  body:not(.profile-mode) .featured-product-name{
+    min-height:2.7em;
+    font-size:12px;
+    line-height:1.4;
+  }
+  body:not(.profile-mode) .featured-product strong{
+    font-size:13px;
+    line-height:1.4;
+  }
+  body:not(.profile-mode) .featured-product-add{
+    min-width:36px;
+    min-height:36px;
+    border-radius:11px;
+  }
+}
+@media (max-width: 390px){
+  body:not(.profile-mode) .featured-products-grid{
+    grid-auto-columns:minmax(0, 84%);
+    gap:9px;
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  body:not(.profile-mode) .featured-products-grid{scroll-behavior:auto}
+}
