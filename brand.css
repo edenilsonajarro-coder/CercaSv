@@ -8613,3 +8613,57 @@ body:has(.buyer-discovery-hero) #bottomNav .bottom-tab:active{
     content:none!important;display:none!important;
   }
 }
+
+
+/* Comprador · avisos y carrito alineados con el acceso de ubicación */
+body:has(.buyer-discovery-hero) header .nav-actions>.location-action,
+body:has(.buyer-discovery-hero) header .nav-actions>.notification-action,
+body:has(.buyer-discovery-hero) header .nav-actions>.cart-action{
+  background:#fff!important;
+  border:1px solid #DDE6DE!important;
+  color:#244538!important;
+  box-shadow:0 2px 8px rgba(23,55,43,.035)!important;
+}
+body:has(.buyer-discovery-hero) header .nav-actions>.location-action .cs-icon,
+body:has(.buyer-discovery-hero) header .nav-actions>.notification-action .cs-icon,
+body:has(.buyer-discovery-hero) header .nav-actions>.cart-action .cs-icon{
+  color:var(--cs-green)!important;
+  stroke:var(--cs-green)!important;
+  stroke-width:2.1!important;
+}
+body:has(.buyer-discovery-hero) header .nav-actions>.location-action .action-label,
+body:has(.buyer-discovery-hero) header .nav-actions>.notification-action .action-label,
+body:has(.buyer-discovery-hero) header .nav-actions>.cart-action .action-label{
+  color:#263B31!important;
+  font-size:10px!important;
+  line-height:1.15!important;
+  font-weight:750!important;
+  letter-spacing:-.01em;
+  text-align:center;
+}
+body:has(.buyer-discovery-hero) header .nav-actions>.notification-action,
+body:has(.buyer-discovery-hero) header .nav-actions>.cart-action{
+  position:relative;
+}
+body:has(.buyer-discovery-hero) header .nav-actions>#cartBtn #cartBadge,
+body:has(.buyer-discovery-hero) header .nav-actions>#cartBtn #cartCount{
+  border:2px solid #fff;
+  box-shadow:0 2px 5px rgba(30,43,53,.12);
+  font-weight:800;
+}
+body:has(.buyer-discovery-hero) header .nav-actions>.location-action:active,
+body:has(.buyer-discovery-hero) header .nav-actions>.notification-action:active,
+body:has(.buyer-discovery-hero) header .nav-actions>.cart-action:active{
+  background:#F1F7F2!important;
+  border-color:#BFD8C7!important;
+  transform:scale(.98);
+}
+@media(max-width:760px){
+  body:has(.buyer-discovery-hero) header .nav-actions>.location-action .action-label,
+  body:has(.buyer-discovery-hero) header .nav-actions>.notification-action .action-label,
+  body:has(.buyer-discovery-hero) header .nav-actions>.cart-action .action-label{
+    display:inline-flex!important;
+    align-items:center;justify-content:center;
+    width:100%;min-width:0;
+  }
+}
