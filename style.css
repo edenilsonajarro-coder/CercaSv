@@ -3461,3 +3461,32 @@ body[data-workspace="repartidor"] .rider-account-action i{font-style:normal;font
  .rider-admin-row .admin-row-actions{width:100%;display:flex;justify-content:stretch;gap:8px}
  .rider-admin-row .admin-row-actions .btn{flex:1 1 125px;min-width:0;white-space:normal}
 }
+
+
+/* Modal de ubicación: contenido y jerarquía visual */
+.location-picker-form{gap:17px!important}
+.location-current-card{display:flex;align-items:center;gap:13px;padding:16px;border:1px solid #dce8f7;border-radius:17px;background:linear-gradient(135deg,#f1f7ff 0%,#fff 100%)}
+.location-current-icon{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border-radius:14px;background:#e2efff;color:#0d47a1}
+.location-current-icon .cs-icon{width:23px;height:23px}
+.location-current-card>div{display:grid;gap:4px;min-width:0}
+.location-current-card small{font-size:10px;font-weight:800;letter-spacing:.045em;text-transform:uppercase;color:#71819a}
+.location-current-card strong{font-size:16px;line-height:1.3;color:#17345e;overflow-wrap:anywhere}
+.location-current-card span:not(.location-current-icon){font-size:11px;color:#6b7c94}
+.location-form-heading{display:grid;gap:4px;margin-top:1px}
+.location-form-heading b,.location-gps-heading b{font-size:14px;color:#1b2d49}
+.location-form-heading p,.location-gps-heading p{margin:0;color:#718096;font-size:12px;line-height:1.5}
+.location-fields-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.location-fields-grid label{display:grid;gap:7px;min-width:0;color:#34435a;font-size:12px;font-weight:800}
+.location-future-note{display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border:1px solid #e4ebf5;border-radius:14px;background:#f8fafd}
+.location-future-mark{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border-radius:9px;background:#e8f0fb;color:#0d47a1;font-size:18px;font-weight:700}
+.location-future-note>div{display:grid;gap:3px}
+.location-future-note b{font-size:12px;color:#284568}
+.location-future-note p{margin:0;color:#718096;font-size:11px;line-height:1.5}
+.location-gps-panel{display:grid;gap:11px;padding:15px;border:1px solid #dfe8f3;border-radius:16px;background:#fbfdff}
+.location-gps-heading{display:grid;gap:4px}
+.location-gps-panel>.btn{width:100%;justify-content:center}
+.location-gps-confirm{display:flex!important;align-items:flex-start;gap:9px!important;padding-top:2px;color:#40516a!important;font-size:11px!important;font-weight:650!important;line-height:1.45}
+.location-gps-confirm input{flex:0 0 17px;width:17px;height:17px;margin:0;accent-color:#0d47a1}
+.location-gps-panel>small{padding-top:9px;border-top:1px solid #e8eef5;color:#77869a;font-size:10px;line-height:1.55}
+.location-picker-form .location-save-button{width:100%;margin-top:1px}
+@media(max-width:520px){.location-picker-form{gap:14px!important}.location-current-card{padding:13px}.location-fields-grid{grid-template-columns:1fr;gap:12px}.location-gps-panel{padding:13px}.location-form-heading b,.location-gps-heading b{font-size:13px}}
