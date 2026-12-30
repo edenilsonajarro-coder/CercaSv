@@ -1293,7 +1293,7 @@ function notificationPreferencesModal(){
 }
 async function notificationModal(){
  if(!user){authModal();return}
- modal("Notificaciones",'<div class="profile-notifications"><div id="notificationList"><p class="admin-empty">Cargando notificaciones…</p></div></div>',{fullScreen:false});
+ modal("Avisos y notificaciones",'<div class="notification-modal-layout"><section class="notification-modal-intro"><b>Tu actividad en CercaSV</b><p>Aquí encontrarás las actualizaciones de tus pedidos y avisos importantes.</p></section><div class="profile-notifications"><div id="notificationList"><p class="admin-empty">Cargando notificaciones…</p></div></div></div>',{fullScreen:false});
  const screen=$("#modal .modal-content");
  if(!screen)return;
  const host=screen.querySelector("#notificationList");
