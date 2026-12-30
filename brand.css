@@ -8345,3 +8345,91 @@ body.profile-mode #pageScreen .profile-subpage-form textarea:focus{
     max-width:84%;
   }
 }
+
+
+/* CercaSv · identidad unificada 2026 · capa visual global
+   Solo estilos y recursos de marca. No modifica lógica ni estructura funcional. */
+:root{
+  --cs-ink:#202B35;
+  --cs-ink-strong:#14251F;
+  --cs-orange:#F29B38;
+  --cs-orange-hover:#D98220;
+  --cs-cream:#F5F3EA;
+  --cs-paper:#F5F3EA;
+  --cs-white:#FFFFFF;
+  --cs-muted:#66756E;
+  --cs-line:#E2E7DF;
+  --cs-green:#176B55;
+  --cs-green-deep:#10513F;
+  --cs-green-soft:#E7F1EA;
+  --cs-mint:#8CB7A4;
+  --blue:var(--cs-green);
+  --navy:var(--cs-green-deep);
+  --orange:var(--cs-orange);
+  --sky:var(--cs-mint);
+  --ink:var(--cs-ink);
+  --muted:var(--cs-muted);
+  --line:var(--cs-line);
+  --soft:var(--cs-paper);
+  --white:var(--cs-white);
+  --shadow:0 12px 30px rgba(23,55,43,.09);
+}
+body{font-family:"Plus Jakarta Sans",Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--cs-paper);color:var(--cs-ink)}
+.topline{background:var(--cs-green-deep);color:#fff}
+header{background:rgba(255,255,255,.96);border-bottom-color:var(--cs-line);box-shadow:0 5px 22px rgba(23,55,43,.06)}
+.brand,.brand-name{color:var(--cs-green-deep)}
+.brand-name span{color:var(--cs-orange)}
+.mark{background:var(--cs-green);box-shadow:0 5px 14px rgba(23,107,85,.2)}
+.btn-primary,.btn-admin{background:var(--cs-green);border-color:var(--cs-green);color:#fff}
+.btn-primary:hover,.btn-admin:hover{background:var(--cs-green-deep);border-color:var(--cs-green-deep)}
+.btn-orange{background:var(--cs-orange);color:#202B35}
+.btn-orange:hover{background:var(--cs-orange-hover);color:#fff}
+.search>span,.text-link,.favorite-toggle.is-saved{color:var(--cs-green)}
+.hero{border-color:#DDE9DF;background:linear-gradient(112deg,#E7F1EA 0%,#F5F3EA 62%,#FBEAD5 100%);box-shadow:0 12px 28px rgba(23,55,43,.05)}
+.eyebrow{border-color:#CFE0D3;color:var(--cs-green-deep)}
+h1{color:var(--cs-green-deep)}
+h1 em{color:var(--cs-orange)}
+.hero p{color:#53675C}
+.hero-art:before{background:rgba(242,155,56,.13)}
+.category-icon{background:#E7F1EA;color:var(--cs-green)}
+.category:nth-child(2) .category-icon,.category:nth-child(5) .category-icon{background:#FBEAD5}
+.chip.active,.buyer-order-filter.active{background:#E7F1EA;border-color:#B9D5C4;color:var(--cs-green-deep)}
+.catalog-card>.add-cart{background:var(--cs-green);color:#fff}
+.catalog-card>.add-cart:hover{background:var(--cs-green-deep)}
+.seller-banner,.profile-seller-banner{background:var(--cs-green-deep);border-color:#2B725B}
+.admin-status.approved{background:#E7F1EA;color:#176B55}
+.status{background:#FBEAD5;color:#8B531B}
+.toast{background:var(--cs-green-deep);border-color:#397B64}
+.mobile-bottom-nav{background:rgba(255,255,255,.97);border-top-color:var(--cs-line)}
+.bottom-tab{color:#75847A}
+.bottom-tab.active{color:var(--cs-green)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(23,107,85,.38);outline-offset:2px}
+footer{background:#F5F3EA;border-color:var(--cs-line)}
+/* Componentes compartidos de vendedor, repartidor y administración */
+.workspace-shell,.workspace-panel,.seller-workspace,.rider-workspace,.admin-workspace,
+.workspace-card,.seller-card,.rider-card,.admin-card{
+  --border-color:var(--cs-line);
+}
+:is(.workspace-shell,.workspace-panel,.seller-workspace,.rider-workspace,.admin-workspace)
+:is(.btn-primary,.btn-admin,.primary-action){
+  background:var(--cs-green);border-color:var(--cs-green);color:#fff;
+}
+:is(.workspace-shell,.workspace-panel,.seller-workspace,.rider-workspace,.admin-workspace)
+:is(.btn-primary,.btn-admin,.primary-action):hover{
+  background:var(--cs-green-deep);border-color:var(--cs-green-deep);
+}
+:is(.workspace-shell,.workspace-panel,.seller-workspace,.rider-workspace,.admin-workspace)
+:focus-visible{outline-color:rgba(23,107,85,.4)}
+/* Superficies, estados y acentos comunes sin tocar estados funcionales */
+:is(.admin-stat,.seller-stat,.rider-stat,.workspace-stat){border-color:var(--cs-line)}
+:is(.admin-stat,.seller-stat,.rider-stat,.workspace-stat) strong{color:var(--cs-green-deep)}
+:is(.admin-user-state,.admin-status,.status-pill,.state-pill).approved,
+:is(.admin-user-state,.admin-status,.status-pill,.state-pill).active{
+  background:#E7F1EA;color:#176B55;
+}
+@media(max-width:760px){
+  .hero{background:linear-gradient(145deg,#E7F1EA 0%,#F5F3EA 72%,#FBEAD5 100%)}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
