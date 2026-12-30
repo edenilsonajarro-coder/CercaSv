@@ -9006,8 +9006,8 @@ body:not(.profile-mode) .featured-store-visit:hover{
     display:none;width:0;height:0;
   }
   body:not(.profile-mode) .featured-products-grid>.featured-product{
-    flex:0 0 78%;
-    width:78%;max-width:78%;
+    flex:0 0 72%;
+    width:72%;max-width:72%;
     padding:9px;
     border-radius:14px;
     scroll-snap-align:start;
@@ -9043,7 +9043,7 @@ body:not(.profile-mode) .featured-store-visit:hover{
 }
 @media(max-width:390px){
   body:not(.profile-mode) .featured-products-grid>.featured-product{
-    flex-basis:77%;width:77%;max-width:77%;
+    flex-basis:70%;width:70%;max-width:70%;
   }
 }
 [data-theme="dark"] body:not(.profile-mode) .featured-products-grid>.featured-product .featured-product-image{
