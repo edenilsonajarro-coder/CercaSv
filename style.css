@@ -3490,3 +3490,62 @@ body[data-workspace="repartidor"] .rider-account-action i{font-style:normal;font
 .location-gps-panel>small{padding-top:9px;border-top:1px solid #e8eef5;color:#77869a;font-size:10px;line-height:1.55}
 .location-picker-form .location-save-button{width:100%;margin-top:1px}
 @media(max-width:520px){.location-picker-form{gap:14px!important}.location-current-card{padding:13px}.location-fields-grid{grid-template-columns:1fr;gap:12px}.location-gps-panel{padding:13px}.location-form-heading b,.location-gps-heading b{font-size:13px}}
+
+
+/* Modal del carrito: lectura rápida de productos y totales */
+.cart-cart-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.cart-multi-store-note{flex:1;padding:11px 13px;border:1px solid #e0eaf7;border-radius:12px;background:#f5f9ff;color:#526782;font-size:11px;line-height:1.5}
+.cart-clear-button{flex:0 0 auto;border:0;background:transparent;color:#b54747;font-size:11px;font-weight:800;padding:8px 2px}
+.cart-store-group{margin:0 0 14px;padding:14px;border:1px solid #e4ebf4;border-radius:17px;background:#fff}
+.cart-store-group>header{display:flex;align-items:center;gap:10px;padding:0 0 12px;border-bottom:1px solid #edf1f6}
+.cart-store-group>header>span{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:11px;background:#f0f5fc;font-size:17px}
+.cart-store-group>header>div{display:grid;gap:3px;min-width:0}
+.cart-store-group>header b{font-size:13px;color:#1b2d49;overflow-wrap:anywhere}
+.cart-store-group>header small{font-size:10px;color:#8190a4}
+.cart-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 12px;align-items:center;padding:13px 0!important;border:0!important;border-bottom:1px solid #edf1f6!important;border-radius:0!important;background:transparent!important}
+.cart-product-info{display:flex;align-items:center;gap:10px;min-width:0}
+.cart-product-thumb{display:grid;place-items:center;flex:0 0 54px;width:54px;height:54px;overflow:hidden;border-radius:12px;background:#f3f6fa;color:#8090a5;font-size:20px}
+.cart-product-thumb img{width:100%;height:100%;object-fit:cover}
+.cart-product-copy{display:grid;gap:4px;min-width:0}
+.cart-product-copy b{font-size:12px;line-height:1.35;color:#243750;overflow-wrap:anywhere}
+.cart-product-copy small{font-size:10px;color:#77869a}
+.cart-product-copy .cart-stock-warning{color:#b54747;font-weight:800}
+.cart-row-controls{display:flex;align-items:center;gap:5px}
+.cart-row-controls button{display:grid;place-items:center;width:29px;height:29px;padding:0;border:1px solid #dce5ef;border-radius:9px;background:#fff;color:#244b7d;font-size:17px;font-weight:700}
+.cart-row-controls button:disabled{opacity:.35;cursor:not-allowed}
+.cart-row-controls span{min-width:23px;text-align:center;color:#243750;font-size:11px;font-weight:800}
+.cart-row-controls button[data-remove]{border-color:#f0dddd;color:#b54747}
+.cart-line-total{grid-column:1/-1;justify-self:end;color:#17345e;font-size:13px;font-weight:850}
+.cart-store-subtotal{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px;color:#63748b;font-size:11px}
+.cart-store-subtotal b{color:#1b3557;font-size:13px}
+.cart-grand-total{display:grid;grid-template-columns:1fr auto;gap:5px 12px;margin-top:8px;padding:16px;border:1px solid #dce7f5;border-radius:16px;background:#f5f9ff}
+.cart-grand-total>span{align-self:center;color:#526782;font-size:12px;font-weight:750}
+.cart-grand-total>b{color:#123d78;font-size:21px;font-weight:900;letter-spacing:-.4px}
+.cart-grand-total>small{grid-column:1/-1;color:#78889d;font-size:10px;line-height:1.5}
+.cart-checkout-button{width:100%;margin-top:13px}
+.cart-empty-state{display:grid;justify-items:center;text-align:center;padding:20px 12px 12px}
+.cart-empty-icon{display:grid;place-items:center;width:66px;height:66px;margin-bottom:12px;border-radius:20px;background:#edf4ff;font-size:31px}
+.cart-empty-state h3{margin:0 0 6px;color:#1b3557;font-size:17px}
+.cart-empty-state p{max-width:290px;margin:0 0 17px;color:#718096;font-size:12px;line-height:1.55}
+.cart-empty-state .btn{width:100%;max-width:300px}
+.cart-row.is-unavailable{opacity:.72}
+@media(max-width:520px){.cart-cart-toolbar{align-items:flex-start;gap:8px}.cart-multi-store-note{font-size:10px}.cart-store-group{padding:12px}.cart-row{gap:8px}.cart-product-thumb{flex-basis:46px;width:46px;height:46px}.cart-row-controls{gap:3px}.cart-row-controls button{width:27px;height:27px}.cart-grand-total{padding:14px}.cart-grand-total>b{font-size:19px}}
+
+/* Modal de avisos: estados y lectura */
+.notification-modal-layout{display:grid;gap:14px}
+.notification-modal-intro{padding:14px 15px;border:1px solid #e0eaf7;border-radius:15px;background:linear-gradient(135deg,#f2f7ff,#fff)}
+.notification-modal-intro b{color:#1b3557;font-size:13px}
+.notification-modal-intro p{margin:4px 0 0;color:#718096;font-size:11px;line-height:1.5}
+.notification-modal-layout .profile-notifications{display:grid;gap:10px}
+.notification-modal-layout .notification-head{padding:0 1px;margin:0}
+.notification-modal-layout .notification-head p{color:#61738b;font-size:11px;font-weight:750}
+.notification-modal-layout .notification-head .btn{min-height:34px;padding:7px 10px;font-size:10px}
+.notification-modal-layout .notification-item{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:start;gap:10px;margin:0;padding:13px;border:1px solid #e5ebf3;border-radius:14px;background:#fff}
+.notification-modal-layout .notification-item.unread{border-color:#cbdcf3;background:#f5f9ff}
+.notification-modal-layout .notification-item>div{display:grid;gap:4px;min-width:0}
+.notification-modal-layout .notification-item b{color:#243750;font-size:12px;line-height:1.4}
+.notification-modal-layout .notification-item p{margin:0;color:#63748b;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.notification-modal-layout .notification-item small{color:#8b98aa;font-size:10px}
+.notification-modal-layout .notification-read{width:30px;height:30px;border:1px solid #dce6f2;border-radius:9px;background:#fff;font-size:15px}
+.notification-modal-layout .notification-item.read .notification-read{color:#94a3b8}
+@media(max-width:520px){.notification-modal-intro{padding:12px}.notification-modal-layout .notification-item{padding:11px;gap:8px}}
