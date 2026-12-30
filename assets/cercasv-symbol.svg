@@ -1,15 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
   <title id="title">CercaSV, comercio local cercano</title>
   <defs>
-    <linearGradient id="csGreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#218467"/><stop offset="1" stop-color="#10513F"/></linearGradient>
-    <linearGradient id="csOrange" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7B34E"/><stop offset="1" stop-color="#E98222"/></linearGradient>
+    <linearGradient id="csGreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#218467"/>
+      <stop offset="1" stop-color="#10513F"/>
+    </linearGradient>
+    <linearGradient id="csOrange" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F7B34E"/>
+      <stop offset="1" stop-color="#E98222"/>
+    </linearGradient>
   </defs>
   <rect width="64" height="64" rx="18" fill="url(#csGreen)"/>
-  <path d="M32 7C20.4 7 11 16.4 11 28c0 14.2 21 30 21 30s21-15.8 21-30C53 16.4 43.6 7 32 7Z" fill="url(#csOrange)"/>
-  <path d="M18 25.5 21.5 17h21l3.5 8.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M18 25.5h28l-2.7 16H20.7z" fill="#fff"/>
-  <path d="M22 29h20M24 34h16" stroke="#176B55" stroke-width="2.4" stroke-linecap="round"/>
-  <circle cx="25" cy="45" r="2.3" fill="#176B55"/><circle cx="39" cy="45" r="2.3" fill="#176B55"/>
-  <path d="M41 12c1.4-5 5.2-7.4 10-7-1.2 5.3-4.3 8.2-10 7Z" fill="#8CB7A4"/>
-  <path d="M39 13c-3.5-4.3-3.2-8.7-.2-12 4 3.4 4.6 7.2.2 12Z" fill="#B6D4A5"/>
+  <path d="M32 7.5c-11.1 0-20 8.9-20 20 0 13.2 20 29 20 29s20-15.8 20-29c0-11.1-8.9-20-20-20Z" fill="url(#csOrange)"/>
+  <path d="M23 23.5v-3.2a9 9 0 0 1 18 0v3.2" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M19.5 25h25l-2.8 16H22.3z" fill="#fff"/>
+  <path d="m25 29 1.2 8M32 29v8M39 29l-1.2 8" fill="none" stroke="#176B55" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M25 44h14" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
 </svg>
