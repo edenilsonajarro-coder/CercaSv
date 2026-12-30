@@ -8591,3 +8591,25 @@ body:has(.buyer-discovery-hero) #bottomNav .bottom-tab:active{
     height:54px!important;min-height:54px!important;
   }
 }
+
+
+/* Corrección posterior a revisión móvil: ubicación y lupa del buscador */
+@media(max-width:760px){
+  body:has(.buyer-discovery-hero) header .nav .nav-actions>.location-action #locationLabel{
+    display:inline-flex!important;
+    width:auto!important;max-width:100%!important;
+    min-width:0!important;overflow:hidden!important;
+    text-overflow:ellipsis!important;white-space:nowrap!important;
+    writing-mode:horizontal-tb!important;
+  }
+  body:has(.buyer-discovery-hero) header .search>span{
+    display:grid!important;place-items:center!important;
+    flex:0 0 25px!important;width:25px!important;height:25px!important;
+    border-radius:0!important;background:transparent!important;
+    color:var(--cs-green)!important;font-size:27px!important;line-height:1!important;
+  }
+  body:has(.buyer-discovery-hero) header .search>span::before,
+  body:has(.buyer-discovery-hero) header .search>span::after{
+    content:none!important;display:none!important;
+  }
+}
