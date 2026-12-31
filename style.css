@@ -3607,3 +3607,20 @@ body[data-workspace="repartidor"] .rider-account-action i{font-style:normal;font
  .cart-row-controls button{width:29px;height:29px}
 }
 @media(prefers-reduced-motion:reduce){.cart-row-controls button{transition:none}}
+
+
+/* Ubicación 2.0 · selector municipal visual y accesible */
+.location-municipality-field{display:grid;gap:8px;min-width:0}
+.location-field-label{color:#34435a;font-size:12px;font-weight:800}
+.location-native-select{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.location-municipality-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.location-municipality-option{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;min-width:0;min-height:82px;padding:11px 10px;border:1px solid #e0e7f0;border-radius:13px;background:#fff;color:#34435a;font:inherit;text-align:left;cursor:pointer;transition:border-color .16s,background .16s,box-shadow .16s}
+.location-municipality-option>span:nth-child(2){font-size:12px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.location-municipality-pin{display:grid;place-items:center;width:27px;height:27px;border-radius:9px;background:#f0f4f9;color:#54708e;font-size:16px}
+.location-municipality-check{position:absolute;top:9px;right:9px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#176b55;color:#fff;font-size:11px;font-weight:900;opacity:0;transform:scale(.8);transition:opacity .16s,transform .16s}
+.location-municipality-option.is-selected{border-color:#176b55;background:#f2faf6;box-shadow:0 0 0 2px rgba(23,107,85,.08)}
+.location-municipality-option.is-selected .location-municipality-pin{background:#dff2e8;color:#176b55}
+.location-municipality-option.is-selected .location-municipality-check{opacity:1;transform:scale(1)}
+.location-municipality-option:focus-visible{outline:3px solid rgba(23,107,85,.28);outline-offset:2px}
+@media(max-width:520px){.location-municipality-options{grid-template-columns:repeat(2,minmax(0,1fr))}.location-municipality-option{min-height:76px;padding:10px}}
+@media(prefers-reduced-motion:reduce){.location-municipality-option,.location-municipality-check{transition:none}}
