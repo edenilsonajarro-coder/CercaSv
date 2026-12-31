@@ -1281,7 +1281,7 @@ function locationModal(){
   departmentSelect.value=preferred;
   const renderMunicipalities=selected=>{
    const list=municipalityRows.filter(m=>String(m.parent_id)===String(departments.find(d=>d.nombre===selected)?.id));
-   municipalitySelect.innerHTML=list.map(m=>'<option value="'+esc(m.nombre)+'">'+esc(m.nombre)+(activeByName.get(m.nombre)?" · Negocios con cobertura":" · Sin cobertura activa")+'</option>').join("");
+   municipalitySelect.innerHTML=list.map(m=>'<option value="'+esc(m.nombre)+'">'+esc(m.nombre)+(coverageResult.error?" · Disponibilidad por confirmar":activeByName.get(m.nombre)?" · Negocios con cobertura":" · Sin cobertura activa")+'</option>').join("");
    municipalitySelect.disabled=!list.length;
    const preferredMunicipality=list.some(m=>m.nombre===municipality)?municipality:(list[0]?.nombre||"");
    if(preferredMunicipality)municipalitySelect.value=preferredMunicipality;
