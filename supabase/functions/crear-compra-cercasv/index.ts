@@ -27,11 +27,11 @@ Deno.serve(async (req: Request) => {
     if (methods.length !== businessIds.length || new Set(methods.map((m: any) => String(m.negocio_id))).size !== businessIds.length) return json({ error: "Selecciona un método de entrega para cada tienda." }, 400);
     if (methods.some((m: any) => !["recogida", "delivery", "encomienda"].includes(m.metodo))) return json({ error: "Selecciona un método de entrega válido." }, 400);
     const needsAddress = methods.some((m: any) => m.metodo !== "recogida");
-    let address: { id: string; latitud: number | null; longitud: number | null } | null = null;
+    let address: { id: string; latitud: number | null; longitud: number | null; departamento: string; municipio: string } | null = null;
     if (needsAddress) {
       if (!addressId) return json({ error: "Selecciona una dirección para delivery o encomienda." }, 400);
       const { data, error: addressError } = await userClient.from("direcciones_entrega")
-        .select("id,usuario_id,latitud,longitud").eq("id", addressId).eq("usuario_id", userData.user.id).maybeSingle();
+        .select("id,usuario_id,latitud,longitud,departamento,municipio").eq("id", addressId).eq("usuario_id", userData.user.id).maybeSingle();
       if (addressError || !data) {
         console.error("checkout_address_read_failed", addressError?.code, addressError?.message);
         return json({ error: "No pudimos validar tu dirección. Actualiza tus direcciones e inténtalo otra vez." }, 400);
@@ -45,9 +45,61 @@ Deno.serve(async (req: Request) => {
       console.error("checkout_shop_read_failed", shopError?.code, shopError?.message);
       return json({ error: "Una de las tiendas ya no está disponible. Actualiza el carrito." }, 400);
     }
+    // Validación territorial autoritativa: no confiar en el checkout del navegador.
+    const { data: activeTerritories, error: territoryError } = await admin.from("territorios")
+      .select("id,parent_id,tipo,nombre,activo")
+      .eq("activo", true)
+      .in("tipo", ["departamento", "municipio"]);
+    if (territoryError || !activeTerritories) {
+      console.error("checkout_territory_read_failed", territoryError?.code, territoryError?.message);
+      return json({ error: "No pudimos validar la cobertura territorial. Intenta nuevamente." }, 503);
+    }
+    const departments = activeTerritories.filter((t: any) => t.tipo === "departamento");
+    const municipalities = activeTerritories.filter((t: any) => t.tipo === "municipio");
+    const normalizeMunicipality = (department: string, municipality: string) => {
+      const legacyCabanas: Record<string, string> = {
+        Cinquera: "Cabañas Oeste", Ilobasco: "Cabañas Oeste", Jutiapa: "Cabañas Oeste",
+        Tejutepeque: "Cabañas Oeste", Dolores: "Cabañas Este", Guacotecti: "Cabañas Este",
+        "San Isidro": "Cabañas Este", Sensuntepeque: "Cabañas Este", Victoria: "Cabañas Este"
+      };
+      return department === "Cabañas" ? (legacyCabanas[municipality] || municipality) : municipality;
+    };
+    const resolveMunicipality = (department: string, municipality: string) => {
+      const normalized = normalizeMunicipality(department, municipality);
+      const dept = departments.find((t: any) => t.nombre === department);
+      if (!dept) return null;
+      return municipalities.find((t: any) => t.parent_id === dept.id && t.nombre === normalized) || null;
+    };
+    const shopTerritories = new Map<string, string>();
+    for (const shop of shops as any[]) {
+      const { data: shopLocation, error: shopLocationError } = await admin.from("negocios")
+        .select("departamento,municipio").eq("id", shop.id).maybeSingle();
+      if (shopLocationError || !shopLocation) throw new Error("No pudimos validar la ubicación de una tienda.");
+      const territory = resolveMunicipality(shopLocation.departamento, shopLocation.municipio);
+      if (!territory) throw new Error("Una tienda no tiene un municipio activo en el catálogo territorial.");
+      shopTerritories.set(String(shop.id), territory.id);
+    }
+    const customerTerritory = address ? resolveMunicipality(address.departamento, address.municipio) : null;
+    const { data: coverageRows, error: coverageError } = await admin.from("negocios_cobertura")
+      .select("negocio_id,territorio_id,delivery_habilitado,recogida_habilitada,estado")
+      .in("negocio_id", businessIds).eq("estado", "activa");
+    if (coverageError || !coverageRows) {
+      console.error("checkout_coverage_read_failed", coverageError?.code, coverageError?.message);
+      return json({ error: "No pudimos validar la cobertura de las tiendas. Intenta nuevamente." }, 503);
+    }
     const deliveries = await Promise.all(shops.map(async (shop: any) => {
       const choice = methods.find((m: any) => String(m.negocio_id) === String(shop.id));
       if (!choice || !["recogida", "delivery", "encomienda"].includes(choice.metodo) || !(shop.metodos_entrega || []).includes(choice.metodo)) throw new Error("Una tienda no ofrece el método de entrega seleccionado.");
+      const shopTerritoryId = shopTerritories.get(String(shop.id));
+      if (choice.metodo === "recogida") {
+        const covered = coverageRows.some((c: any) => String(c.negocio_id) === String(shop.id) && c.territorio_id === shopTerritoryId && c.recogida_habilitada === true);
+        if (!covered) throw new Error("Esta tienda no tiene habilitada la recogida en su municipio.");
+      }
+      if (choice.metodo === "delivery") {
+        if (!customerTerritory) throw new Error("La dirección seleccionada no pertenece a un municipio activo.");
+        const covered = coverageRows.some((c: any) => String(c.negocio_id) === String(shop.id) && c.territorio_id === customerTerritory.id && c.delivery_habilitado === true);
+        if (!covered) throw new Error("Esta tienda no ofrece entrega en el municipio de la dirección seleccionada.");
+      }
       if (choice.metodo === "delivery" && shop.delivery_dispatch_mode === "open") {
         const { data: deliveryAvailable, error: availabilityError } = await userClient.rpc("cercasv_delivery_available_for_checkout", { p_business_id: shop.id });
         if (availabilityError || deliveryAvailable !== true) throw new Error("Actualmente no hay repartidores de CercaSV disponibles para esta tienda. Selecciona recogida en local.");
