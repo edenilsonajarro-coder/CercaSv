@@ -30,7 +30,7 @@ function create(deps){
  const valid=cart.map(x=>({producto_id:x.id,cantidad:x.qty,negocio_id:live.get(String(x.id))?.negocio_id})).filter(x=>x.negocio_id);
  if(!valid.length){notify("No hay productos disponibles en el carrito.");cartModal();return}
  const businessIds=[...new Set(valid.map(x=>x.negocio_id))];
- const {data:shops,error:shopsError}=await db.from("negocios").select("id,nombre,metodos_entrega,delivery_dispatch_mode").in("id",businessIds).eq("estado","aprobado");
+ const {data:shops,error:shopsError}=await db.from("negocios").select("id,nombre,departamento,municipio,metodos_entrega,delivery_dispatch_mode").in("id",businessIds).eq("estado","aprobado");
  if(shopsError||!shops||shops.length!==businessIds.length){notify("No se pudieron validar las opciones de entrega.");return}
  const labels={recogida:"Recogida en local",delivery:"Delivery",encomienda:"Envío por encomienda"};
  const legacyDistrictToMunicipality={"Cinquera":"Cabañas Oeste","Ilobasco":"Cabañas Oeste","Jutiapa":"Cabañas Oeste","Tejutepeque":"Cabañas Oeste","Dolores":"Cabañas Este","Guacotecti":"Cabañas Este","San Isidro":"Cabañas Este","Sensuntepeque":"Cabañas Este","Victoria":"Cabañas Este"};
