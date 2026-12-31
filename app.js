@@ -1263,6 +1263,31 @@ function locationModal(){
  modal("Ubicación de compra",'<form id="locationForm" class="form-grid location-picker-form"><section class="location-current-card"><span class="location-current-icon"><svg class="cs-icon"><use href="#cs-pin"/></svg></span><div><small>Tu zona de compra</small><strong id="locationCurrentSummary">'+esc(municipality)+', '+esc(department)+'</strong><span>Zona disponible en el piloto CercaSV</span></div></section><div class="location-form-heading"><b>Configura tu ubicación</b><p>Selecciona el departamento y el municipio donde quieres encontrar negocios y productos.</p></div><div class="location-fields-grid"><label>Departamento<select name="departamento" id="locationDepartment" required>'+options+'</select></label><label class="location-municipality-field">Municipio<select name="municipio" id="locationMunicipality" required>'+municipalityOptions+'</select></label></div><div class="location-future-note"><span class="location-future-mark">+</span><div><b>Más lugares próximamente</b><p>El piloto está habilitado en Cabañas. Puedes seleccionar cualquiera de los nueve municipios de Cabañas; la disponibilidad de negocios depende de cada zona.</p></div></div><section class="location-gps-panel"><div class="location-gps-heading"><b>Usar ubicación del dispositivo</b><p>El GPS ayuda a ordenar los negocios cercanos dentro de la zona seleccionada.</p></div><button type="button" class="btn btn-outline" id="useCurrentLocation"><svg class="cs-icon"><use href="#cs-pin"/></svg> Usar mi ubicación actual</button><label class="location-gps-confirm"><input type="checkbox" id="confirmCabanasGps" '+(gpsSaved?"checked":"")+'> Confirmo que estoy dentro de Cabañas.</label><small id="locationGpsStatus" role="status" aria-live="polite">El GPS no amplía la cobertura ni guarda tu ubicación en el perfil.</small></section><button class="btn btn-primary location-save-button" type="submit">Guardar ubicación</button></form>');
  const form=$("#locationForm");
  const departmentSelect=$("#locationDepartment"),municipalitySelect=$("#locationMunicipality");
+ // Sincroniza el selector con el catálogo territorial administrado en Supabase.
+ (async()=>{
+  const [territoryResult,coverageResult]=await Promise.all([
+   db.from("territorios").select("id,parent_id,tipo,nombre,activo,orden").eq("activo",true).order("orden").order("nombre"),
+   db.from("negocios_cobertura").select("territorio_id").eq("estado","activa")
+  ]);
+  if(territoryResult.error){console.warn("Territorios de ubicación:",territoryResult.error);return}
+  const rows=territoryResult.data||[],departments=rows.filter(x=>x.tipo==="departamento"),municipalityRows=rows.filter(x=>x.tipo==="municipio");
+  if(!departments.length)return;
+  Object.keys(municipalitiesByDepartment).forEach(key=>delete municipalitiesByDepartment[key]);
+  departments.forEach(d=>municipalitiesByDepartment[d.nombre]=municipalityRows.filter(m=>String(m.parent_id)===String(d.id)).map(m=>m.nombre));
+  const available=new Set((coverageResult.data||[]).map(x=>String(x.territorio_id)));
+  const activeByName=new Map(municipalityRows.map(m=>[m.nombre,available.has(String(m.id))]));
+  departmentSelect.innerHTML=departments.map(d=>'<option value="'+esc(d.nombre)+'">'+esc(d.nombre)+'</option>').join("");
+  const preferred=departments.some(d=>d.nombre===department)?department:departments[0].nombre;
+  departmentSelect.value=preferred;
+  const renderMunicipalities=selected=>{
+   const list=municipalityRows.filter(m=>String(m.parent_id)===String(departments.find(d=>d.nombre===selected)?.id));
+   municipalitySelect.innerHTML=list.map(m=>'<option value="'+esc(m.nombre)+'">'+esc(m.nombre)+(activeByName.get(m.nombre)?" · Negocios con cobertura":" · Sin cobertura activa")+'</option>').join("");
+   municipalitySelect.disabled=!list.length;
+   const preferredMunicipality=list.some(m=>m.nombre===municipality)?municipality:(list[0]?.nombre||"");
+   if(preferredMunicipality)municipalitySelect.value=preferredMunicipality;
+  };
+  renderMunicipalities(preferred);updateLocationSummary();
+ })();
  const updateLocationSummary=()=>{const d=departmentSelect?.value||"Cabañas",m=municipalitySelect?.value||"Ilobasco";const summary=$("#locationCurrentSummary");if(summary)summary.textContent=m+", "+d};
  departmentSelect?.addEventListener("change",()=>{const available=municipalitiesByDepartment[departmentSelect.value]||[];municipalitySelect.innerHTML=available.map(m=>'<option value="'+esc(m)+'">'+esc(m)+'</option>').join("");if(!available.length){municipalitySelect.disabled=true;municipalitySelect.innerHTML='<option value="">Próximamente</option>'}else municipalitySelect.disabled=false;updateLocationSummary()});
  municipalitySelect?.addEventListener("change",updateLocationSummary);
