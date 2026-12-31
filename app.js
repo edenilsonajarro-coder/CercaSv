@@ -206,7 +206,22 @@ async function loadFeaturedStores({force=false}={}){
   if(department)request=request.eq("departamento",department);if(municipality&&!hasGps)request=request.eq("municipio",municipality);
   const {data,error}=await request.limit(48);
   if(error){host.setAttribute("aria-busy","false");console.warn("Featured stores:",error);if(count)count.textContent="";host.innerHTML='<div class="stores-empty"><span>⌂</span><h3>No pudimos cargar los negocios</h3><p>Comprueba tu conexión e inténtalo de nuevo.</p><button type="button" class="btn btn-outline" id="retryFeaturedStores">Reintentar</button></div>';$("#retryFeaturedStores")?.addEventListener("click",()=>loadFeaturedStores({force:true}));return}
-  base=data||[];featuredStoresCache=base;featuredStoresCacheKey=cacheKey;featuredStoresCacheAt=Date.now();
+  base=data||[];
+  const legacyDistrictToMunicipality={"Cinquera":"Cabañas Oeste","Ilobasco":"Cabañas Oeste","Jutiapa":"Cabañas Oeste","Tejutepeque":"Cabañas Oeste","Dolores":"Cabañas Este","Guacotecti":"Cabañas Este","San Isidro":"Cabañas Este","Sensuntepeque":"Cabañas Este","Victoria":"Cabañas Este"};
+  const normalizedMunicipality=legacyDistrictToMunicipality[municipality]||municipality;
+  const {data:territoryRows,error:territoryError}=await db.from("territorios").select("id,nombre,parent_id,tipo").eq("activo",true).in("tipo",["departamento","municipio"]);
+  if(territoryError){host.setAttribute("aria-busy","false");console.warn("Territorial catalog:",territoryError);host.innerHTML='<div class="stores-empty"><h3>No pudimos validar la cobertura territorial</h3><p>Intenta nuevamente en unos momentos.</p><button type="button" class="btn btn-outline" id="retryFeaturedStores">Reintentar</button></div>';$("#retryFeaturedStores")?.addEventListener("click",()=>loadFeaturedStores({force:true}));return}
+  const deptRow=(territoryRows||[]).find(t=>t.tipo==="departamento"&&t.nombre===department);
+  const municipalityRows=(territoryRows||[]).filter(t=>t.tipo==="municipio"&&String(t.parent_id)===String(deptRow?.id));
+  const municipalityRow=municipalityRows.find(t=>t.nombre===normalizedMunicipality);
+  if(!deptRow||!municipalityRow){base=[]}
+  else{
+   const {data:coverageRows,error:coverageError}=await db.from("negocios_cobertura").select("negocio_id,territorio_id,estado,territorios!inner(nombre,activo)").eq("estado","activa").eq("territorio_id",municipalityRow.id);
+   if(coverageError){host.setAttribute("aria-busy","false");console.warn("Store coverage:",coverageError);host.innerHTML='<div class="stores-empty"><h3>No pudimos validar la cobertura</h3><p>Por seguridad, no mostraremos negocios hasta confirmar su cobertura.</p><button type="button" class="btn btn-outline" id="retryFeaturedStores">Reintentar</button></div>';$("#retryFeaturedStores")?.addEventListener("click",()=>loadFeaturedStores({force:true}));return}
+   const coveredIds=new Set((coverageRows||[]).map(row=>String(row.negocio_id)));
+   base=base.filter(shop=>coveredIds.has(String(shop.id)));
+  }
+  featuredStoresCache=base;featuredStoresCacheKey=cacheKey;featuredStoresCacheAt=Date.now();
  }
  const query=String($("#searchInput")?.value||"").trim();
  let productMatchedStores=[];
