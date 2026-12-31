@@ -9475,3 +9475,14 @@ body:not(.profile-mode) .featured-store-visit:hover{
  #modal:has(.cart-cart-toolbar) .cart-row-footer{grid-template-columns:1fr!important;gap:5px!important}
  #modal:has(.cart-cart-toolbar) .cart-row-controls{justify-content:flex-start!important}
 }
+
+
+/* Corrección de navegación móvil comprador · ocultar navegación de escritorio */
+@media(max-width:760px){
+ #desktopWorkspaceNav{display:none!important;visibility:hidden!important}
+ body:has(.buyer-discovery-hero) #bottomNav.cs-bottom-nav{display:grid!important;position:fixed!important;inset:auto 0 0!important;z-index:100!important;width:100%!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch!important;min-height:74px!important;box-sizing:border-box!important;padding:7px 10px calc(7px + env(safe-area-inset-bottom))!important;margin:0!important;background:rgba(255,255,255,.98)!important;border:0!important;border-top:1px solid #e1e8e1!important;border-radius:0!important;box-shadow:0 -7px 24px rgba(23,55,43,.07)!important}
+ body:has(.buyer-discovery-hero) #bottomNav.cs-bottom-nav .bottom-tab{display:flex!important;position:static!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;width:100%!important;min-width:0!important;min-height:56px!important;margin:0!important;padding:6px 4px!important;border:0!important;border-radius:13px!important;background:transparent!important;color:#75847a!important;font-size:11px!important;font-weight:750!important;box-shadow:none!important}
+ body:has(.buyer-discovery-hero) #bottomNav.cs-bottom-nav .bottom-tab.active{background:#eaf3ed!important;color:#176b55!important}
+ body:has(.buyer-discovery-hero) #bottomNav.cs-bottom-nav .bottom-tab>svg.cs-icon{display:block!important;width:20px!important;height:20px!important;flex:0 0 20px!important}
+ body:has(.buyer-discovery-hero) #bottomNav.cs-bottom-nav .bottom-tab>span{display:block!important;width:auto!important;max-width:100%!important;font-size:11px!important;line-height:1.15!important;white-space:nowrap!important}
+}
