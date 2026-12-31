@@ -197,7 +197,7 @@ async function loadFeaturedStores({force=false}={}){
  const cacheKey=[department,municipality,hasGps?userLat.toFixed(3):"",hasGps?userLon.toFixed(3):""].join("|");
  const distanceKm=(lat1,lon1,lat2,lon2)=>{const rad=n=>n*Math.PI/180,dLat=rad(lat2-lat1),dLon=rad(lon2-lon1),a=Math.sin(dLat/2)**2+Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(dLon/2)**2;return 6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a))};
  const shopDistance=shop=>Number.isFinite(Number(shop.latitud))&&Number.isFinite(Number(shop.longitud))?distanceKm(userLat,userLon,Number(shop.latitud),Number(shop.longitud)):Number.POSITIVE_INFINITY;
- let base=featuredStoresCacheKey===cacheKey&&featuredStoresCache&&Date.now()-featuredStoresCacheAt<120000?featuredStoresCache:null;\n let coveredBusinessIds=new Set();
+ let base=null;\n let coveredBusinessIds=new Set();
  if(force)base=null;
  if(!base){
   host.setAttribute("aria-busy","true");
