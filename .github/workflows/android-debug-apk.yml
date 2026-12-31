@@ -45,6 +45,9 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
+      - name: Prepare CercaSV launcher icon
+        run: node scripts/prepare-android.mjs
+
       - name: Sync Capacitor
         run: npx cap sync android
 
