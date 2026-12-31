@@ -1,0 +1,1 @@
+El workflow usa `android-actions/setup-android@v3` con `packages` y aceptación de licencias. No se debe pasar `tools`: no es una entrada admitida por la versión actual de la acción y el paquete heredado ya no está disponible.
