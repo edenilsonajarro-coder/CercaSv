@@ -1,7 +1,9 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const res = path.resolve("android/app/src/main/res");
+const legacyDensityDirs = ["mipmap-mdpi", "mipmap-hdpi", "mipmap-xhdpi", "mipmap-xxhdpi", "mipmap-xxxhdpi"];
+for (const dir of legacyDensityDirs) await rm(path.join(res, dir), { recursive: true, force: true });
 const dirs = [
   "drawable",
   "mipmap-anydpi",
