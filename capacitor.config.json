@@ -3,6 +3,7 @@
   "appName": "CercaSV",
   "webDir": "www",
   "server": {
+    "url": "https://cercasv.pages.dev",
     "androidScheme": "https"
   }
 }
