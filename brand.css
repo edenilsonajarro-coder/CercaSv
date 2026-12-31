@@ -9486,3 +9486,9 @@ body:not(.profile-mode) .featured-store-visit:hover{
  body:has(.buyer-discovery-hero) #bottomNav.cs-bottom-nav .bottom-tab>svg.cs-icon{display:block!important;width:20px!important;height:20px!important;flex:0 0 20px!important}
  body:has(.buyer-discovery-hero) #bottomNav.cs-bottom-nav .bottom-tab>span{display:block!important;width:auto!important;max-width:100%!important;font-size:11px!important;line-height:1.15!important;white-space:nowrap!important}
 }
+
+
+/* Ubicación comprador · lista municipal compacta */
+.location-municipality-field{display:grid;gap:7px}
+.location-municipality-field select{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--cs-line,#dce5dc);border-radius:11px;background:var(--cs-surface,#fff);color:var(--cs-ink,#23352c);font:inherit;font-weight:600}
+.location-municipality-field select:focus-visible{outline:3px solid rgba(23,107,85,.2);border-color:var(--cs-green,#176b55)}
