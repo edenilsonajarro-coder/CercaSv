@@ -1250,11 +1250,20 @@ function favoritesModal(){showPage("favorites")}
 function ordersModal(){showPage("orders")}
 function locationModal(){
  const deps=["Ahuachapán","Santa Ana","Sonsonate","Chalatenango","La Libertad","San Salvador","Cuscatlán","La Paz","San Vicente","Usulután","San Miguel","Morazán","La Unión","Cabañas"];
+ const municipalitiesByDepartment={"Cabañas":["Ilobasco","Tejutepeque","Sensuntepeque"]};
  const saved=readStoredJSON("cercasv_location",{departamento:"Cabañas",municipio:"Ilobasco"});
+ const department=municipalitiesByDepartment[saved.departamento]?saved.departamento:"Cabañas";
+ const municipalities=municipalitiesByDepartment[department];
+ const municipality=municipalities.includes(saved.municipio)?saved.municipio:"Ilobasco";
  const gpsSaved=saved.mode==="gps"&&saved.latitud!=null&&saved.longitud!=null;
- const options=deps.map(d=>'<option value="'+esc(d)+'" '+(d==="Cabañas"?"":"disabled")+' '+(d==="Cabañas"?"selected":"")+'>'+esc(d)+(d==="Cabañas"?" · Zona activa":" · Próximamente")+'</option>').join("");
- modal("Ubicación de compra",'<form id="locationForm" class="form-grid location-picker-form"><section class="location-current-card"><span class="location-current-icon"><svg class="cs-icon"><use href="#cs-pin"/></svg></span><div><small>Tu zona de compra</small><strong id="locationCurrentSummary">'+esc(saved.municipio||"Ilobasco")+', Cabañas</strong><span>Zona disponible en el piloto CercaSV</span></div></section><div class="location-form-heading"><b>Configura tu ubicación</b><p>Indica dónde quieres encontrar negocios y productos disponibles.</p></div><div class="location-fields-grid"><label>Departamento<select name="departamento" required>'+options+'</select></label><label>Municipio<input name="municipio" maxlength="80" value="'+esc(saved.municipio||"Ilobasco")+'" placeholder="Ej. Ilobasco" autocomplete="address-level2"></label></div><div class="location-future-note"><span class="location-future-mark">+</span><div><b>Más lugares próximamente</b><p>Estamos preparando la expansión a los 14 departamentos. Por ahora, las compras están disponibles en Cabañas.</p></div></div><section class="location-gps-panel"><div class="location-gps-heading"><b>Usar ubicación del dispositivo</b><p>Encuentra primero los negocios más cercanos a ti.</p></div><button type="button" class="btn btn-outline" id="useCurrentLocation"><svg class="cs-icon"><use href="#cs-pin"/></svg> Usar mi ubicación actual</button><label class="location-gps-confirm"><input type="checkbox" id="confirmCabanasGps" '+(gpsSaved?"checked":"")+'> Confirmo que estoy dentro de Cabañas.</label><small id="locationGpsStatus" role="status" aria-live="polite">El GPS ayuda a ordenar los negocios por cercanía. No amplía la cobertura ni guarda tu ubicación en el perfil.</small></section><button class="btn btn-primary location-save-button" type="submit">Guardar ubicación</button></form>');
+ const options=deps.map(d=>'<option value="'+esc(d)+'" '+(d===department?"selected":"")+' '+(d==="Cabañas"?"":"disabled")+'>'+esc(d)+(d==="Cabañas"?" · Zona piloto":" · Próximamente")+'</option>').join("");
+ const municipalityOptions=municipalities.map(m=>'<option value="'+esc(m)+'" '+(m===municipality?"selected":"")+'>'+esc(m)+'</option>').join("");
+ modal("Ubicación de compra",'<form id="locationForm" class="form-grid location-picker-form"><section class="location-current-card"><span class="location-current-icon"><svg class="cs-icon"><use href="#cs-pin"/></svg></span><div><small>Tu zona de compra</small><strong id="locationCurrentSummary">'+esc(municipality)+', '+esc(department)+'</strong><span>Zona disponible en el piloto CercaSV</span></div></section><div class="location-form-heading"><b>Configura tu ubicación</b><p>Selecciona el departamento y el municipio donde quieres encontrar negocios y productos.</p></div><div class="location-fields-grid"><label>Departamento<select name="departamento" id="locationDepartment" required>'+options+'</select></label><label>Municipio<select name="municipio" id="locationMunicipality" required>'+municipalityOptions+'</select></label></div><div class="location-future-note"><span class="location-future-mark">+</span><div><b>Más lugares próximamente</b><p>El piloto está habilitado en Cabañas. Puedes elegir Ilobasco, Tejutepeque o Sensuntepeque; otros departamentos se habilitarán cuando exista cobertura.</p></div></div><section class="location-gps-panel"><div class="location-gps-heading"><b>Usar ubicación del dispositivo</b><p>El GPS ayuda a ordenar los negocios cercanos dentro de la zona seleccionada.</p></div><button type="button" class="btn btn-outline" id="useCurrentLocation"><svg class="cs-icon"><use href="#cs-pin"/></svg> Usar mi ubicación actual</button><label class="location-gps-confirm"><input type="checkbox" id="confirmCabanasGps" '+(gpsSaved?"checked":"")+'> Confirmo que estoy dentro de Cabañas.</label><small id="locationGpsStatus" role="status" aria-live="polite">El GPS no amplía la cobertura ni guarda tu ubicación en el perfil.</small></section><button class="btn btn-primary location-save-button" type="submit">Guardar ubicación</button></form>');
  const form=$("#locationForm");
+ const departmentSelect=$("#locationDepartment"),municipalitySelect=$("#locationMunicipality");
+ const updateLocationSummary=()=>{const d=departmentSelect?.value||"Cabañas",m=municipalitySelect?.value||"Ilobasco";const summary=$("#locationCurrentSummary");if(summary)summary.textContent=m+", "+d};
+ departmentSelect?.addEventListener("change",()=>{const available=municipalitiesByDepartment[departmentSelect.value]||[];municipalitySelect.innerHTML=available.map(m=>'<option value="'+esc(m)+'">'+esc(m)+'</option>').join("");if(!available.length){municipalitySelect.disabled=true;municipalitySelect.innerHTML='<option value="">Próximamente</option>'}else municipalitySelect.disabled=false;updateLocationSummary()});
+ municipalitySelect?.addEventListener("change",updateLocationSummary);
  $("#useCurrentLocation")?.addEventListener("click",()=>{
   const status=$("#locationGpsStatus"),button=$("#useCurrentLocation"),confirmGps=$("#confirmCabanasGps");
   if(!confirmGps?.checked){if(status)status.textContent="Confirma primero que estás dentro de Cabañas para usar el GPS en esta zona piloto.";return}
@@ -1262,19 +1271,21 @@ function locationModal(){
   if(button){button.disabled=true;button.textContent="Obteniendo ubicación…"}
   if(status)status.textContent="Esperando permiso de ubicación…";
   navigator.geolocation.getCurrentPosition(position=>{
-   const next={departamento:"Cabañas",municipio:String(form?.elements.municipio?.value||"").trim(),latitud:position.coords.latitude,longitud:position.coords.longitude,mode:"gps"};
-   saveStoredJSON("cercasv_location",next);catalogLocation={departamento:"Cabañas",municipio:next.municipio};
-   $("#modal")?.remove();document.body.classList.remove("modal-open");loadFeaturedStores({force:true});loadMoreCatalogReset();notify("Ubicación activada. Mostrando negocios de Cabañas por cercanía.");
+   const selectedDepartment=String(departmentSelect?.value||"Cabañas"),selectedMunicipality=String(municipalitySelect?.value||"Ilobasco");
+   const next={departamento:selectedDepartment,municipio:selectedMunicipality,latitud:position.coords.latitude,longitud:position.coords.longitude,mode:"gps"};
+   saveStoredJSON("cercasv_location",next);catalogLocation={departamento:selectedDepartment,municipio:selectedMunicipality};
+   $("#modal")?.remove();document.body.classList.remove("modal-open");loadFeaturedStores({force:true});loadMoreCatalogReset();notify("Ubicación activada. Mostrando negocios de "+selectedMunicipality+" por cercanía.");
   },error=>{
    if(button){button.disabled=false;button.innerHTML='<svg class="cs-icon"><use href="#cs-pin"/></svg> Usar mi ubicación actual'}
    if(status)status.textContent=error.code===1?"No diste permiso. Puedes guardar el municipio manualmente.":"No pudimos obtener tu ubicación. Comprueba el GPS e inténtalo de nuevo.";
   },{enableHighAccuracy:false,timeout:12000,maximumAge:300000});
  });
  if(form)form.onsubmit=e=>{
-  e.preventDefault();const f=new FormData(form),municipio=String(f.get("municipio")||"").trim();
-  const next={departamento:"Cabañas",municipio,mode:"manual"};
-  saveStoredJSON("cercasv_location",next);catalogLocation={departamento:"Cabañas",municipio};
-  $("#modal")?.remove();document.body.classList.remove("modal-open");loadFeaturedStores({force:true});loadMoreCatalogReset();notify("Ubicación actualizada");
+  e.preventDefault();const f=new FormData(form),selectedDepartment=String(f.get("departamento")||"Cabañas"),selectedMunicipality=String(f.get("municipio")||"").trim();
+  if(!municipalitiesByDepartment[selectedDepartment]?.includes(selectedMunicipality)){notify("Selecciona un municipio disponible.");return}
+  const next={departamento:selectedDepartment,municipio:selectedMunicipality,mode:"manual"};
+  saveStoredJSON("cercasv_location",next);catalogLocation={departamento:selectedDepartment,municipio:selectedMunicipality};
+  $("#modal")?.remove();document.body.classList.remove("modal-open");loadFeaturedStores({force:true});loadMoreCatalogReset();notify("Ubicación actualizada: "+selectedMunicipality);
  };
 }
 function loadMoreCatalogReset(){
