@@ -1,0 +1,8 @@
+{
+  "appId": "sv.cerca.app",
+  "appName": "CercaSV",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
