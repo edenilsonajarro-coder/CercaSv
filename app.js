@@ -173,8 +173,8 @@ function renderFeaturedStoreCards(stores,productsByStore,area,hasGps,shopDistanc
   const location=[shop.municipio,shop.departamento].filter(Boolean).join(", ");
   const methods=shop.metodos_entrega||(shop.modalidad_atencion==="recogida"?["recogida"]:shop.modalidad_atencion==="delivery"?["delivery"]:["delivery","recogida"]);
   const coverage=coverageByBusiness?.get(String(shop.id));
-  const coverageLabel=coverage===undefined?"Cobertura por consultar":coverage.delivery?"Entrega disponible en tu zona":"Sin cobertura de entrega en tu zona";
-  const coverageClass=coverage===undefined?"is-unknown":coverage.delivery?"is-covered":"is-uncovered";
+  const coverageLabel=!coverageByBusiness?"Cobertura por consultar":coverage?.delivery?"Entrega disponible en tu zona":"Sin cobertura de entrega en tu zona";
+  const coverageClass=!coverageByBusiness?"is-unknown":coverage?.delivery?"is-covered":"is-uncovered";
   const realProducts=productsByStore?.get(String(shop.id))||[];
   const products=realProducts;
   const image=shop.logo_url||"",initial=String(shop.nombre||"T").trim().charAt(0).toUpperCase();
@@ -232,6 +232,7 @@ async function loadFeaturedStores({force=false}={}){
   if(catalogError)console.warn("Product discovery search:",catalogError);
   else{
    const matchedIds=[...new Set((catalogMatches||[]).map(item=>String(item.negocio_id||item.negocios?.id||"")).filter(Boolean))];
+   productMatchedStores=base.filter(shop=>matchedIds.includes(String(shop.id)));
    const knownIds=new Set(base.map(shop=>String(shop.id)));
    const missingIds=matchedIds.filter(id=>!knownIds.has(id));
    if(missingIds.length){
