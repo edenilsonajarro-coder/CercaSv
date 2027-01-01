@@ -659,12 +659,11 @@ async function restoreSavedWorkspace(){
 }
 async function workspaceSelector(){
  if(!user){authModal("registro");return}
- // Render role switching from the already-loaded account permissions.
- // Business details are not required to open the selector and must not block it.
  let businesses=[];
- const approvedBusinesses=[];
- const hasBusinessRole=hasRole("vendedor");
- const hasBusinessRequest=false;
+ try{businesses=await getAccessibleBusinesses()}catch(error){console.warn("Workspace business access:",error)}
+ const approvedBusinesses=businesses.filter(shop=>String(shop.estado||"").toLowerCase()==="aprobado");
+ const hasBusinessRole=hasRole("vendedor")||approvedBusinesses.length>0;
+ const hasBusinessRequest=businesses.some(shop=>["pendiente","requiere_correccion","rechazado","suspendido"].includes(String(shop.estado||"").toLowerCase()));
  const spaces=[
   ...(hasRole("comprador")?[{role:"comprador",title:"Comprar",description:"Explora negocios, gestiona tus pedidos y favoritos.",icon:"🛍️",kind:"active",action:()=>{activeWorkspace="comprador";activeWorkspaceTab="inicio";showPage("home");renderWorkspaceNav()}}]:[]),
   ...(hasBusinessRole?[{role:"vendedor",title:"Mi negocio",description:approvedBusinesses.length>1?approvedBusinesses.length+" negocios disponibles · Catálogo, pedidos y ventas.":"Administra tu tienda, productos, inventario y pedidos.",icon:"🏪",kind:"active",action:()=>{activeWorkspace="vendedor";activeWorkspaceTab="inicio";activeBusinessSection="inicio";sellerPanel();renderWorkspaceNav()}}]:[]),
@@ -677,14 +676,7 @@ async function workspaceSelector(){
  const card=x=>'<button type="button" class="workspace-card '+(x.kind==="apply"?"workspace-join-card":"workspace-active-card")+'" data-workspace="'+x.role+'"><span class="workspace-icon">'+x.icon+'</span><span class="workspace-copy"><b>'+x.title+'</b><small>'+x.description+'</small><em>'+(x.cta||"Entrar a este espacio")+' <span aria-hidden="true">↗</span></em></span><span class="workspace-arrow" aria-hidden="true">›</span></button>';
  modal("Tu cuenta en CercaSV",'<div class="workspace-selector"><div class="workspace-welcome"><span class="workspace-eyebrow">UN SOLO ACCESO · MÁS POSIBILIDADES</span><h3>Todo CercaSV, desde tu cuenta</h3><p>Accede a tus espacios activos o solicita una nueva modalidad. Puedes comprar, emprender y repartir con la misma cuenta.</p><div class="workspace-welcome-tags"><span>Comprar</span><span>Emprender</span><span>Repartir</span></div></div>'+(active.length?'<section class="workspace-group"><div class="workspace-group-heading"><h4 class="workspace-section-title">Tus espacios</h4><span>'+active.length+' activo'+(active.length===1?"":"s")+'</span></div><div class="workspace-grid">'+active.map(card).join("")+'</div></section>':'')+(apply.length?'<section class="workspace-group workspace-join-group"><div class="workspace-group-heading"><h4 class="workspace-section-title">Descubre nuevas oportunidades</h4><span>Solicitudes</span></div><div class="workspace-grid workspace-join-grid">'+apply.map(card).join("")+'</div></section>':'')+'<p class="workspace-footnote"><span aria-hidden="true">ⓘ</span> Los espacios de negocio y reparto requieren aprobación administrativa. Cada modalidad mantiene sus propios permisos.</p></div>',{fullScreen:false});
  const screen=$("#modal .modal-content");
- screen?.querySelectorAll("[data-workspace]").forEach(button=>button.addEventListener("click",()=>{
-  const target=spaces.find(x=>x.role===button.dataset.workspace);if(!target)return;
-  $("#closeModal")?.click();
-  // Do not hold navigation hostage while presence/session RPCs finish.
-  if(activeWorkspace==="repartidor"&&target.role!=="repartidor")stopCourierPresence().catch(error=>console.warn("Courier shutdown:",error));
-  target.action();
-  if(target.kind==="active")persistWorkspaceState();
- }));
+ screen?.querySelectorAll("[data-workspace]").forEach(button=>button.addEventListener("click",async()=>{const target=spaces.find(x=>x.role===button.dataset.workspace);if(target){$("#closeModal")?.click();if(activeWorkspace==="repartidor"&&target.role!=="repartidor")await stopCourierPresence();target.action();if(target.kind==="active")persistWorkspaceState()}}));
 }
 async function openBusinessSection(section){
  const allowed=["inicio","productos","pedidos","inventario","rendimiento"];
