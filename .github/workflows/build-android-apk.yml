@@ -39,6 +39,7 @@ jobs:
         run: |
           mkdir -p resources www
           npx sharp-cli -i assets/cercasv-symbol.svg -o resources/icon-only.png resize 1024 1024
+          cp resources/icon-only.png resources/icon.png
           cp resources/icon-only.png resources/splash.png
           npx capacitor-assets generate --android
 
