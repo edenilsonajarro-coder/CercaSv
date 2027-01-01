@@ -782,25 +782,7 @@ function organizeBusinessWorkspace(root,shop,list,sales,pending,permissions,scre
  [home,products,orders,inventory,performance].forEach(panel=>root.append(panel));
  root.querySelectorAll("[data-business-section]").forEach(panel=>{panel.hidden=panel.dataset.businessSection!==allowedBusinessSection(activeBusinessSection)});
  root.querySelectorAll("[data-home-section]").forEach(button=>button.addEventListener("click",()=>openBusinessSection(button.dataset.homeSection)));
- if(permissions.canViewOrders){
-  const mount=root.querySelector(".business-orders-mount");
-  const loadOrders=()=>{
-   if(!mount?.isConnected)return;
-   mount.innerHTML='<div class="seller-orders-loading" role="status">Cargando pedidos…</div>';
-   let settled=false;
-   const fallback=setTimeout(()=>{
-    if(settled||!mount.isConnected||!mount.querySelector(".seller-orders-loading"))return;
-    mount.innerHTML='<div class="empty-products"><h3>La gestión de pedidos no respondió</h3><p>La carga se interrumpió para evitar que el mensaje permanezca bloqueando la pantalla.</p><button type="button" class="btn btn-outline" data-retry-business-orders>Reintentar</button></div>';
-    mount.querySelector("[data-retry-business-orders]")?.addEventListener("click",loadOrders,{once:true});
-   },18000);
-   Promise.resolve().then(()=>sellerOrders(shop,{container:"#businessContent .business-orders-mount"})).catch(error=>{
-    if(!mount.isConnected)return;
-    mount.innerHTML='<div class="empty-products"><h3>No se pudo abrir la gestión de pedidos</h3><p>'+esc(error?.message||"Comprueba tu conexión e inténtalo de nuevo.")+'</p><button type="button" class="btn btn-outline" data-retry-business-orders>Reintentar</button></div>';
-    mount.querySelector("[data-retry-business-orders]")?.addEventListener("click",loadOrders,{once:true});
-   }).finally(()=>{settled=true;clearTimeout(fallback)});
-  };
-  loadOrders();
- }
+ if(permissions.canViewOrders)sellerOrders(shop,{container:"#businessContent .business-orders-mount"});
  root.querySelector("#businessOpenAnalytics")?.addEventListener("click",()=>sellerAnalytics(shop,30,root.querySelector("#businessPerformanceContent")));
  if(activeBusinessSection==="rendimiento"&&permissions.canViewStats)sellerAnalytics(shop,30,root.querySelector("#businessPerformanceContent"));
  if(selector)root.prepend(selector);
