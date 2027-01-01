@@ -268,6 +268,30 @@ async function loadFeaturedStores({force=false}={}){
  const productsByStore=await loadFeaturedStoreProducts(featuredStores,{force});
  if(productsByStore.size)renderFeaturedStoreCards(featuredStores,productsByStore,area,hasGps,shopDistance,coverageKnown?coverageByBusiness:null);
 }
+
+let buyerLocationWatchId=null,buyerLocationLastRefresh=0;
+function stopBuyerLocationTracking(){
+ if(buyerLocationWatchId!==null&&navigator.geolocation){navigator.geolocation.clearWatch(buyerLocationWatchId);buyerLocationWatchId=null}
+}
+function startBuyerLocationTracking(){
+ if(!navigator.geolocation||buyerLocationWatchId!==null||document.hidden)return;
+ const saved=readStoredJSON("cercasv_location",catalogLocation)||catalogLocation;
+ if(saved?.mode!=="gps"||saved.latitud==null||saved.longitud==null)return;
+ buyerLocationWatchId=navigator.geolocation.watchPosition(position=>{
+  const current=readStoredJSON("cercasv_location",catalogLocation)||catalogLocation;
+  const distance=(a,b,c,d)=>{const rad=n=>n*Math.PI/180,dl=rad(c-a),dn=rad(d-b),h=Math.sin(dl/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(dn/2)**2;return 6371*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h))};
+  const moved=distance(Number(current.latitud),Number(current.longitud),position.coords.latitude,position.coords.longitude);
+  if(!Number.isFinite(moved)||moved<0.25)return;
+  const next={...current,latitud:position.coords.latitude,longitud:position.coords.longitude,mode:"gps"};
+  saveStoredJSON("cercasv_location",next);catalogLocation={departamento:next.departamento,municipio:next.municipio};
+  const now=Date.now();if(now-buyerLocationLastRefresh<12000)return;buyerLocationLastRefresh=now;
+  if($("#featuredStores")&&!document.hidden)loadFeaturedStores({force:true});
+ },error=>{console.warn("Buyer location tracking:",error.message||error);stopBuyerLocationTracking()},{enableHighAccuracy:false,maximumAge:15000,timeout:20000});
+}
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden)stopBuyerLocationTracking();
+ else startBuyerLocationTracking();
+});
 let catalogLocation=readStoredJSON("cercasv_location",{departamento:"Cabañas",municipio:"Ilobasco"})||{departamento:"Cabañas",municipio:"Ilobasco"};
 let catalogMinPrice="",catalogMaxPrice="",catalogSort="newest";
 async function loadMoreCatalog(){
@@ -1341,7 +1365,7 @@ function locationModal(){
   navigator.geolocation.getCurrentPosition(position=>{
    const selectedDepartment=String(departmentSelect?.value||"Cabañas"),selectedMunicipality=String(municipalitySelect?.value||"Ilobasco");
    const next={departamento:selectedDepartment,municipio:selectedMunicipality,latitud:position.coords.latitude,longitud:position.coords.longitude,mode:"gps"};
-   saveStoredJSON("cercasv_location",next);catalogLocation={departamento:selectedDepartment,municipio:selectedMunicipality};
+   saveStoredJSON("cercasv_location",next);catalogLocation={departamento:selectedDepartment,municipio:selectedMunicipality};startBuyerLocationTracking();
    $("#modal")?.remove();document.body.classList.remove("modal-open");loadFeaturedStores({force:true});loadMoreCatalogReset();notify("Ubicación activada. Mostrando negocios de "+selectedMunicipality+" por cercanía.");
   },error=>{
    if(button){button.disabled=false;button.innerHTML='<svg class="cs-icon"><use href="#cs-pin"/></svg> Usar mi ubicación actual'}
