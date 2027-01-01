@@ -13,6 +13,7 @@
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
     "@capacitor/cli": "^7.4.3",
-    "sharp-cli": "^5.1.0"
+    "sharp-cli": "^5.1.0",
+    "typescript": "^5.8.3"
   }
 }
