@@ -1,0 +1,61 @@
+name: Build CercaSV Android APK
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'capacitor.config.ts'
+      - 'package.json'
+      - 'assets/cercasv-symbol.svg'
+      - '.github/workflows/build-android-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Capacitor
+        run: npm install
+
+      - name: Prepare Android launcher icon from CercaSV brand symbol
+        run: |
+          mkdir -p resources www
+          npx sharp-cli -i assets/cercasv-symbol.svg -o resources/icon-only.png resize 1024 1024
+          cp resources/icon-only.png resources/splash.png
+          npx capacitor-assets generate --android
+
+      - name: Generate Android project
+        run: npx cap add android
+
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CercaSV-Android-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
