@@ -1,0 +1,18 @@
+{
+  "name": "cercasv-android-shell",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Capacitor Android shell for the CercaSV remote web app",
+  "scripts": {
+    "android:sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.4.3",
+    "sharp-cli": "^5.1.0"
+  }
+}
