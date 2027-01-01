@@ -9606,3 +9606,112 @@ body:not(.profile-mode) .featured-store-visit:hover{
   white-space:nowrap!important;
  }
 }
+
+
+/* Ajuste visual móvil de espacios internos: elimina la cabecera alta heredada del catálogo. */
+@media(max-width:760px){
+ body[data-workspace="vendedor"]:not(.profile-mode) header .wrap{
+  padding-top:10px!important;
+  padding-bottom:10px!important;
+ }
+ body[data-workspace="vendedor"]:not(.profile-mode) header .nav{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-areas:"brand location"!important;
+  align-items:center!important;
+  justify-content:stretch!important;
+  gap:10px!important;
+  padding:0!important;
+ }
+ body[data-workspace="vendedor"]:not(.profile-mode) header .brand-row{
+  grid-area:brand!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  width:auto!important;
+  min-width:0!important;
+  gap:0!important;
+ }
+ body[data-workspace="vendedor"]:not(.profile-mode) header .brand{
+  min-width:0!important;
+  gap:9px!important;
+ }
+ body[data-workspace="vendedor"]:not(.profile-mode) header .brand .mark{
+  width:54px!important;height:54px!important;flex-basis:54px!important;
+ }
+ body[data-workspace="vendedor"]:not(.profile-mode) header .brand-name{
+  font-size:25px!important;line-height:1!important;
+ }
+ body[data-workspace="vendedor"]:not(.profile-mode) header .brand-lockup small{
+  font-size:10px!important;
+ }
+ body[data-workspace="vendedor"]:not(.profile-mode) header .brand-mini-banner{
+  display:none!important;
+ }
+ body[data-workspace="vendedor"]:not(.profile-mode) header .brand-row #loginBtn{
+  display:flex!important;
+  position:absolute!important;
+  right:14px!important;
+  top:72px!important;
+  z-index:3!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:38px!important;
+  padding:7px 12px!important;
+  border:1px solid #DCE5DD!important;
+  border-radius:12px!important;
+  background:#fff!important;
+  color:#204D3C!important;
+  opacity:1!important;
+  visibility:visible!important;
+ }
+ body[data-workspace="vendedor"]:not(.profile-mode) header .nav-actions{
+  grid-area:location!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  width:auto!important;
+  min-width:0!important;
+  margin:0!important;
+ }
+ body[data-workspace="vendedor"]:not(.profile-mode) header .nav-actions #locationBtn{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:auto!important;
+  max-width:124px!important;
+  min-width:44px!important;
+  min-height:42px!important;
+  padding:8px 10px!important;
+  background:#fff!important;
+  color:#205D49!important;
+  border:1px solid #DCE5DD!important;
+  border-radius:12px!important;
+  opacity:1!important;
+  visibility:visible!important;
+ }
+ body[data-workspace="vendedor"]:not(.profile-mode) header .nav-actions #locationBtn #locationLabel{
+  display:inline-block!important;max-width:76px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+ }
+ body[data-workspace="vendedor"]:not(.profile-mode) header .nav-actions #notificationBtn,
+ body[data-workspace="vendedor"]:not(.profile-mode) header .nav-actions #cartBtn{
+  display:none!important;
+ }
+ body[data-workspace="vendedor"]:not(.profile-mode) header .search,
+ body[data-workspace="repartidor"] header .search{
+  display:none!important;
+ }
+ body[data-workspace="repartidor"] header .wrap{
+  padding-top:10px!important;padding-bottom:10px!important;
+ }
+ body[data-workspace="repartidor"] header .nav{
+  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;padding:0!important;
+ }
+ body[data-workspace="repartidor"] header .brand-row{
+  display:flex!important;flex:1 1 auto!important;min-width:0!important;justify-content:flex-start!important;
+ }
+ body[data-workspace="repartidor"] header .brand-mini-banner{display:none!important}
+ body[data-workspace="repartidor"] header .nav-actions.rider-nav-actions{
+  display:flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:flex-end!important;width:auto!important;margin:0!important;
+ }
+}
