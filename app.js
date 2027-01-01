@@ -205,6 +205,7 @@ function renderFeaturedStoreCards(stores,productsByStore,area,hasGps,shopDistanc
 async function loadFeaturedStores({force=false}={}){
  const host=$("#featuredStores"),count=$("#storesCount");if(!host)return;
  const location=readStoredJSON("cercasv_location",catalogLocation)||catalogLocation;
+ if(location?.mode==="gps")startBuyerLocationTracking();
  const department=String(location?.departamento||"Cabañas").trim(),municipality=String(location?.municipio||"").trim();
  const hasGps=location?.mode==="gps"&&location.latitud!=null&&location.longitud!=null&&Number.isFinite(Number(location.latitud))&&Number.isFinite(Number(location.longitud));
  const userLat=hasGps?Number(location.latitud):null,userLon=hasGps?Number(location.longitud):null;
