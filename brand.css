@@ -9587,3 +9587,22 @@ body:not(.profile-mode) .featured-store-visit:hover{
   display:inline-flex!important;
  }
 }
+
+@media(max-width:760px){
+ body[data-workspace="vendedor"] header .brand-row{
+  display:flex!important;
+  flex:1 1 auto!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+  width:auto!important;
+ }
+ body[data-workspace="vendedor"] header .brand-row #loginBtn{
+  display:flex!important;
+  flex:0 0 auto!important;
+  min-height:40px!important;
+  width:auto!important;
+  padding:7px 10px!important;
+  white-space:nowrap!important;
+ }
+}
