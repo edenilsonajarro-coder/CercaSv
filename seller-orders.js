@@ -30,6 +30,11 @@ function create(deps){
     if(options.container?document.querySelector(options.container+" #refreshSellerOrders"):$("#modal #refreshSellerOrders"))sellerOrders(shop,options);
    },900);
   };
+  const channelTopic="realtime:seller-orders-live-"+String(shop.id);
+  // create() may be invoked again by the workspace or retry button. Supabase can
+  // return an already-subscribed channel with this topic, where adding .on() fails.
+  const staleChannels=typeof db.getChannels==="function"?db.getChannels().filter(channel=>channel.topic===channelTopic):[];
+  staleChannels.forEach(channel=>{try{db.removeChannel(channel)}catch(error){console.warn("Seller orders stale channel cleanup:",error)}});
   sellerOrdersRealtimeChannel=db.channel("seller-orders-live-"+String(shop.id))
    .on("postgres_changes",{event:"*",schema:"public",table:"pedidos",filter:"negocio_id=eq."+shop.id},refresh)
    .on("postgres_changes",{event:"*",schema:"public",table:"delivery_assignments",filter:"business_id=eq."+shop.id},refresh)
