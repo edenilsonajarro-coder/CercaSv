@@ -5,12 +5,6 @@ function create(deps){
  const {db,modal,notify,$,esc,money,renderOrderRouteEstimate}=deps;
  let sellerOrdersRealtimeChannel=null,sellerOrdersRealtimeBusinessId=null,sellerOrdersRefreshTimer=null,sellerOrdersLoadVersion=0;
  const sellerCourierNameCache=new Map();
- function withTimeout(promise,message,ms=15000){
-  return new Promise(resolve=>{
-   const timer=setTimeout(()=>resolve({data:null,error:new Error(message)}),ms);
-   Promise.resolve(promise).then(result=>{clearTimeout(timer);resolve(result)},error=>{clearTimeout(timer);resolve({data:null,error})});
-  });
- }
  function stopSellerOrdersRealtime(){
   if(sellerOrdersRefreshTimer)clearTimeout(sellerOrdersRefreshTimer);
   sellerOrdersRefreshTimer=null;
@@ -30,11 +24,6 @@ function create(deps){
     if(options.container?document.querySelector(options.container+" #refreshSellerOrders"):$("#modal #refreshSellerOrders"))sellerOrders(shop,options);
    },900);
   };
-  const channelTopic="realtime:seller-orders-live-"+String(shop.id);
-  // create() may be invoked again by the workspace or retry button. Supabase can
-  // return an already-subscribed channel with this topic, where adding .on() fails.
-  const staleChannels=typeof db.getChannels==="function"?db.getChannels().filter(channel=>channel.topic===channelTopic):[];
-  staleChannels.forEach(channel=>{try{db.removeChannel(channel)}catch(error){console.warn("Seller orders stale channel cleanup:",error)}});
   sellerOrdersRealtimeChannel=db.channel("seller-orders-live-"+String(shop.id))
    .on("postgres_changes",{event:"*",schema:"public",table:"pedidos",filter:"negocio_id=eq."+shop.id},refresh)
    .on("postgres_changes",{event:"*",schema:"public",table:"delivery_assignments",filter:"business_id=eq."+shop.id},refresh)
@@ -55,12 +44,9 @@ function create(deps){
   if(options.container)currentHost.innerHTML='<div class="seller-orders-loading">Cargando pedidos de tu tienda…</div>';
   else modal("Pedidos",'<div class="seller-analytics-loading">Cargando pedidos de tu tienda…</div>',{fullScreen:true});
  }
- const {data,error}=await withTimeout(
-  db.from("pedidos")
-   .select("id,metodo_entrega,estado,nombre_receptor,municipio,direccion_texto,creado_en,departamento,telefono_receptor,notas_comprador,colonia,referencias,empresa_encomienda,estado_envio,costo_envio,subtotal,total,detalle_pedido(*)")
-   .eq("negocio_id",shop.id).order("creado_en",{ascending:false}),
-  "La consulta de pedidos tardó demasiado. Comprueba la conexión e inténtalo de nuevo."
- );
+ const {data,error}=await db.from("pedidos")
+  .select("id,metodo_entrega,estado,nombre_receptor,municipio,direccion_texto,creado_en,departamento,telefono_receptor,notas_comprador,colonia,referencias,empresa_encomienda,estado_envio,costo_envio,subtotal,total,detalle_pedido(*)")
+  .eq("negocio_id",shop.id).order("creado_en",{ascending:false});
  if(requestVersion!==sellerOrdersLoadVersion)return;
  if(error){notify("No se pudieron cargar los pedidos: "+error.message);const host=options.container?document.querySelector(options.container):$("#modal .modal-content");if(host){host.innerHTML='<div class="empty-products"><h3>No pudimos cargar los pedidos</h3><p>'+esc(error.message)+'</p><button type="button" class="btn btn-outline" id="retrySellerOrders">Reintentar</button></div>';host.querySelector("#retrySellerOrders")?.addEventListener("click",()=>sellerOrders(shop,options))}return}
  const labels={recibido:"Nuevo",aceptado:"Confirmado",preparando:"Preparando",en_camino:"En reparto",entregado:"Entregado",listo_recoger:"Listo para recoger",recogido:"Retirado",costo_acordado:"Costo acordado",despachado:"Despachado",recibido_comprador:"Recibido por comprador",cancelado:"Cancelado"};
