@@ -655,7 +655,6 @@ async function restoreSavedWorkspace(){
    activeWorkspace="comprador";activeWorkspaceTab="inicio";activeBusinessSection="inicio";
    showPage("home");renderWorkspaceNav();return;
   }
-  workspaceRestorePending=false;
   savedWorkspaceState=workspaceState.read();
   const sameUser=!savedWorkspaceState.userId||savedWorkspaceState.userId===user.id;
   if(!sameUser){
@@ -703,7 +702,9 @@ async function restoreSavedWorkspace(){
   }
   persistWorkspaceState();
  }finally{
+  workspaceRestorePending=false;
   document.body.classList.remove("workspace-booting");
+  renderWorkspaceNav();
  }
 }
 async function workspaceSelector(){
@@ -907,7 +908,7 @@ function updateNav(){
  const cartButton=$("#cartBtn");if(cartButton)cartButton.onclick=cartModal;
  if(profileLoaded&&user&&!workspaceRestorePending&&!workspaceAllowed(activeWorkspace)){activeWorkspace=defaultWorkspaceForUser();activeWorkspaceTab=WORKSPACE_TABS[activeWorkspace][0];activeBusinessSection="inicio";persistWorkspaceState()}
  if(profileLoaded&&!user){activeWorkspace="comprador";activeWorkspaceTab="inicio";activeBusinessSection="inicio"}
- renderWorkspaceNav();
+ if(!workspaceRestorePending)renderWorkspaceNav();
  updateNotificationBadge();saveCart();
 }
 function passwordRecoveryRequestModal(){
