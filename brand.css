@@ -10105,3 +10105,19 @@ body:not(.profile-mode) .featured-store-visit:hover{
     margin-left:0!important;
   }
 }
+
+
+/* CercaSV · Comprador · prueba sin Hero: priorizar tiendas desde el primer vistazo
+   Se conserva el markup original para poder restaurarlo sin tocar la lógica. */
+body:has(.buyer-discovery-hero) main.wrap>.buyer-discovery-hero{
+  display:none!important;
+}
+body:has(.buyer-discovery-hero) main.wrap>.featured-stores-section{
+  margin-top:0!important;
+  padding-top:20px!important;
+}
+@media(max-width:760px){
+  body:has(.buyer-discovery-hero) main.wrap>.featured-stores-section{
+    padding-top:14px!important;
+  }
+}
