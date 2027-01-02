@@ -15,14 +15,64 @@
  const deliveryCodesByOrder=new Map();
  const deliveryOrders=orders.filter(o=>o.metodo_entrega==="delivery"&&o.estado==="en_camino");
  if(deliveryOrders.length){const {data:codeRows,error:codeError}=await db.from("delivery_confirmation_codes").select("order_id,code,confirmed_at").in("order_id",deliveryOrders.map(o=>o.id));if(requestVersion!==buyerOrdersLoadVersion)return;if(codeError)console.warn("Buyer delivery confirmation:",codeError.message);(codeRows||[]).forEach(row=>deliveryCodesByOrder.set(String(row.order_id),row))}
- const methods={
+ 
+  const orderEventsByOrder=new Map(),assignmentEventsByOrder=new Map();
+  if(orders.length){
+   const orderIds=orders.map(o=>o.id);
+   const [eventResult,assignmentResult]=await Promise.all([
+    db.from("pedido_eventos").select("pedido_id,tipo_evento,estado_anterior,estado_nuevo,actor_id,actor_rol,observacion,ocurrido_en,registrado_en").in("pedido_id",orderIds),
+    db.from("delivery_assignment_events").select("order_id,new_status,previous_status,actor_id,notes,created_at,confirmation_verified").in("order_id",orderIds)
+   ]);
+   if(requestVersion!==buyerOrdersLoadVersion)return;
+   if(eventResult.error)console.warn("Buyer order event history:",eventResult.error.message);
+   else (eventResult.data||[]).forEach(event=>{
+    const key=String(event.pedido_id),list=orderEventsByOrder.get(key)||[];
+    list.push(event);orderEventsByOrder.set(key,list);
+   });
+   if(assignmentResult.error)console.warn("Buyer delivery event history:",assignmentResult.error.message);
+   else (assignmentResult.data||[]).forEach(event=>{
+    const key=String(event.order_id),list=assignmentEventsByOrder.get(key)||[];
+    list.push(event);assignmentEventsByOrder.set(key,list);
+   });
+  }
+const methods={
   delivery:{title:"Delivery",steps:["recibido","aceptado","preparando","en_camino","entregado"],labels:{recibido:"Recibido",aceptado:"Aceptado",preparando:"Preparando",en_camino:"En camino",entregado:"Entregado"}},
   recogida:{title:"Recogida en local",steps:["recibido","aceptado","preparando","listo_recoger","recogido"],labels:{recibido:"Recibido",aceptado:"Aceptado",preparando:"Preparando",listo_recoger:"Listo para recoger",recogido:"Recogido"}},
   encomienda:{title:"Encomienda",steps:["recibido","aceptado","costo_acordado","despachado","recibido_comprador"],labels:{recibido:"Recibido",aceptado:"Aceptado",costo_acordado:"Costo acordado",despachado:"Despachado",recibido_comprador:"Recibido por ti"}}
  };
  const commonLabels={cancelado:"Cancelado"};
  const categoryFor=status=>status==="cancelado"?"cancelados":["entregado","recogido","recibido_comprador"].includes(status)?"completados":["en_camino","listo_recoger","despachado"].includes(status)?"en-ruta":["preparando","costo_acordado"].includes(status)?"preparacion":"pendientes";
- const explanationFor=(o,status)=>{
+ 
+  const actorLabel=role=>({comprador:"Comprador",vendedor:"Tienda",repartidor:"Repartidor",admin:"Administración",sistema:"Sistema",usuario:"Usuario",historial:"Registro histórico"}[role]||"CercaSV");
+  const eventTime=value=>value?new Date(value).toLocaleString("es-SV",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"Hora original no disponible";
+  const statusEventLabels={recibido:"Pedido recibido",aceptado:"Pedido aceptado por la tienda",preparando:"Preparación iniciada",en_camino:"Pedido salió para entrega",entregado:"Entrega completada",listo_recoger:"Pedido listo para recoger",recogido:"Pedido recogido",costo_acordado:"Costo de encomienda confirmado",despachado:"Encomienda despachada",recibido_comprador:"Encomienda recibida",cancelado:"Pedido cancelado"};
+  const assignmentEventLabels={assigned:"Repartidor asignado",accepted:"Repartidor aceptó el reparto",rejected:"Repartidor rechazó el reparto",picked_up:"El pedido salió del negocio",delivered:"Entrega confirmada por el repartidor",incident:"Incidencia reportada"};
+  const renderOrderHistory=o=>{
+   const orderEvents=orderEventsByOrder.get(String(o.id))||[],assignmentEvents=assignmentEventsByOrder.get(String(o.id))||[];
+   const hasPickup=assignmentEvents.some(event=>event.new_status==="picked_up");
+   const hasDelivered=assignmentEvents.some(event=>event.new_status==="delivered");
+   const entries=[];
+   orderEvents.forEach(event=>{
+    if(event.tipo_evento==="cambio_estado"&&((event.estado_nuevo==="en_camino"&&hasPickup)||(event.estado_nuevo==="entregado"&&hasDelivered)))return;
+    const snapshot=event.tipo_evento==="foto_estado_actual";
+    const title=snapshot?"Estado al activar el historial: "+(statusEventLabels[event.estado_nuevo]||event.estado_nuevo||"Desconocido"):event.tipo_evento==="pedido_creado"?(event.estado_nuevo==="recibido"?"Pedido recibido":"Pedido registrado"):statusEventLabels[event.estado_nuevo]||event.estado_nuevo||"Cambio de estado";
+    entries.push({title,at:event.ocurrido_en,actor:snapshot?"Registro histórico":actorLabel(event.actor_rol),note:event.observacion||"",snapshot});
+   });
+   assignmentEvents.forEach(event=>{
+    const title=assignmentEventLabels[event.new_status];if(!title)return;
+    const note=[event.notes,event.new_status==="delivered"&&event.confirmation_verified?"Código de entrega validado":""].filter(Boolean).join(" · ");
+    entries.push({title,at:event.created_at,actor:["rejected","accepted","picked_up","delivered","incident"].includes(event.new_status)?"Repartidor":event.actor_id?"Tienda / sistema":"Sistema",note,snapshot:false});
+   });
+   entries.sort((a,b)=>{
+    if(!a.at&&!b.at)return 0;
+    if(!a.at)return 1;
+    if(!b.at)return -1;
+    return new Date(a.at)-new Date(b.at);
+   });
+   if(!entries.length)return '<details class="buyer-order-history"><summary>Historial de actividad <span>Disponible conforme avance el pedido</span></summary><p class="buyer-order-history-empty">Los cambios de estado aparecerán aquí.</p></details>';
+   return '<details class="buyer-order-history"><summary>Historial de actividad <span>'+entries.length+' registro(s)</span></summary><ol class="buyer-order-history-list">'+entries.map(entry=>'<li class="'+(entry.snapshot?"is-snapshot":"")+'"><span class="buyer-order-history-marker" aria-hidden="true"></span><div class="buyer-order-history-copy"><b>'+esc(entry.title)+'</b><small>'+esc(eventTime(entry.at))+' · '+esc(entry.actor)+'</small>'+(entry.note?'<p>'+esc(entry.note)+'</p>':"")+'</div></li>').join("")+'</ol></details>';
+  };
+const explanationFor=(o,status)=>{
   const messages={
    recibido:"La tienda recibió tu pedido y debe revisarlo.",
    aceptado:"La tienda aceptó tu compra. Pronto comenzará a prepararla.",
@@ -58,9 +108,16 @@
   const receiptLabel=o.metodo_entrega==="recogida"?"Confirmar que recogí mi pedido":"Confirmar que recibí mi encomienda";
   const details=(o.detalle_pedido||[]).map(d=>'<span>'+esc(d.nombre_producto)+' × '+formatQuantity(d.cantidad,d.unidad_medida)+'</span>').join("");
   const storeName=o.negocios?.nombre||"Tienda local";
-  const created=o.creado_en?new Date(o.creado_en).toLocaleString("es-SV",{dateStyle:"medium",timeStyle:"short"}):"Fecha no disponible";
+  
+   const deliveryAddress=[o.direccion_texto,o.colonia,o.municipio,o.departamento].filter(Boolean).join(", ");
+   const deliveryInfo=method.title==="Recogida en local"
+    ?'<div class="buyer-order-recipient-line"><span>Recoge:</span><b>'+esc(o.nombre_receptor||"Persona autorizada")+'</b></div>'
+    :'<section class="buyer-order-recipient"><div><small>Recibe</small><b>'+esc(o.nombre_receptor||"No indicado")+'</b></div><div><small>Contacto</small><b>'+(o.telefono_receptor?esc(o.telefono_receptor):"No registrado")+'</b></div><details class="buyer-order-address"><summary>Ver dirección y referencias</summary><p>'+esc(deliveryAddress||"Dirección no disponible")+'</p>'+(o.referencias?'<small>Referencia: '+esc(o.referencias)+'</small>':"")+(o.notas_comprador?'<small>Nota: '+esc(o.notas_comprador)+'</small>':"")+'</details></section>';
+   const historyHtml=renderOrderHistory(o);
+
+   const created=o.creado_en?new Date(o.creado_en).toLocaleString("es-SV",{dateStyle:"medium",timeStyle:"short"}):"Fecha no disponible";
   const searchText=[o.id,storeName,...(o.detalle_pedido||[]).map(d=>d.nombre_producto)].join(" ").toLocaleLowerCase("es");
-  return '<article class="order-card buyer-order buyer-order-enhanced" data-order-category="'+category+'" data-order-search="'+esc(searchText)+'"><header class="buyer-order-head"><div><small>COMPRA · '+esc(created)+'</small><b>Pedido #'+esc(String(o.id).slice(0,8).toUpperCase())+'</b></div><span class="status status-'+category+'">'+esc(statusLabel)+'</span></header><div class="buyer-order-summary"><div><b>'+esc(storeName)+'</b><small>'+method.title+'</small></div><strong>'+money(o.total)+'</strong></div><p class="buyer-order-explanation">'+esc(explanationFor(o,status))+'</p>'+trackingPanel+parcelInfo+progress+'<details class="buyer-order-details"><summary>Ver productos y detalles <span>'+((o.detalle_pedido||[]).length)+' artículo(s)</span></summary><div class="buyer-order-products">'+(details||'<span>Sin detalle de productos disponible.</span>')+'</div><div class="buyer-order-costs"><span>Productos <b>'+money(o.subtotal)+'</b></span><span>Envío <b>'+money(o.costo_envio)+'</b></span><span>Total <b>'+money(o.total)+'</b></span></div></details><div class="buyer-order-actions">'+(o.estado_envio==="pendiente_confirmacion"&&o.metodo_entrega==="encomienda"?'<button class="btn btn-primary" data-confirm-parcel="'+esc(o.id)+'">Aceptar costo de encomienda</button>':"")+(confirmReceipt?'<button class="btn btn-primary" data-confirm-receipt="'+esc(o.id)+'">'+receiptLabel+'</button>':"")+(status==="recibido"?'<button class="btn btn-outline" data-cancel="'+esc(o.id)+'">Cancelar pedido</button>':"")+'</div></article>';
+  return '<article class="order-card buyer-order buyer-order-enhanced" data-order-category="'+category+'" data-order-search="'+esc(searchText)+'"><header class="buyer-order-head"><div><small>PEDIDO · '+esc(created)+'</small><b>Pedido #'+esc(String(o.id).slice(0,8).toUpperCase())+'</b></div><span class="status status-'+category+'">'+esc(statusLabel)+'</span></header><div class="buyer-order-summary"><div><b>'+esc(storeName)+'</b><small>'+method.title+'</small></div><strong>'+money(o.total)+'</strong></div>'+deliveryInfo+'<p class="buyer-order-explanation">'+esc(explanationFor(o,status))+'</p>'+trackingPanel+parcelInfo+progress+historyHtml+'<details class="buyer-order-details"><summary>Ver productos y detalles <span>'+((o.detalle_pedido||[]).length)+' artículo(s)</span></summary><div class="buyer-order-products">'+(details||'<span>Sin detalle de productos disponible.</span>')+'</div><div class="buyer-order-costs"><span>Productos <b>'+money(o.subtotal)+'</b></span><span>Envío <b>'+money(o.costo_envio)+'</b></span><span>Total <b>'+money(o.total)+'</b></span></div></details><div class="buyer-order-actions">'+(o.estado_envio==="pendiente_confirmacion"&&o.metodo_entrega==="encomienda"?'<button class="btn btn-primary" data-confirm-parcel="'+esc(o.id)+'">Aceptar costo de encomienda</button>':"")+(confirmReceipt?'<button class="btn btn-primary" data-confirm-receipt="'+esc(o.id)+'">'+receiptLabel+'</button>':"")+(status==="recibido"?'<button class="btn btn-outline" data-cancel="'+esc(o.id)+'">Cancelar pedido</button>':"")+'</div></article>';
  };
  const counts={todos:orders.length,pendientes:0,preparacion:0,"en-ruta":0,completados:0,cancelados:0};
  orders.forEach(o=>counts[categoryFor(String(o.estado||"recibido"))]++);
