@@ -10404,3 +10404,223 @@ body.orders-page-mode>header .search{
 body.orders-page-mode>header #cartBtn{
   display:none!important;
 }
+
+
+/* CercaSV · Pedidos · prueba visual 01: Hero y contadores */
+body.orders-page-mode #pageScreen .buyer-orders-page-intro{
+  position:relative;
+  min-height:138px;
+  padding:25px 30px 24px 34px;
+  margin-bottom:18px;
+  border:1px solid #DCE7DC;
+  border-radius:20px;
+  background:linear-gradient(112deg,#F0F6EF 0%,#F8F7EF 58%,#FCFBF6 100%);
+  box-shadow:0 8px 22px rgba(25,67,46,.055),inset 4px 0 0 #176B55;
+}
+body.orders-page-mode #pageScreen .buyer-orders-page-copy>span{
+  margin-bottom:8px;
+  color:#9A8545;
+  font-size:10px;
+  letter-spacing:1.45px;
+}
+body.orders-page-mode #pageScreen .buyer-orders-page-copy h1{
+  margin-bottom:7px;
+  color:#164B37;
+  font-size:clamp(29px,3.2vw,35px);
+  font-weight:900;
+  letter-spacing:-1px;
+}
+body.orders-page-mode #pageScreen .buyer-orders-page-copy p{
+  max-width:64ch;
+  color:#5F7166;
+  font-size:13px;
+  line-height:1.55;
+}
+body.orders-page-mode #pageScreen .buyer-orders-page-symbol{
+  flex-basis:62px;
+  width:62px;
+  height:62px;
+  border:1px solid #D6E4D6;
+  border-radius:18px;
+  background:linear-gradient(145deg,#FFFFFF 0%,#EAF3E9 100%);
+  color:#176B55;
+  font-size:29px;
+  box-shadow:0 5px 13px rgba(25,67,46,.07);
+}
+body.orders-page-mode #pageScreen .buyer-order-stats{
+  width:100%;
+  max-width:1040px;
+  gap:14px;
+  margin:0 auto 20px;
+}
+body.orders-page-mode #pageScreen .buyer-order-stats button{
+  position:relative;
+  display:flex;
+  min-height:88px;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  overflow:hidden;
+  padding:13px 12px;
+  border:1px solid #E0E7DF;
+  border-radius:17px;
+  background:linear-gradient(180deg,#FFFFFF 0%,#FBFCFA 100%);
+  color:#647269;
+  box-shadow:0 4px 13px rgba(25,67,46,.035);
+  transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease;
+}
+body.orders-page-mode #pageScreen .buyer-order-stats button::before{
+  position:absolute;
+  top:0;
+  left:18px;
+  right:18px;
+  height:3px;
+  border-radius:0 0 4px 4px;
+  background:#DCE7DC;
+  content:"";
+}
+body.orders-page-mode #pageScreen .buyer-order-stats button strong{
+  color:#174B38;
+  font-size:clamp(30px,3vw,35px);
+  font-weight:900;
+  line-height:1;
+  letter-spacing:-.8px;
+}
+body.orders-page-mode #pageScreen .buyer-order-stats button span{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  color:#67756B;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.1px;
+}
+body.orders-page-mode #pageScreen .buyer-order-stats button span::before{
+  width:7px;
+  height:7px;
+  flex:0 0 7px;
+  border-radius:50%;
+  background:#A8B7A9;
+  content:"";
+}
+body.orders-page-mode #pageScreen .buyer-order-stats button:nth-child(1) span::before{background:#2D8B62}
+body.orders-page-mode #pageScreen .buyer-order-stats button:nth-child(2) span::before{background:#66899A}
+body.orders-page-mode #pageScreen .buyer-order-stats button:nth-child(3) span::before{background:#BF8373}
+body.orders-page-mode #pageScreen .buyer-order-stats button[aria-pressed="true"]{
+  border:1.5px solid #267451;
+  background:linear-gradient(180deg,#F1F7F0 0%,#E8F2E8 100%);
+  box-shadow:0 6px 17px rgba(32,94,62,.09),inset 0 0 0 1px rgba(38,116,81,.08);
+}
+body.orders-page-mode #pageScreen .buyer-order-stats button[aria-pressed="true"]::before{
+  background:#267451;
+}
+body.orders-page-mode #pageScreen .buyer-order-stats button:hover{
+  border-color:#AFCBB5;
+  box-shadow:0 7px 17px rgba(25,67,46,.075);
+  transform:translateY(-1px);
+}
+body.orders-page-mode #pageScreen .buyer-order-stats button[aria-pressed="true"]:hover{
+  border-color:#267451;
+}
+@media(max-width:760px){
+  body.orders-page-mode #pageScreen .buyer-orders-page-intro{
+    min-height:0;
+    padding:19px 17px 19px 20px;
+    margin:0 14px 15px;
+    border-radius:17px;
+    box-shadow:0 5px 16px rgba(25,67,46,.045),inset 3px 0 0 #176B55;
+  }
+  body.orders-page-mode #pageScreen .buyer-orders-page-copy>span{
+    margin-bottom:6px;
+    font-size:9px;
+    letter-spacing:1.2px;
+  }
+  body.orders-page-mode #pageScreen .buyer-orders-page-copy h1{
+    margin-bottom:6px;
+    font-size:26px;
+    letter-spacing:-.7px;
+  }
+  body.orders-page-mode #pageScreen .buyer-orders-page-copy p{
+    font-size:12px;
+    line-height:1.5;
+  }
+  body.orders-page-mode #pageScreen .buyer-orders-page-symbol{
+    flex-basis:46px;
+    width:46px;
+    height:46px;
+    border-radius:14px;
+    font-size:22px;
+  }
+  body.orders-page-mode #pageScreen .buyer-order-stats{
+    gap:8px;
+    margin:0 14px 16px;
+    width:auto;
+  }
+  body.orders-page-mode #pageScreen .buyer-order-stats button{
+    min-height:78px;
+    gap:5px;
+    padding:10px 5px;
+    border-radius:14px;
+  }
+  body.orders-page-mode #pageScreen .buyer-order-stats button::before{
+    left:12px;
+    right:12px;
+  }
+  body.orders-page-mode #pageScreen .buyer-order-stats button strong{
+    font-size:27px;
+  }
+  body.orders-page-mode #pageScreen .buyer-order-stats button span{
+    gap:5px;
+    font-size:10px;
+  }
+}
+@media(max-width:370px){
+  body.orders-page-mode #pageScreen .buyer-orders-page-intro{
+    margin-left:12px;
+    margin-right:12px;
+    padding:16px 13px 16px 16px;
+  }
+  body.orders-page-mode #pageScreen .buyer-orders-page-symbol{display:none}
+  body.orders-page-mode #pageScreen .buyer-order-stats{
+    gap:6px;
+    margin-left:12px;
+    margin-right:12px;
+  }
+  body.orders-page-mode #pageScreen .buyer-order-stats button{
+    min-height:74px;
+    padding-inline:3px;
+  }
+  body.orders-page-mode #pageScreen .buyer-order-stats button strong{font-size:25px}
+  body.orders-page-mode #pageScreen .buyer-order-stats button span{font-size:9px}
+}
+[data-theme="dark"] body.orders-page-mode #pageScreen .buyer-orders-page-intro{
+  border-color:#3A5541;
+  background:linear-gradient(112deg,#1B3024 0%,#202C24 58%,#252C25 100%);
+  box-shadow:inset 4px 0 0 #438466;
+}
+[data-theme="dark"] body.orders-page-mode #pageScreen .buyer-orders-page-copy>span{color:#D0BC79}
+[data-theme="dark"] body.orders-page-mode #pageScreen .buyer-orders-page-copy h1{color:#E9F3E9}
+[data-theme="dark"] body.orders-page-mode #pageScreen .buyer-orders-page-copy p{color:#BDCCBE}
+[data-theme="dark"] body.orders-page-mode #pageScreen .buyer-orders-page-symbol{
+  border-color:#405C49;
+  background:linear-gradient(145deg,#263B2D 0%,#1C2C22 100%);
+  color:#B9D5BC;
+  box-shadow:none;
+}
+[data-theme="dark"] body.orders-page-mode #pageScreen .buyer-order-stats button{
+  border-color:#344A3C;
+  background:linear-gradient(180deg,#1C2C22 0%,#17251F 100%);
+  color:#BDCCBE;
+  box-shadow:none;
+}
+[data-theme="dark"] body.orders-page-mode #pageScreen .buyer-order-stats button strong{color:#E7F2E7}
+[data-theme="dark"] body.orders-page-mode #pageScreen .buyer-order-stats button span{color:#BDCCBE}
+[data-theme="dark"] body.orders-page-mode #pageScreen .buyer-order-stats button[aria-pressed="true"]{
+  border-color:#638A70;
+  background:linear-gradient(180deg,#294533 0%,#22392B 100%);
+}
+@media(prefers-reduced-motion:reduce){
+  body.orders-page-mode #pageScreen .buyer-order-stats button{transition:none}
+  body.orders-page-mode #pageScreen .buyer-order-stats button:hover{transform:none}
+}
