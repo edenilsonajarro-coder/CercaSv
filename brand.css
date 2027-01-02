@@ -10778,3 +10778,130 @@ body.orders-page-mode #pageScreen .buyer-order-stats button[aria-pressed="true"]
 @media(prefers-reduced-motion:reduce){
   body.orders-page-mode #pageScreen .buyer-order-stats button{transition:none}
 }
+
+
+/* CercaSV · Pedidos · icono SVG propio y Hero refinado */
+body.orders-page-mode #pageScreen .buyer-orders-page-intro{
+  min-height:142px;
+  padding:25px 30px 24px 35px;
+  border-color:#D7E5D9;
+  border-radius:21px;
+  background:
+    radial-gradient(circle at 94% 12%,rgba(215,235,218,.5) 0,rgba(215,235,218,0) 25%),
+    linear-gradient(112deg,#F0F6EF 0%,#F8F8F1 60%,#FCFBF6 100%);
+  box-shadow:0 8px 22px rgba(25,67,46,.05),inset 4px 0 0 #176B55;
+}
+body.orders-page-mode #pageScreen .buyer-orders-page-copy>span{
+  margin-bottom:9px;
+  color:#958044;
+  font-size:10px;
+  letter-spacing:1.5px;
+}
+body.orders-page-mode #pageScreen .buyer-orders-page-copy h1{
+  margin-bottom:8px;
+  font-size:clamp(30px,3.2vw,36px);
+  letter-spacing:-1.05px;
+}
+body.orders-page-mode #pageScreen .buyer-orders-page-copy p{
+  max-width:62ch;
+  font-size:13px;
+  line-height:1.6;
+}
+body.orders-page-mode #pageScreen .buyer-orders-page-symbol{
+  position:relative;
+  display:grid;
+  flex:0 0 76px;
+  width:76px;
+  height:76px;
+  place-items:center;
+  margin-right:2px;
+  border:1px solid #D5E6D8;
+  border-radius:21px;
+  background:linear-gradient(145deg,#FFFFFF 0%,#EAF4EB 100%);
+  box-shadow:0 8px 18px rgba(28,86,57,.075),inset 0 1px 0 rgba(255,255,255,.95);
+}
+body.orders-page-mode #pageScreen .buyer-orders-page-symbol::before{
+  position:absolute;
+  inset:7px;
+  border:1px solid rgba(89,144,105,.12);
+  border-radius:15px;
+  content:"";
+  pointer-events:none;
+}
+body.orders-page-mode #pageScreen .buyer-orders-page-svg{
+  position:relative;
+  z-index:1;
+  display:block;
+  width:58px;
+  height:58px;
+  overflow:visible;
+}
+@media(max-width:760px){
+  body.orders-page-mode #pageScreen .buyer-orders-page-intro{
+    min-height:0;
+    padding:16px 15px 16px 18px;
+    border-radius:16px;
+  }
+  body.orders-page-mode #pageScreen .buyer-orders-page-copy h1{
+    font-size:25px;
+    letter-spacing:-.65px;
+  }
+  body.orders-page-mode #pageScreen .buyer-orders-page-copy>span{
+    font-size:8px;
+    letter-spacing:1.2px;
+  }
+  body.orders-page-mode #pageScreen .buyer-orders-page-copy p{
+    font-size:11px;
+    line-height:1.5;
+  }
+  body.orders-page-mode #pageScreen .buyer-orders-page-symbol{
+    flex:0 0 48px;
+    width:48px;
+    height:48px;
+    margin-top:1px;
+    border-radius:14px;
+  }
+  body.orders-page-mode #pageScreen .buyer-orders-page-symbol::before{
+    inset:4px;
+    border-radius:10px;
+  }
+  body.orders-page-mode #pageScreen .buyer-orders-page-svg{
+    width:39px;
+    height:39px;
+  }
+}
+@media(max-width:370px){
+  body.orders-page-mode #pageScreen .buyer-orders-page-symbol{
+    display:grid;
+    flex-basis:36px;
+    width:36px;
+    height:36px;
+    border-radius:11px;
+  }
+  body.orders-page-mode #pageScreen .buyer-orders-page-symbol::before{
+    inset:3px;
+    border-radius:8px;
+  }
+  body.orders-page-mode #pageScreen .buyer-orders-page-svg{
+    width:30px;
+    height:30px;
+  }
+}
+[data-theme="dark"] body.orders-page-mode #pageScreen .buyer-orders-page-intro{
+  border-color:#3B5844;
+  background:
+    radial-gradient(circle at 94% 12%,rgba(67,115,77,.16) 0,rgba(67,115,77,0) 25%),
+    linear-gradient(112deg,#1B3024 0%,#202C24 60%,#252C25 100%);
+}
+[data-theme="dark"] body.orders-page-mode #pageScreen .buyer-orders-page-symbol{
+  border-color:#45644D;
+  background:linear-gradient(145deg,#2B4332 0%,#1E3024 100%);
+  box-shadow:0 7px 16px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.05);
+}
+[data-theme="dark"] body.orders-page-mode #pageScreen .buyer-orders-page-symbol::before{
+  border-color:rgba(169,205,174,.13);
+}
+[data-theme="dark"] body.orders-page-mode #pageScreen .buyer-orders-page-svg path:first-child{fill:#E5F0E6;stroke:#86B895}
+[data-theme="dark"] body.orders-page-mode #pageScreen .buyer-orders-page-svg path:not(:first-child){stroke:#6F9B7C}
+[data-theme="dark"] body.orders-page-mode #pageScreen .buyer-orders-page-svg circle{fill:#D7EBDD;stroke:#86B895}
+[data-theme="dark"] body.orders-page-mode #pageScreen .buyer-orders-page-svg path:last-child{stroke:#286647}
