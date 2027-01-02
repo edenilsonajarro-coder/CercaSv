@@ -13,7 +13,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let notificationChannel=null,notificationUserId=null,notificationUnread=0,accountFavoriteIds=new Set();
 const workspaceState=window.CercaSvWorkspaceState;
 const WORKSPACE_STATE_KEY=workspaceState.key;
-const savedWorkspaceState=workspaceState.read();
+let savedWorkspaceState=workspaceState.read();
 const WORKSPACE_TABS=workspaceState.tabs;
 let activeWorkspace=workspaceState.normalizeWorkspace(savedWorkspaceState.workspace);
 let activeWorkspaceTab=workspaceState.normalizeTab(activeWorkspace,savedWorkspaceState.tab);
@@ -638,20 +638,69 @@ async function courierPanel(){
   .subscribe(status=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Courier deliveries Realtime:",status)});
 }
 
-function persistWorkspaceState(){workspaceState.save({workspace:activeWorkspace,tab:activeWorkspaceTab,businessSection:activeBusinessSection})}
+function persistWorkspaceState(){
+ if(!user?.id)return false;
+ const state={workspace:activeWorkspace,tab:activeWorkspaceTab,businessSection:activeBusinessSection,userId:user.id,businessId:localStorage.getItem("cercasv_active_business")||null};
+ savedWorkspaceState=state;
+ return workspaceState.save(state);
+}
 function workspaceAllowed(workspace){return workspaceState.workspaceAllowed(workspace,Boolean(user),hasRole)}
 function defaultWorkspaceForUser(){return workspaceState.defaultWorkspace(hasRole)}
 async function restoreSavedWorkspace(){
  if(!workspaceRestorePending||!profileLoaded)return;
- workspaceRestorePending=false;
  try{
-  if(!user){activeWorkspace="comprador";activeWorkspaceTab="inicio";activeBusinessSection="inicio";showPage("home");renderWorkspaceNav();persistWorkspaceState();return}
-  if(!workspaceAllowed(activeWorkspace)){activeWorkspace=defaultWorkspaceForUser();activeWorkspaceTab=WORKSPACE_TABS[activeWorkspace][0]}
+  /* Sin sesión se muestra Comprador, pero no se destruye el último espacio
+     autenticado. La restauración queda pendiente para cuando la sesión esté lista. */
+  if(!user){
+   activeWorkspace="comprador";activeWorkspaceTab="inicio";activeBusinessSection="inicio";
+   showPage("home");renderWorkspaceNav();return;
+  }
+  workspaceRestorePending=false;
+  savedWorkspaceState=workspaceState.read();
+  const sameUser=!savedWorkspaceState.userId||savedWorkspaceState.userId===user.id;
+  if(!sameUser){
+   savedWorkspaceState={};
+   localStorage.removeItem("cercasv_active_business");
+   activeWorkspace=defaultWorkspaceForUser();
+   activeWorkspaceTab=WORKSPACE_TABS[activeWorkspace][0];
+   activeBusinessSection="inicio";
+  }else{
+   activeWorkspace=workspaceState.normalizeWorkspace(savedWorkspaceState.workspace);
+   activeWorkspaceTab=workspaceState.normalizeTab(activeWorkspace,savedWorkspaceState.tab);
+   activeBusinessSection=workspaceState.normalizeBusinessSection(savedWorkspaceState.businessSection);
+   if(savedWorkspaceState.businessId)localStorage.setItem("cercasv_active_business",savedWorkspaceState.businessId);
+  }
+  let sellerAccessAllowed=false;
+  if(activeWorkspace==="vendedor"&&!workspaceAllowed("vendedor")){
+   try{const businesses=await getAccessibleBusinesses();sellerAccessAllowed=Array.isArray(businesses)&&businesses.length>0}
+   catch(error){console.warn("Restore seller workspace access:",error)}
+  }
+  if(!workspaceAllowed(activeWorkspace)&&!(activeWorkspace==="vendedor"&&sellerAccessAllowed)){
+   activeWorkspace=defaultWorkspaceForUser();
+   activeWorkspaceTab=WORKSPACE_TABS[activeWorkspace][0];
+   activeBusinessSection="inicio";
+  }
   if(!WORKSPACE_TABS[activeWorkspace]?.includes(activeWorkspaceTab))activeWorkspaceTab=WORKSPACE_TABS[activeWorkspace][0];
-  if(activeWorkspace==="vendedor"){activeBusinessSection=allowedBusinessSection(savedWorkspaceState.businessSection||activeWorkspaceTab);activeWorkspaceTab=activeBusinessSection;showPage("business");renderWorkspaceNav()}
-  else if(activeWorkspace==="admin"){renderWorkspaceNav();if(activeWorkspaceTab==="cuenta")showPage("account");else{const tab={negocios:"shops",productos:"products",pedidos:"orders",usuarios:"users",cuentas:"accounts",repartidores:"riders",recuperaciones:"recovery",cobertura:"coverage",cuenta:"account"}[activeWorkspaceTab]||"shops";await adminPanel(tab)}}
-  else if(activeWorkspace==="repartidor"){renderWorkspaceNav();if(activeWorkspaceTab==="cuenta")showPage("account");else await courierPanel()}
-  else{renderWorkspaceNav();if(activeWorkspaceTab==="pedidos")showPage("orders");else if(activeWorkspaceTab==="cuenta")showPage("account");else showPage("home")}
+  if(activeWorkspace==="vendedor"){
+   activeBusinessSection=allowedBusinessSection(savedWorkspaceState.businessSection||activeWorkspaceTab);
+   activeWorkspaceTab=activeBusinessSection;
+   renderWorkspaceNav();showPage("business");
+  }else if(activeWorkspace==="admin"){
+   renderWorkspaceNav();
+   if(activeWorkspaceTab==="cuenta")showPage("account");
+   else{
+    const tab={negocios:"shops",productos:"products",pedidos:"orders",usuarios:"users",cuentas:"accounts",repartidores:"riders",recuperaciones:"recovery",cobertura:"coverage",cuenta:"account"}[activeWorkspaceTab]||"shops";
+    await adminPanel(tab);
+   }
+  }else if(activeWorkspace==="repartidor"){
+   renderWorkspaceNav();
+   if(activeWorkspaceTab==="cuenta")showPage("account");else await courierPanel();
+  }else{
+   renderWorkspaceNav();
+   if(activeWorkspaceTab==="pedidos")showPage("orders");
+   else if(activeWorkspaceTab==="cuenta")showPage("account");
+   else showPage("home");
+  }
   persistWorkspaceState();
  }finally{
   document.body.classList.remove("workspace-booting");
@@ -857,7 +906,7 @@ function updateNav(){
  }
  const cartButton=$("#cartBtn");if(cartButton)cartButton.onclick=cartModal;
  if(profileLoaded&&user&&!workspaceAllowed(activeWorkspace)){activeWorkspace=defaultWorkspaceForUser();activeWorkspaceTab=WORKSPACE_TABS[activeWorkspace][0];persistWorkspaceState()}
- if(profileLoaded&&!user){activeWorkspace="comprador";activeWorkspaceTab="inicio";activeBusinessSection="inicio";persistWorkspaceState()}
+ if(profileLoaded&&!user){activeWorkspace="comprador";activeWorkspaceTab="inicio";activeBusinessSection="inicio"}
  renderWorkspaceNav();
  updateNotificationBadge();saveCart();
 }
@@ -1220,7 +1269,7 @@ const towns=["Ilobasco","Sensuntepeque","Tejutepeque","Dolores","Guacotecti","Ci
 renderStandaloneSubpage("Solicitar tienda",'<form id="shopForm" class="form-grid"><label>Nombre del negocio<input name="nombre" required maxlength="100"></label><label>Descripción<textarea name="descripcion" maxlength="600"></textarea></label><label>Categoría<select name="categoria" required><option value="">Selecciona categoría</option>'+["Tecnología","Ropa y calzado","Hogar","Comida","Belleza","Artesanías","Hobbies y más","Otros"].map(x=>'<option>'+x+'</option>').join("")+'</select></label><label>Departamento<select name="departamento" required>'+deps.map(x=>'<option '+(x==="Cabañas"?"selected":"disabled")+'>'+x+'</option>').join("")+'</select><small>Prueba piloto: Cabañas está habilitado por ahora.</small></label><label>Municipio<select name="municipio" required>'+towns.map(x=>'<option>'+x+'</option>').join("")+'</select></label><label>Teléfono de contacto<input name="telefono" type="tel" required></label><label>Dirección escrita del local<input name="direccion_texto" maxlength="300" placeholder="Calle, avenida, local o punto de referencia" required></label><label>Horario de atención<textarea name="horario_atencion" maxlength="500" required placeholder="Ej. Lunes a sábado, 7:00 a. m. a 5:00 p. m."></textarea></label><fieldset class="delivery-method-choices"><legend>Métodos de entrega disponibles</legend><label><input type="checkbox" name="metodos" value="recogida" checked> Recogida en local</label><label><input type="checkbox" name="metodos" value="delivery" checked> Delivery</label><label><input type="checkbox" name="metodos" value="encomienda"> Envío por encomienda</label><small>El costo de encomienda lo indicarás al preparar cada pedido.</small></fieldset><label>Ubicación del negocio</label><div id="shopMap" style="height:240px;border-radius:12px;overflow:hidden"></div><button type="button" class="btn btn-outline" id="shopUseLocation">Usar mi ubicación actual</button><small id="shopLocationStatus">Toca el mapa para marcar el local o usa la ubicación actual. No se guardará una ubicación aproximada por defecto.</small><button class="btn btn-primary">Enviar solicitud</button></form>');
 const getShopPoint=mountBusinessLocationPicker("shopMap","shopUseLocation","shopLocationStatus");
 $("#shopForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);if(!f.getAll("metodos").length){notify("Selecciona al menos un método de entrega.");return}const point=getShopPoint();if(!point){notify("Marca la ubicación exacta del negocio en el mapa o usa tu ubicación actual.");return}const payload={propietario_id:user.id,nombre:f.get("nombre"),descripcion:f.get("descripcion"),categoria:f.get("categoria"),departamento:f.get("departamento"),municipio:f.get("municipio"),latitud:point.lat,longitud:point.lng,telefono:f.get("telefono"),direccion_texto:f.get("direccion_texto").trim(),horario_atencion:f.get("horario_atencion").trim(),modalidad_atencion:(f.getAll("metodos").includes("delivery")&&f.getAll("metodos").includes("recogida")?"ambas":f.getAll("metodos").includes("delivery")?"delivery":"recogida"),metodos_entrega:f.getAll("metodos"),estado:"pendiente"};const {error}=await db.from("negocios").insert(payload);if(error){notify("No se pudo enviar: "+error.message);return}notify("Solicitud enviada para revisión");renderStandaloneSubpage("Solicitud enviada",'<div class="account-info-panel"><b>Tu solicitud fue recibida.</b><p>Está pendiente de revisión. Podrás consultar el estado desde Mi perfil.</p><button type="button" class="btn btn-primary" id="shopRequestBack">Volver a Mi perfil</button></div>',screen=>screen.querySelector("#shopRequestBack")?.addEventListener("click",()=>showPage("account")))};
-return}if(shop.estado!=="aprobado"){const statusLabels={pendiente:"Pendiente de revisión",requiere_correccion:"Necesita correcciones",rechazado:"Rechazo definitivo",suspendido:"Suspendida"};const statusText=statusLabels[String(shop.estado||"").toLowerCase()]||String(shop.estado||"En revisión");renderStandaloneSubpage("Solicitud de tienda",'<div class="rider-status-card shop-request-status"><div class="rider-status-icon">🏪</div><h3>'+esc(statusText)+'</h3><p>'+esc(shop.estado==="requiere_correccion"?"Revisa el motivo y las observaciones, corrige los datos y reenvía la solicitud. Puedes hacerlo de inmediato.":shop.estado==="rechazado"?"La solicitud fue rechazada definitivamente. Si consideras que existe un error, contacta con soporte.":"Tu solicitud está registrada. Administración revisará la información.")+'</p>'+(shop.revision_motivo?'<div class="rider-admin-note"><b>Motivo</b><p>'+esc(shop.revision_motivo)+'</p></div>':'')+(shop.revision_observaciones?'<div class="rider-admin-note"><b>Observaciones</b><p>'+esc(shop.revision_observaciones)+'</p></div>':'')+'<div class="account-info-panel"><b>'+esc(shop.nombre||"Tu negocio")+'</b><p>'+esc([shop.municipio,shop.departamento].filter(Boolean).join(", "))+'</p></div>'+(shop.estado==="requiere_correccion"?'<button type="button" class="btn btn-primary" id="editShopCorrection">Corregir y reenviar</button>':'')+'<button type="button" class="btn btn-outline" id="refreshShopRequest">Actualizar estado</button></div>',screen=>{screen.querySelector("#refreshShopRequest")?.addEventListener("click",()=>sellerPanel());screen.querySelector("#editShopCorrection")?.addEventListener("click",()=>editBusinessCorrection(shop))});return}showPage("business");return}
+return}if(shop.estado==="aprobado"){activeWorkspace="vendedor";activeBusinessSection=allowedBusinessSection(activeBusinessSection);activeWorkspaceTab=activeBusinessSection;renderWorkspaceNav();persistWorkspaceState()}if(shop.estado!=="aprobado"){const statusLabels={pendiente:"Pendiente de revisión",requiere_correccion:"Necesita correcciones",rechazado:"Rechazo definitivo",suspendido:"Suspendida"};const statusText=statusLabels[String(shop.estado||"").toLowerCase()]||String(shop.estado||"En revisión");renderStandaloneSubpage("Solicitud de tienda",'<div class="rider-status-card shop-request-status"><div class="rider-status-icon">🏪</div><h3>'+esc(statusText)+'</h3><p>'+esc(shop.estado==="requiere_correccion"?"Revisa el motivo y las observaciones, corrige los datos y reenvía la solicitud. Puedes hacerlo de inmediato.":shop.estado==="rechazado"?"La solicitud fue rechazada definitivamente. Si consideras que existe un error, contacta con soporte.":"Tu solicitud está registrada. Administración revisará la información.")+'</p>'+(shop.revision_motivo?'<div class="rider-admin-note"><b>Motivo</b><p>'+esc(shop.revision_motivo)+'</p></div>':'')+(shop.revision_observaciones?'<div class="rider-admin-note"><b>Observaciones</b><p>'+esc(shop.revision_observaciones)+'</p></div>':'')+'<div class="account-info-panel"><b>'+esc(shop.nombre||"Tu negocio")+'</b><p>'+esc([shop.municipio,shop.departamento].filter(Boolean).join(", "))+'</p></div>'+(shop.estado==="requiere_correccion"?'<button type="button" class="btn btn-primary" id="editShopCorrection">Corregir y reenviar</button>':'')+'<button type="button" class="btn btn-outline" id="refreshShopRequest">Actualizar estado</button></div>',screen=>{screen.querySelector("#refreshShopRequest")?.addEventListener("click",()=>sellerPanel());screen.querySelector("#editShopCorrection")?.addEventListener("click",()=>editBusinessCorrection(shop))});return}showPage("business");return}
 
 async function compressProductImage(file){return window.CercaSvSellerCatalog.compressProductImage(file)}
 function productStoragePath(url){return window.CercaSvSellerCatalog.productStoragePath(url)}
@@ -1315,6 +1364,7 @@ async function sellerOrders(shop,options={}){return window.CercaSvSellerOrders.c
 const searchInput=$("#searchInput"),clearSearchButton=$("#clearSearch");function syncSearchClear(){if(clearSearchButton)clearSearchButton.hidden=!String(searchInput?.value||"").length}if(searchInput){searchInput.addEventListener("input",()=>{syncSearchClear();scheduleCatalogFilter()});syncSearchClear()}if(clearSearchButton)clearSearchButton.addEventListener("click",()=>{if(!searchInput)return;searchInput.value="";syncSearchClear();searchInput.focus();filter();loadFeaturedStores()});
 $("#cartBtn")?.addEventListener("click",cartModal);$("#loginBtn")?.addEventListener("click",()=>user?accountMenu():authModal());$("#sellerHeroBtn")?.addEventListener("click",()=>user?workspaceSelector():authModal("registro"));$("#sellerInfoBtn")?.addEventListener("click",()=>user?workspaceSelector():authModal("registro"));$("#quickSell")?.addEventListener("click",()=>user?workspaceSelector():authModal("registro"));$("#bottomHome")?.addEventListener("click",()=>showPage("home"));$("#bottomAccount")?.addEventListener("click",()=>user?showPage("account"):authModal());$("#bottomFavorites")?.addEventListener("click",()=>showPage("favorites"));$("#bottomBusiness")?.addEventListener("click",()=>user&&hasRole("vendedor")?showPage("business"):notify("El apartado Negocio requiere el rol vendedor."));$("#bottomAdmin")?.addEventListener("click",()=>user&&hasRole("admin")?adminPanel():notify("Acceso exclusivo de administrador."));$("#locationBtn")?.addEventListener("click",locationModal);$("#notificationBtn")?.addEventListener("click",notificationModal);saveCart();handlePasswordRecovery().catch(error=>{console.error("Password recovery initialization:",error);notify("No se pudo verificar el enlace de recuperación.")});db.auth.onAuthStateChange((_event,session)=>{const nextUser=session?.user||null;if(user?.id&&user.id!==nextUser?.id)stopBuyerOrdersRealtime();user=nextUser;profile=null;profileLoaded=!nextUser;authRefreshVersion++;updateNav();const expectedUserId=nextUser?.id||null;setTimeout(()=>{if((user?.id||null)!==expectedUserId)return;if(expectedUserId)refreshAuth().catch(error=>console.error('Deferred auth refresh:',error));else watchNotifications()},0)});Promise.all([refreshAuth(),load()]).then(()=>{const failure=$("#appFailure");if(failure&&failure.textContent.startsWith("CercaSV está tardando en iniciar.")){failure.textContent="";failure.style.display="none"}}).catch(error=>{console.error("App initialization:",error);document.body.classList.remove("workspace-booting");const failure=$("#appFailure");if(failure){failure.textContent="CercaSV no pudo completar el inicio. Comprueba tu conexión y recarga la página.";failure.style.display="block"}notify("No se pudo iniciar CercaSV. Recarga e intenta nuevamente.")});
 
+window.addEventListener("pagehide",()=>persistWorkspaceState());
 function favoritesModal(){showPage("favorites")}
 function ordersModal(){showPage("orders")}
 function locationModal(){
