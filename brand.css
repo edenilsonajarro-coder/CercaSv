@@ -10220,3 +10220,12 @@ body:has(.buyer-discovery-hero) main.wrap>.featured-stores-section{
     gap:14px;
   }
 }
+
+
+/* CercaSV · Android: evitar duplicar Mi perfil en la línea del logotipo.
+   El acceso principal permanece en la navegación inferior. */
+@media (max-width:760px){
+  header #loginBtn.is-profile-shortcut{
+    display:none!important;
+  }
+}
