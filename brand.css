@@ -11225,3 +11225,200 @@ body.orders-page-mode #pageScreen .buyer-order-history-empty{
 [data-theme="dark"] body.orders-page-mode #pageScreen .buyer-order-history-copy>small,
 [data-theme="dark"] body.orders-page-mode #pageScreen .buyer-order-history-copy>p,
 [data-theme="dark"] body.orders-page-mode #pageScreen .buyer-order-history-empty{color:#BDCCBE}
+
+
+/* CercaSV · Mi perfil · escritorio: identidad clara y tarjeta de cuenta */
+@media(min-width:761px){
+  body.profile-mode #pageScreen .profile-hero{
+    position:relative;
+    isolation:isolate;
+    overflow:hidden;
+    display:grid;
+    gap:17px;
+    margin:8px 0 25px;
+    padding:25px 27px 22px;
+    border:1px solid #DCE8DD;
+    border-radius:22px;
+    background:
+      radial-gradient(circle at 94% 4%,rgba(210,232,211,.72) 0,rgba(210,232,211,0) 27%),
+      linear-gradient(112deg,#EEF5ED 0%,#F7F7F0 57%,#FBFAF4 100%);
+    color:#173E2E;
+    box-shadow:0 8px 24px rgba(25,67,46,.055),inset 4px 0 0 #236B4D;
+  }
+  body.profile-mode #pageScreen .profile-hero::after{
+    position:absolute;
+    z-index:-1;
+    right:-76px;
+    bottom:-142px;
+    width:300px;
+    height:300px;
+    border:1px solid rgba(57,119,77,.10);
+    border-radius:50%;
+    box-shadow:0 0 0 24px rgba(57,119,77,.025),0 0 0 50px rgba(57,119,77,.018);
+    content:"";
+    pointer-events:none;
+  }
+  body.profile-mode #pageScreen .profile-hero-title{
+    position:relative;
+    z-index:1;
+    gap:5px;
+    margin:0;
+  }
+  body.profile-mode #pageScreen .profile-hero-title span{
+    color:#174B38;
+    font-size:29px;
+    line-height:1.1;
+    letter-spacing:-.8px;
+  }
+  body.profile-mode #pageScreen .profile-hero-title small{
+    color:#65766B;
+    font-size:12px;
+    line-height:1.4;
+  }
+  body.profile-mode #pageScreen .profile-card{
+    position:relative;
+    z-index:1;
+    display:flex;
+    align-items:center;
+    gap:18px;
+    min-height:116px;
+    margin:0;
+    padding:19px 21px;
+    border:1px solid #E1EAE0;
+    border-radius:17px;
+    background:rgba(255,255,255,.94);
+    color:#193B2C;
+    box-shadow:0 5px 16px rgba(24,68,43,.045);
+  }
+  body.profile-mode #pageScreen .profile-avatar{
+    flex:0 0 76px;
+    width:76px;
+    height:76px;
+    overflow:visible;
+    border:3px solid #F0F5EF;
+    border-radius:20px;
+    background:linear-gradient(145deg,#E7F1E6,#DDEBDD);
+    color:#276448;
+    font-size:32px;
+    box-shadow:0 2px 8px rgba(27,79,49,.08);
+  }
+  body.profile-mode #pageScreen .profile-avatar>img{
+    width:100%;
+    height:100%;
+    border-radius:16px;
+    object-fit:cover;
+  }
+  body.profile-mode #pageScreen .profile-avatar button{
+    right:-7px;
+    bottom:-6px;
+    width:29px;
+    height:29px;
+    border:2px solid #FFFFFF;
+    border-radius:10px;
+    background:#E8F2E8;
+    color:#1F6849;
+    box-shadow:0 3px 8px rgba(22,65,39,.14);
+  }
+  body.profile-mode #pageScreen .profile-main{
+    gap:5px;
+  }
+  body.profile-mode #pageScreen .profile-main strong{
+    color:#183E2D;
+    font-size:20px;
+    line-height:1.2;
+    letter-spacing:-.3px;
+  }
+  body.profile-mode #pageScreen .profile-main>span{
+    color:#68766D;
+    font-size:12px;
+  }
+  body.profile-mode #pageScreen .profile-verification{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    margin-top:3px;
+    padding:5px 9px;
+    border:1px solid #D6E9D8;
+    border-radius:999px;
+    background:#EFF7EF;
+    color:#287149;
+    font-size:10px;
+    font-weight:850;
+  }
+  body.profile-mode #pageScreen .profile-phone{
+    color:#64756A;
+    font-size:11px;
+    line-height:1.35;
+  }
+  body.profile-mode #pageScreen .profile-edit{
+    min-height:42px;
+    margin-left:auto;
+    padding:0 16px;
+    border:1px solid #C9DCCB;
+    border-radius:11px;
+    background:#F5FAF4;
+    color:#20583D;
+    font-size:11px;
+    font-weight:850;
+    white-space:nowrap;
+    box-shadow:0 2px 6px rgba(23,72,42,.035);
+    transition:background .16s ease,border-color .16s ease,transform .16s ease,box-shadow .16s ease;
+  }
+  body.profile-mode #pageScreen .profile-edit:hover{
+    border-color:#9FBEA4;
+    background:#EAF4E9;
+    box-shadow:0 5px 12px rgba(23,72,42,.08);
+    transform:translateY(-1px);
+  }
+  body.profile-mode #pageScreen .profile-section h2{
+    color:#1D4432;
+  }
+  body.profile-mode #pageScreen .profile-section h2>span{
+    color:#347653;
+  }
+  body.profile-mode #pageScreen .profile-settings,
+  body.profile-mode #pageScreen .profile-shortcuts>button{
+    border-color:#E1E9E0;
+    box-shadow:0 4px 14px rgba(25,67,46,.035);
+  }
+  body.profile-mode #pageScreen .profile-shortcuts>button:hover{
+    border-color:#C6DAC8;
+    background:#FBFDFB;
+    box-shadow:0 8px 19px rgba(25,67,46,.07);
+    transform:translateY(-2px);
+  }
+  body.profile-mode #pageScreen .profile-settings button:hover{
+    background:#F7FAF6;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  body.profile-mode #pageScreen .profile-edit,
+  body.profile-mode #pageScreen .profile-shortcuts>button{transition:none}
+  body.profile-mode #pageScreen .profile-edit:hover,
+  body.profile-mode #pageScreen .profile-shortcuts>button:hover{transform:none}
+}
+[data-theme="dark"] body.profile-mode #pageScreen .profile-hero{
+  border-color:#3A5541;
+  background:
+    radial-gradient(circle at 94% 4%,rgba(67,115,77,.19) 0,rgba(67,115,77,0) 27%),
+    linear-gradient(112deg,#1B3024 0%,#202C24 57%,#252C25 100%);
+  color:#E7F2E7;
+  box-shadow:inset 4px 0 0 #438466;
+}
+[data-theme="dark"] body.profile-mode #pageScreen .profile-hero-title span{color:#E7F2E7}
+[data-theme="dark"] body.profile-mode #pageScreen .profile-hero-title small{color:#BDCCBE}
+[data-theme="dark"] body.profile-mode #pageScreen .profile-card{
+  border-color:#405A45;
+  background:#1D3024;
+  color:#E7F2E7;
+  box-shadow:none;
+}
+[data-theme="dark"] body.profile-mode #pageScreen .profile-main strong{color:#E7F2E7}
+[data-theme="dark"] body.profile-mode #pageScreen .profile-main>span,
+[data-theme="dark"] body.profile-mode #pageScreen .profile-phone{color:#BDCCBE}
+[data-theme="dark"] body.profile-mode #pageScreen .profile-edit{
+  border-color:#49674E;
+  background:#263E2C;
+  color:#D7EBD8;
+}
+[data-theme="dark"] body.profile-mode #pageScreen .profile-edit:hover{background:#304D37}
