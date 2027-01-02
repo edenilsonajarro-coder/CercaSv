@@ -9651,3 +9651,51 @@ body:not(.profile-mode) .featured-store-visit:hover{
     line-height:1;
   }
 }
+
+
+/* Ajuste fino · evitar que Avisos herede el formato de icono circular */
+@media (min-width: 761px){
+  body:has(.buyer-discovery-hero) header .nav-actions>.notification-action{
+    display:inline-flex!important;
+    width:auto!important;
+    min-width:104px!important;
+    height:46px!important;
+    min-height:46px!important;
+    flex:0 0 auto!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:8px!important;
+    padding:0 15px!important;
+    border-radius:13px!important;
+    background:#fff!important;
+    color:#123d78!important;
+  }
+  body:has(.buyer-discovery-hero) header .nav-actions>.notification-action .cs-icon{
+    display:block!important;
+    width:17px!important;
+    height:17px!important;
+    flex:0 0 17px!important;
+    stroke-width:2.1;
+  }
+  body:has(.buyer-discovery-hero) header .nav-actions>.notification-action .action-label{
+    display:inline!important;
+    font-size:13px!important;
+    font-weight:750!important;
+    line-height:1!important;
+    white-space:nowrap!important;
+  }
+  body:has(.buyer-discovery-hero) header .nav-actions>.location-action .cs-icon,
+  body:has(.buyer-discovery-hero) header .nav-actions>.cart-action .cs-icon{
+    width:17px!important;
+    height:17px!important;
+    flex:0 0 17px!important;
+  }
+  body:has(.buyer-discovery-hero) header #loginBtn,
+  body:has(.buyer-discovery-hero) header .nav-actions>.location-action,
+  body:has(.buyer-discovery-hero) header .nav-actions>.notification-action,
+  body:has(.buyer-discovery-hero) header .nav-actions>.cart-action{
+    min-height:46px!important;
+    box-sizing:border-box!important;
+    line-height:1!important;
+  }
+}
