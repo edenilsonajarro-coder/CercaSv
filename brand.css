@@ -9999,3 +9999,109 @@ body:not(.profile-mode) .featured-store-visit:hover{
     mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E")!important;
   }
 }
+
+
+/* CercaSV · Selector de espacios · estado actual claramente identificado */
+.workspace-card.workspace-current{
+  position:relative!important;
+  border-color:#78A58A!important;
+  background:linear-gradient(110deg,#EDF6EF 0%,#FFFFFF 78%)!important;
+  box-shadow:inset 4px 0 0 #39765A,0 5px 16px rgba(39,103,70,.09)!important;
+}
+.workspace-card.workspace-current .workspace-icon{
+  border-color:#C7DDCC!important;
+  background:#DCEDE0!important;
+  color:#245B3E!important;
+}
+.workspace-card.workspace-current .workspace-copy b{color:#174B34!important}
+.workspace-card.workspace-current .workspace-copy em{
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:5px!important;
+  width:max-content!important;
+  max-width:100%!important;
+  margin-top:5px!important;
+  padding:5px 9px!important;
+  border:1px solid #C9E0CE!important;
+  border-radius:999px!important;
+  background:#E4F1E6!important;
+  color:#24613F!important;
+  font-size:10px!important;
+  font-weight:850!important;
+}
+.workspace-card.workspace-current .workspace-copy em span{
+  display:inline-grid!important;
+  place-items:center!important;
+  width:14px!important;
+  height:14px!important;
+  border-radius:50%!important;
+  background:#39765A!important;
+  color:#fff!important;
+  font-size:9px!important;
+  line-height:1!important;
+}
+.workspace-card.workspace-current .workspace-arrow{color:#39765A!important;font-weight:900!important}
+
+/* Android · conservar la navegación inferior en pantallas independientes */
+@media(max-width:760px){
+  body.account-page-mode{
+    padding-bottom:calc(88px + env(safe-area-inset-bottom))!important;
+  }
+  body.account-page-mode #bottomNav.cs-bottom-nav{
+    display:grid!important;
+    position:fixed!important;
+    inset:auto 0 0!important;
+    z-index:80!important;
+    width:100%!important;
+    box-sizing:border-box!important;
+    margin:0!important;
+    padding:7px 10px calc(7px + env(safe-area-inset-bottom))!important;
+    border:0!important;
+    border-top:1px solid #DCE7DE!important;
+    border-radius:0!important;
+    background:rgba(255,255,255,.97)!important;
+    box-shadow:0 -7px 22px rgba(23,55,43,.09)!important;
+    backdrop-filter:blur(14px)!important;
+    -webkit-backdrop-filter:blur(14px)!important;
+  }
+  body.account-page-mode #pageScreen{
+    padding-bottom:calc(100px + env(safe-area-inset-bottom))!important;
+  }
+  body.account-page-mode #pageScreen .profile-page-toolbar,
+  body.account-page-mode #pageScreen .buyer-orders-toolbar{
+    justify-content:flex-start!important;
+  }
+  body.account-page-mode #pageScreen .profile-page-toolbar>span,
+  body.account-page-mode #pageScreen .buyer-orders-toolbar>span{
+    margin-left:0!important;
+  }
+  /* La barra inferior sustituye los botones superiores de volver. */
+  body.account-page-mode #pageScreen .profile-page-toolbar>.btn,
+  body.account-page-mode #pageScreen .buyer-orders-toolbar>.btn{
+    display:none!important;
+  }
+  body.account-page-mode #bottomNav.cs-bottom-nav .bottom-tab.active{
+    border:1px solid #C9DFCE!important;
+    border-radius:13px!important;
+    background:linear-gradient(180deg,#EFF7F0 0%,#E4F1E6 100%)!important;
+    color:#176B45!important;
+    font-weight:850!important;
+    box-shadow:inset 0 -3px 0 #39765A,0 2px 7px rgba(39,103,70,.08)!important;
+  }
+  body.account-page-mode #bottomNav.cs-bottom-nav .bottom-tab.active .bottom-tab-icon{
+    color:#176B45!important;
+  }
+  body.account-page-mode #bottomNav.cs-bottom-nav .bottom-tab:active{
+    transform:scale(.97)!important;
+  }
+  /* También se elimina el botón de retroceso en otras vistas independientes
+     que ya cuentan con una navegación inferior del espacio activo. */
+  body[data-workspace] #pageScreen>.profile-page-toolbar>.btn,
+  body[data-workspace] #pageScreen .profile-subpage .profile-page-toolbar>.btn{
+    display:none!important;
+  }
+  body[data-workspace] #pageScreen>.profile-page-toolbar>span,
+  body[data-workspace] #pageScreen .profile-subpage .profile-page-toolbar>span{
+    margin-left:0!important;
+  }
+}
