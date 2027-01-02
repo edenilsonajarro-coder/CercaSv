@@ -10229,3 +10229,56 @@ body:has(.buyer-discovery-hero) main.wrap>.featured-stores-section{
     display:none!important;
   }
 }
+
+
+/* CercaSV · Personalizar tienda: acciones para retirar logotipo y portada */
+.business-media-remove{
+  justify-self:start;
+  min-height:34px;
+  padding:7px 11px;
+  border:1px solid #E8C9C2;
+  border-radius:10px;
+  background:#FFF5F2;
+  color:#A84435;
+  font-size:11px;
+  font-weight:850;
+}
+.business-media-remove:hover{
+  border-color:#DDA79D;
+  background:#FCE9E4;
+}
+.business-logo-preview.is-empty{
+  border-style:dashed;
+  background:#F6F5F0;
+  color:#8A928B;
+  font-size:12px;
+}
+.business-cover-preview{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.business-cover-placeholder{
+  padding:7px 11px;
+  border:1px solid rgba(255,255,255,.5);
+  border-radius:999px;
+  background:rgba(255,255,255,.78);
+  color:#4F6257;
+  font-size:11px;
+  font-weight:800;
+}
+.business-brand-upload>small[id$="Status"]{
+  color:#68786E;
+  line-height:1.4;
+}
+[data-theme="dark"] .business-media-remove{
+  border-color:#65413C;
+  background:#382723;
+  color:#F1B5A8;
+}
+[data-theme="dark"] .business-logo-preview.is-empty{
+  border-color:#526456;
+  background:#1D2D24;
+  color:#BDCCBE;
+}
+[data-theme="dark"] .business-brand-upload>small[id$="Status"]{color:#BDCCBE}
