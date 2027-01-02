@@ -70,7 +70,7 @@ const methods={
    const hasDelivered=assignmentEvents.some(event=>event.new_status==="delivered");
    const entries=[];
    orderEvents.forEach(event=>{
-    if(event.tipo_evento==="cambio_estado"&&((event.estado_nuevo==="en_camino"&&hasPickup)||(event.estado_nuevo==="entregado"&&hasDelivered)))return;
+    if((event.tipo_evento==="cambio_estado"||event.tipo_evento==="foto_estado_actual")&&((event.estado_nuevo==="en_camino"&&hasPickup)||(event.estado_nuevo==="entregado"&&hasDelivered)))return;
     const snapshot=event.tipo_evento==="foto_estado_actual";
     const title=snapshot?"Estado al activar el historial: "+(statusEventLabels[event.estado_nuevo]||event.estado_nuevo||"Desconocido"):event.tipo_evento==="pedido_creado"?(event.estado_nuevo==="recibido"?"Pedido recibido":"Pedido registrado"):statusEventLabels[event.estado_nuevo]||event.estado_nuevo||"Cambio de estado";
     entries.push({title,at:event.ocurrido_en,actor:snapshot?"Registro histórico":actorLabel(event.actor_rol),note:event.observacion||"",snapshot});
