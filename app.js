@@ -906,7 +906,7 @@ function updateNav(){
   };
  }
  const cartButton=$("#cartBtn");if(cartButton)cartButton.onclick=cartModal;
- if(profileLoaded&&user&&!workspaceRestorePending&&!workspaceAllowed(activeWorkspace)){activeWorkspace=defaultWorkspaceForUser();activeWorkspaceTab=WORKSPACE_TABS[activeWorkspace][0];activeBusinessSection="inicio";persistWorkspaceState()}
+ if(profileLoaded&&user&&!workspaceRestorePending&&activeWorkspace!=="vendedor"&&!workspaceAllowed(activeWorkspace)){activeWorkspace=defaultWorkspaceForUser();activeWorkspaceTab=WORKSPACE_TABS[activeWorkspace][0];activeBusinessSection="inicio";persistWorkspaceState()}
  if(profileLoaded&&!user){activeWorkspace="comprador";activeWorkspaceTab="inicio";activeBusinessSection="inicio"}
  if(!workspaceRestorePending||(profileLoaded&&!user))renderWorkspaceNav();
  updateNotificationBadge();saveCart();
