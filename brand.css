@@ -9583,3 +9583,71 @@ body:not(.profile-mode) .featured-store-visit:hover{
     margin:0 auto 14px;
   }
 }
+
+
+/* CercaSV · Comprador · pulido de acciones del encabezado en escritorio */
+@media (min-width: 761px){
+  body:has(.buyer-discovery-hero) header #loginBtn,
+  body:has(.buyer-discovery-hero) header .nav-actions>.location-action,
+  body:has(.buyer-discovery-hero) header .nav-actions>.notification-action,
+  body:has(.buyer-discovery-hero) header .nav-actions>.cart-action{
+    min-height:46px!important;
+    padding:0 16px!important;
+    border:1px solid rgba(255,255,255,.7)!important;
+    border-radius:13px!important;
+    background:#fff!important;
+    color:#123d78!important;
+    font-size:13px!important;
+    font-weight:750!important;
+    letter-spacing:.05px;
+    box-shadow:0 3px 10px rgba(3,24,59,.13),inset 0 1px 0 rgba(255,255,255,.9)!important;
+    transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease!important;
+  }
+  body:has(.buyer-discovery-hero) header #loginBtn{
+    border-color:#ffd28b!important;
+    background:linear-gradient(180deg,#fffaf1,#fff2dc)!important;
+    color:#784500!important;
+  }
+  body:has(.buyer-discovery-hero) header .nav-actions>.location-action{
+    max-width:210px!important;
+    overflow:hidden;
+  }
+  body:has(.buyer-discovery-hero) header .nav-actions>.location-action .cs-icon{
+    color:#e47d00!important;
+  }
+  body:has(.buyer-discovery-hero) header .nav-actions>.notification-action{
+    border-radius:13px!important;
+  }
+  body:has(.buyer-discovery-hero) header .nav-actions>.notification-action .cs-icon{
+    color:#0d47a1!important;
+  }
+  body:has(.buyer-discovery-hero) header .nav-actions>.cart-action{
+    border-color:#f5a12b!important;
+    background:linear-gradient(180deg,#ffb52f,#ff9810)!important;
+    color:#17304f!important;
+    box-shadow:0 4px 12px rgba(226,126,0,.23),inset 0 1px 0 rgba(255,255,255,.35)!important;
+  }
+  body:has(.buyer-discovery-hero) header .nav-actions>.cart-action .cs-icon{
+    color:#17304f!important;
+  }
+  body:has(.buyer-discovery-hero) header #loginBtn:hover,
+  body:has(.buyer-discovery-hero) header .nav-actions>.location-action:hover,
+  body:has(.buyer-discovery-hero) header .nav-actions>.notification-action:hover{
+    transform:translateY(-2px)!important;
+    border-color:#c6d9f0!important;
+    background:#f7fbff!important;
+    box-shadow:0 7px 16px rgba(3,24,59,.17)!important;
+  }
+  body:has(.buyer-discovery-hero) header .nav-actions>.cart-action:hover{
+    transform:translateY(-2px)!important;
+    background:linear-gradient(180deg,#ffc34f,#ffa51d)!important;
+    box-shadow:0 8px 18px rgba(226,126,0,.3)!important;
+  }
+  body:has(.buyer-discovery-hero) header #loginBtn:active,
+  body:has(.buyer-discovery-hero) header .nav-actions>.btn:active{
+    transform:translateY(0) scale(.98)!important;
+  }
+  body:has(.buyer-discovery-hero) header .nav-actions .action-label{
+    line-height:1;
+  }
+}
