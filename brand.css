@@ -10390,3 +10390,17 @@ body.orders-page-mode #pageScreen .buyer-order-stats{
   background:#23382B;
   color:#B9D5BC;
 }
+
+/* CercaSV · Pedidos: conservar encabezado, ocultar solo buscador y carrito */
+body.orders-page-mode>.topline{
+  display:block!important;
+}
+body.orders-page-mode>header{
+  display:block!important;
+}
+body.orders-page-mode>header .search{
+  display:none!important;
+}
+body.orders-page-mode>header #cartBtn{
+  display:none!important;
+}
