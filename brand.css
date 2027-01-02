@@ -10282,3 +10282,111 @@ body:has(.buyer-discovery-hero) main.wrap>.featured-stores-section{
   color:#BDCCBE;
 }
 [data-theme="dark"] .business-brand-upload>small[id$="Status"]{color:#BDCCBE}
+
+
+/* CercaSV · Pedidos: la navegación de espacios es la única cabecera */
+body.orders-page-mode>.topline,
+body.orders-page-mode>header{
+  display:none!important;
+}
+body.orders-page-mode #pageScreen{
+  padding-top:24px;
+}
+body.orders-page-mode #pageScreen .buyer-orders-page-intro{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:22px;
+  margin:0 auto 20px;
+  padding:22px 26px;
+  border:1px solid #DDE8DC;
+  border-radius:19px;
+  background:linear-gradient(115deg,#EFF6EE 0%,#F8F7EF 100%);
+  box-shadow:0 5px 18px rgba(26,67,45,.045);
+}
+body.orders-page-mode #pageScreen .buyer-orders-page-copy{
+  min-width:0;
+}
+body.orders-page-mode #pageScreen .buyer-orders-page-copy>span{
+  display:block;
+  margin:0 0 7px;
+  color:#A58B43;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:1.25px;
+}
+body.orders-page-mode #pageScreen .buyer-orders-page-copy h1{
+  margin:0 0 6px;
+  color:#174B38;
+  font-size:clamp(25px,3vw,31px);
+  font-weight:900;
+  line-height:1.12;
+  letter-spacing:-.65px;
+}
+body.orders-page-mode #pageScreen .buyer-orders-page-copy p{
+  max-width:66ch;
+  margin:0;
+  color:#647269;
+  font-size:13px;
+  line-height:1.55;
+}
+body.orders-page-mode #pageScreen .buyer-orders-page-symbol{
+  display:grid;
+  flex:0 0 54px;
+  width:54px;
+  height:54px;
+  place-items:center;
+  border:1px solid #D9E7D8;
+  border-radius:16px;
+  background:rgba(255,255,255,.78);
+  color:#1C684D;
+  font-size:25px;
+  font-weight:800;
+}
+body.orders-page-mode #pageScreen .buyer-order-stats{
+  margin-top:0;
+}
+@media(max-width:760px){
+  body.orders-page-mode #pageScreen{
+    padding-top:16px;
+  }
+  body.orders-page-mode #pageScreen .buyer-orders-page-intro{
+    gap:12px;
+    margin:0 14px 16px;
+    padding:18px 17px;
+    border-radius:16px;
+  }
+  body.orders-page-mode #pageScreen .buyer-orders-page-copy>span{
+    margin-bottom:6px;
+    font-size:9px;
+  }
+  body.orders-page-mode #pageScreen .buyer-orders-page-copy h1{
+    font-size:24px;
+  }
+  body.orders-page-mode #pageScreen .buyer-orders-page-copy p{
+    font-size:12px;
+  }
+  body.orders-page-mode #pageScreen .buyer-orders-page-symbol{
+    flex-basis:42px;
+    width:42px;
+    height:42px;
+    border-radius:13px;
+    font-size:20px;
+  }
+}
+@media(max-width:370px){
+  body.orders-page-mode #pageScreen .buyer-orders-page-intro{margin-left:12px;margin-right:12px;padding:16px 14px}
+  body.orders-page-mode #pageScreen .buyer-orders-page-symbol{display:none}
+}
+[data-theme="dark"] body.orders-page-mode #pageScreen .buyer-orders-page-intro{
+  border-color:#344A3C;
+  background:linear-gradient(115deg,#1A2D22 0%,#202A22 100%);
+  box-shadow:none;
+}
+[data-theme="dark"] body.orders-page-mode #pageScreen .buyer-orders-page-copy h1{color:#E7F2E7}
+[data-theme="dark"] body.orders-page-mode #pageScreen .buyer-orders-page-copy p{color:#BDCCBE}
+[data-theme="dark"] body.orders-page-mode #pageScreen .buyer-orders-page-symbol{
+  border-color:#405C49;
+  background:#23382B;
+  color:#B9D5BC;
+}
