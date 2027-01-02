@@ -11910,3 +11910,73 @@ body.profile-mode #pageScreen>.profile-logout:hover{background:#FFF4F0}
   body.profile-mode #pageScreen .profile-action-card,
   body.profile-mode #pageScreen .profile-edit{transition:none}
 }
+
+
+/* CercaSV · Perfil móvil · acceso para cambiar de espacio */
+body.profile-mode #pageScreen .profile-space-switch{
+  display:none;
+}
+@media(max-width:760px){
+  body.profile-mode #pageScreen:has(> .profile-dashboard-grid) .profile-space-switch{
+    display:grid;
+    grid-template-columns:24px minmax(0,1fr) 18px;
+    grid-template-rows:auto auto;
+    align-items:center;
+    column-gap:9px;
+    width:100%;
+    margin-top:9px;
+    padding:9px 11px;
+    border:1px solid #BFD8C3;
+    border-radius:11px;
+    background:#F4F9F3;
+    color:#1D5337;
+    text-align:left;
+    cursor:pointer;
+  }
+  body.profile-mode #pageScreen .profile-space-switch>span{
+    display:grid;
+    grid-row:1/3;
+    place-items:center;
+    width:24px;
+    height:24px;
+    border-radius:7px;
+    background:#E3F0E3;
+    color:#286B47;
+    font-size:16px;
+    font-weight:900;
+  }
+  body.profile-mode #pageScreen .profile-space-switch>b{
+    color:#1C4931;
+    font-size:10px;
+    font-weight:900;
+    line-height:1.25;
+  }
+  body.profile-mode #pageScreen .profile-space-switch>small{
+    color:#637568;
+    font-size:8px;
+    line-height:1.3;
+  }
+  body.profile-mode #pageScreen .profile-space-switch>i{
+    grid-column:3;
+    grid-row:1/3;
+    color:#347650;
+    font-size:19px;
+    font-style:normal;
+    text-align:center;
+  }
+  body.profile-mode #pageScreen .profile-space-switch:active{
+    background:#EAF4E9;
+    border-color:#91B99A;
+  }
+}
+[data-theme="dark"] body.profile-mode #pageScreen .profile-space-switch{
+  border-color:#49674E;
+  background:#1D3024;
+  color:#D7EBD8;
+}
+[data-theme="dark"] body.profile-mode #pageScreen .profile-space-switch>span{
+  background:#263B2F;
+  color:#C3E7A7;
+}
+[data-theme="dark"] body.profile-mode #pageScreen .profile-space-switch>b{color:#E7F2E7}
+[data-theme="dark"] body.profile-mode #pageScreen .profile-space-switch>small{color:#BDCCBE}
