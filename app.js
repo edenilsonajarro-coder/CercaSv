@@ -1499,15 +1499,86 @@ function mountBusinessLocationPicker(mapId,buttonId,statusId,initialLat=null,ini
 }
 function editBusinessStore(shop,screen){
  const logo=shop.logo_url||"",cover=shop.portada_url||"";
- modal("Personalizar mi tienda",'<form id="businessBrandForm" class="form-grid business-brand-form"><p>Esta información aparecerá en la tienda pública que ven tus clientes.</p><label>Nombre del negocio<input name="nombre" required maxlength="100" value="'+esc(shop.nombre||"")+'"></label><label>Descripción<textarea name="descripcion" maxlength="600" placeholder="Cuéntales a tus clientes qué ofrece tu negocio">'+esc(shop.descripcion||"")+'</textarea></label><label>Categoría<select name="categoria">'+["Tecnología","Ropa y calzado","Hogar","Comida","Belleza","Artesanías","Hobbies y más","Otros"].map(x=>'<option '+(shop.categoria===x?"selected":"")+'>'+x+'</option>').join("")+'</select></label><div class="business-brand-upload"><label for="businessLogoFile">Logotipo de la tienda</label><div class="business-logo-preview" id="businessLogoPreview">'+(logo?'<img src="'+esc(logo)+'" alt="Logotipo actual">':'<span>Logo</span>')+'</div><input id="businessLogoFile" type="file" accept="image/png,image/jpeg,image/webp"><small>PNG, JPG o WebP · máximo 5 MB</small></div><div class="business-brand-upload"><label for="businessCoverFile">Portada de la tienda</label><div class="business-cover-preview" id="businessCoverPreview" '+(cover?'style="background-image:url(&quot;'+esc(cover)+'&quot;)"':'')+'></div><input id="businessCoverFile" type="file" accept="image/png,image/jpeg,image/webp"><small>Imagen horizontal recomendada · máximo 5 MB</small></div><label>Teléfono de contacto<input name="telefono" type="tel" maxlength="30" value="'+esc(shop.telefono||"")+'"></label><label>Dirección del establecimiento<input name="direccion_texto" maxlength="300" required placeholder="Calle, avenida, local o punto de referencia" value="'+esc(shop.direccion_texto||"")+'"></label><label>Ubicación del negocio</label><div id="editShopMap" style="height:240px;border-radius:12px;overflow:hidden"></div><button type="button" class="btn btn-outline" id="editShopUseLocation">Usar mi ubicación actual</button><small id="editShopLocationStatus">Toca el mapa o usa tu ubicación para colocar el marcador.</small><label>Horario de atención<textarea name="horario_atencion" maxlength="500" required placeholder="Ej. Lunes a sábado, 7:00 a. m. a 5:00 p. m.">'+esc(shop.horario_atencion||"")+'</textarea></label><fieldset class="delivery-method-choices"><legend>Métodos de entrega</legend><label><input type="checkbox" name="metodos_entrega" value="recogida" '+((shop.metodos_entrega||(shop.modalidad_atencion==="delivery"?["delivery"]:shop.modalidad_atencion==="recogida"?["recogida"]:["delivery","recogida"])).includes("recogida")?"checked":"")+' > Recogida en local</label><label><input type="checkbox" name="metodos_entrega" value="delivery" '+((shop.metodos_entrega||(shop.modalidad_atencion==="delivery"?["delivery"]:shop.modalidad_atencion==="recogida"?["recogida"]:["delivery","recogida"])).includes("delivery")?"checked":"")+' > Delivery</label><label><input type="checkbox" name="metodos_entrega" value="encomienda" '+((shop.metodos_entrega||[]).includes("encomienda")?"checked":"")+' > Envío por encomienda</label></fieldset><button class="btn btn-primary" id="saveBusinessBrand">Guardar cambios</button></form>',{fullScreen:true});
+ modal("Personalizar mi tienda",'<form id="businessBrandForm" class="form-grid business-brand-form"><p>Esta información aparecerá en la tienda pública que ven tus clientes.</p><label>Nombre del negocio<input name="nombre" required maxlength="100" value="'+esc(shop.nombre||"")+'"></label><label>Descripción<textarea name="descripcion" maxlength="600" placeholder="Cuéntales a tus clientes qué ofrece tu negocio">'+esc(shop.descripcion||"")+'</textarea></label><label>Categoría<select name="categoria">'+["Tecnología","Ropa y calzado","Hogar","Comida","Belleza","Artesanías","Hobbies y más","Otros"].map(x=>'<option '+(shop.categoria===x?"selected":"")+'>'+x+'</option>').join("")+'</select></label><div class="business-brand-upload"><label for="businessLogoFile">Logotipo de la tienda</label><div class="business-logo-preview" id="businessLogoPreview">'+(logo?'<img src="'+esc(logo)+'" alt="Logotipo actual">':'<span>Sin logotipo</span>')+'</div><input id="businessLogoFile" type="file" accept="image/png,image/jpeg,image/webp"><small>PNG, JPG o WebP · máximo 5 MB</small><button type="button" class="btn btn-outline business-media-remove" id="removeBusinessLogo" '+(logo?"":"hidden")+'>'+(logo?"Quitar logotipo":"Quitar imagen seleccionada")+'</button><small id="businessLogoStatus">'+(logo?"La imagen actual se conserva hasta que elijas quitarla.":"No hay logotipo guardado.")+'</small></div><div class="business-brand-upload"><label for="businessCoverFile">Portada de la tienda</label><div class="business-cover-preview" id="businessCoverPreview" '+(cover?'style="background-image:url(&quot;'+esc(cover)+'&quot;)"':'')+'>'+(cover?'':'<span class="business-cover-placeholder">Sin portada</span>')+'</div><input id="businessCoverFile" type="file" accept="image/png,image/jpeg,image/webp"><small>Imagen horizontal recomendada · máximo 5 MB</small><button type="button" class="btn btn-outline business-media-remove" id="removeBusinessCover" '+(cover?"":"hidden")+'>'+(cover?"Quitar portada":"Quitar imagen seleccionada")+'</button><small id="businessCoverStatus">'+(cover?"La portada actual se conserva hasta que elijas quitarla.":"No hay portada guardada.")+'</small></div><label>Teléfono de contacto<input name="telefono" type="tel" maxlength="30" value="'+esc(shop.telefono||"")+'"></label><label>Dirección del establecimiento<input name="direccion_texto" maxlength="300" required placeholder="Calle, avenida, local o punto de referencia" value="'+esc(shop.direccion_texto||"")+'"></label><label>Ubicación del negocio</label><div id="editShopMap" style="height:240px;border-radius:12px;overflow:hidden"></div><button type="button" class="btn btn-outline" id="editShopUseLocation">Usar mi ubicación actual</button><small id="editShopLocationStatus">Toca el mapa o usa tu ubicación para colocar el marcador.</small><label>Horario de atención<textarea name="horario_atencion" maxlength="500" required placeholder="Ej. Lunes a sábado, 7:00 a. m. a 5:00 p. m.">'+esc(shop.horario_atencion||"")+'</textarea></label><fieldset class="delivery-method-choices"><legend>Métodos de entrega</legend><label><input type="checkbox" name="metodos_entrega" value="recogida" '+((shop.metodos_entrega||(shop.modalidad_atencion==="delivery"?["delivery"]:shop.modalidad_atencion==="recogida"?["recogida"]:["delivery","recogida"])).includes("recogida")?"checked":"")+' > Recogida en local</label><label><input type="checkbox" name="metodos_entrega" value="delivery" '+((shop.metodos_entrega||(shop.modalidad_atencion==="delivery"?["delivery"]:shop.modalidad_atencion==="recogida"?["recogida"]:["delivery","recogida"])).includes("delivery")?"checked":"")+' > Delivery</label><label><input type="checkbox" name="metodos_entrega" value="encomienda" '+((shop.metodos_entrega||[]).includes("encomienda")?"checked":"")+' > Envío por encomienda</label></fieldset><button class="btn btn-primary" id="saveBusinessBrand">Guardar cambios</button></form>',{fullScreen:true});
  const form=$("#businessBrandForm"),logoInput=$("#businessLogoFile"),coverInput=$("#businessCoverFile");
- let logoFile=null,coverFile=null;
+ let logoFile=null,coverFile=null,removeLogo=false,removeCover=false,logoPreviewUrl="",coverPreviewUrl="";
  const getShopPoint=mountBusinessLocationPicker("editShopMap","editShopUseLocation","editShopLocationStatus",shop.latitud,shop.longitud);
- const previewFile=(input,target,kind)=>{const file=input.files?.[0];if(!file)return;if(!["image/jpeg","image/png","image/webp"].includes(file.type)){notify("Usa una imagen PNG, JPG o WebP.");input.value="";return}if(file.size>5*1024*1024){notify("Cada imagen debe pesar máximo 5 MB.");input.value="";return}const url=URL.createObjectURL(file);if(kind==="logo"){logoFile=file;target.innerHTML='<img src="'+url+'" alt="Vista previa del logotipo">'}else{coverFile=file;target.style.backgroundImage='url("'+url+'")'}};
- logoInput.onchange=()=>previewFile(logoInput,$("#businessLogoPreview"),"logo");
- coverInput.onchange=()=>previewFile(coverInput,$("#businessCoverPreview"),"cover");
- form.onsubmit=async e=>{e.preventDefault();const btn=$("#saveBusinessBrand");btn.disabled=true;btn.textContent="Guardando…";const fd=new FormData(form);if(!fd.getAll("metodos_entrega").length){notify("Selecciona al menos un método de entrega.");btn.disabled=false;btn.textContent="Guardar cambios";return}const point=getShopPoint();if(point){if(Math.abs(point.lat)>90||Math.abs(point.lng)>180){notify("La ubicación seleccionada no es válida.");btn.disabled=false;btn.textContent="Guardar cambios";return}}else if(shop.latitud==null||shop.longitud==null){notify("Selecciona la ubicación del negocio en el mapa o usa tu ubicación actual.");btn.disabled=false;btn.textContent="Guardar cambios";return}const payload={nombre:String(fd.get("nombre")).trim(),descripcion:String(fd.get("descripcion")||"").trim(),categoria:fd.get("categoria"),telefono:String(fd.get("telefono")||"").trim(),direccion_texto:String(fd.get("direccion_texto")||"").trim(),...(point?{latitud:point.lat,longitud:point.lng}:{}),horario_atencion:String(fd.get("horario_atencion")||"").trim(),metodos_entrega:fd.getAll("metodos_entrega"),modalidad_atencion:(fd.getAll("metodos_entrega").includes("delivery")&&fd.getAll("metodos_entrega").includes("recogida")?"ambas":fd.getAll("metodos_entrega").includes("delivery")?"delivery":"recogida")};for(const [kind,file] of [["logo",logoFile],["portada",coverFile]]){if(!file)continue;const path=shop.id+"/"+kind+"/"+Date.now()+"-"+crypto.randomUUID()+"."+file.type.split("/")[1].replace("jpeg","jpg");const {data:uploaded,error:uploadError}=await db.storage.from("tiendas").upload(path,file,{contentType:file.type,cacheControl:"31536000",upsert:false});if(uploadError){notify("No se pudo subir "+(kind==="logo"?"el logotipo":"la portada")+": "+uploadError.message);btn.disabled=false;btn.textContent="Guardar cambios";return}const {data:publicData}=db.storage.from("tiendas").getPublicUrl(uploaded.path);payload[kind==="logo"?"logo_url":"portada_url"]=publicData.publicUrl}
- const {error}=await db.from("negocios").update(payload).eq("id",shop.id);if(error){notify("No se pudieron guardar los cambios: "+error.message);btn.disabled=false;btn.textContent="Guardar cambios";return}$("#modal")?.remove();document.body.classList.remove("modal-open");storeCache.delete(String(shop.id));notify("Los datos, horario, dirección y apariencia de tu tienda se actualizaron");await renderBusinessPage(screen)
+ const renderLogo=()=>{
+  const target=$("#businessLogoPreview"),button=$("#removeBusinessLogo"),status=$("#businessLogoStatus");
+  if(!target||!button)return;
+  if(logoFile&&logoPreviewUrl){target.innerHTML='<img src="'+logoPreviewUrl+'" alt="Vista previa del logotipo">';target.classList.remove("is-empty")}
+  else if(logo&&!removeLogo){target.innerHTML='<img src="'+esc(logo)+'" alt="Logotipo actual">';target.classList.remove("is-empty")}
+  else{target.innerHTML='<span>Sin logotipo</span>';target.classList.add("is-empty")}
+  button.hidden=!(logoFile||logo||removeLogo);
+  button.textContent=logoFile?"Quitar imagen seleccionada":removeLogo?"Restaurar logotipo":"Quitar logotipo";
+  if(status)status.textContent=removeLogo&&!logoFile?"El logotipo se eliminará al guardar los cambios.":logoFile?"La imagen nueva se guardará al guardar los cambios.":logo?"La imagen actual se conserva hasta que elijas quitarla.":"No hay logotipo guardado.";
+ };
+ const renderCover=()=>{
+  const target=$("#businessCoverPreview"),button=$("#removeBusinessCover"),status=$("#businessCoverStatus");
+  if(!target||!button)return;
+  const visible=coverFile&&coverPreviewUrl?coverPreviewUrl:cover&&!removeCover?cover:"";
+  target.style.backgroundImage=visible?'url("'+visible+'")':"";
+  const placeholder=target.querySelector(".business-cover-placeholder");
+  if(!visible&&!placeholder)target.insertAdjacentHTML("beforeend",'<span class="business-cover-placeholder">Sin portada</span>');
+  if(visible&&placeholder)placeholder.remove();
+  button.hidden=!(coverFile||cover||removeCover);
+  button.textContent=coverFile?"Quitar imagen seleccionada":removeCover?"Restaurar portada":"Quitar portada";
+  if(status)status.textContent=removeCover&&!coverFile?"La portada se eliminará al guardar los cambios.":coverFile?"La imagen nueva se guardará al guardar los cambios.":cover?"La portada actual se conserva hasta que elijas quitarla.":"No hay portada guardada.";
+ };
+ const previewFile=(input,kind)=>{
+  const file=input.files?.[0];if(!file)return;
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){notify("Usa una imagen PNG, JPG o WebP.");input.value="";return}
+  if(file.size>5*1024*1024){notify("Cada imagen debe pesar máximo 5 MB.");input.value="";return}
+  const url=URL.createObjectURL(file);
+  if(kind==="logo"){if(logoPreviewUrl)URL.revokeObjectURL(logoPreviewUrl);logoFile=file;logoPreviewUrl=url;removeLogo=false;renderLogo()}
+  else{if(coverPreviewUrl)URL.revokeObjectURL(coverPreviewUrl);coverFile=file;coverPreviewUrl=url;removeCover=false;renderCover()}
+ };
+ logoInput.onchange=()=>previewFile(logoInput,"logo");
+ coverInput.onchange=()=>previewFile(coverInput,"cover");
+ $("#removeBusinessLogo")?.addEventListener("click",()=>{
+  if(logoFile){logoFile=null;logoInput.value="";if(logoPreviewUrl)URL.revokeObjectURL(logoPreviewUrl);logoPreviewUrl=""}
+  else if(removeLogo)removeLogo=false;
+  else if(logo)removeLogo=true;
+  renderLogo();
+ });
+ $("#removeBusinessCover")?.addEventListener("click",()=>{
+  if(coverFile){coverFile=null;coverInput.value="";if(coverPreviewUrl)URL.revokeObjectURL(coverPreviewUrl);coverPreviewUrl=""}
+  else if(removeCover)removeCover=false;
+  else if(cover)removeCover=true;
+  renderCover();
+ });
+ form.onsubmit=async e=>{
+  e.preventDefault();const btn=$("#saveBusinessBrand");btn.disabled=true;btn.textContent="Guardando…";
+  const fd=new FormData(form);
+  if(!fd.getAll("metodos_entrega").length){notify("Selecciona al menos un método de entrega.");btn.disabled=false;btn.textContent="Guardar cambios";return}
+  const point=getShopPoint();
+  if(point){if(Math.abs(point.lat)>90||Math.abs(point.lng)>180){notify("La ubicación seleccionada no es válida.");btn.disabled=false;btn.textContent="Guardar cambios";return}}
+  else if(shop.latitud==null||shop.longitud==null){notify("Selecciona la ubicación del negocio en el mapa o usa tu ubicación actual.");btn.disabled=false;btn.textContent="Guardar cambios";return}
+  const payload={nombre:String(fd.get("nombre")).trim(),descripcion:String(fd.get("descripcion")||"").trim(),categoria:fd.get("categoria"),telefono:String(fd.get("telefono")||"").trim(),direccion_texto:String(fd.get("direccion_texto")||"").trim(),...(point?{latitud:point.lat,longitud:point.lng}:{}),horario_atencion:String(fd.get("horario_atencion")||"").trim(),metodos_entrega:fd.getAll("metodos_entrega"),modalidad_atencion:(fd.getAll("metodos_entrega").includes("delivery")&&fd.getAll("metodos_entrega").includes("recogida")?"ambas":fd.getAll("metodos_entrega").includes("delivery")?"delivery":"recogida")};
+  if(removeLogo&&!logoFile)payload.logo_url=null;
+  if(removeCover&&!coverFile)payload.portada_url=null;
+  for(const [kind,file] of [["logo",logoFile],["portada",coverFile]]){
+   if(!file)continue;
+   const path=shop.id+"/"+kind+"/"+Date.now()+"-"+crypto.randomUUID()+"."+file.type.split("/")[1].replace("jpeg","jpg");
+   const {data:uploaded,error:uploadError}=await db.storage.from("tiendas").upload(path,file,{contentType:file.type,cacheControl:"31536000",upsert:false});
+   if(uploadError){notify("No se pudo subir "+(kind==="logo"?"el logotipo":"la portada")+": "+uploadError.message);btn.disabled=false;btn.textContent="Guardar cambios";return}
+   const {data:publicData}=db.storage.from("tiendas").getPublicUrl(uploaded.path);
+   payload[kind==="logo"?"logo_url":"portada_url"]=publicData.publicUrl;
+  }
+  const {error}=await db.from("negocios").update(payload).eq("id",shop.id);
+  if(error){notify("No se pudieron guardar los cambios: "+error.message);btn.disabled=false;btn.textContent="Guardar cambios";return}
+  const pathsToRemove=[];
+  const getStoreMediaPath=url=>{
+   try{const parsed=new URL(url),prefix="/storage/v1/object/public/tiendas/";if(!parsed.pathname.startsWith(prefix))return null;return decodeURIComponent(parsed.pathname.slice(prefix.length))}catch{return null}
+  };
+  if(removeLogo&&!logoFile&&logo){const path=getStoreMediaPath(logo);if(path&&path.startsWith(shop.id+"/logo/"))pathsToRemove.push(path)}
+  if(removeCover&&!coverFile&&cover){const path=getStoreMediaPath(cover);if(path&&path.startsWith(shop.id+"/portada/"))pathsToRemove.push(path)}
+  let cleanupWarning=false;
+  if(pathsToRemove.length){const {error:removeError}=await db.storage.from("tiendas").remove(pathsToRemove);if(removeError){console.error("Business media cleanup:",removeError);cleanupWarning=true}}
+  else if((removeLogo&&!logoFile&&logo)||(removeCover&&!coverFile&&cover)){cleanupWarning=true}
+  $("#modal")?.remove();document.body.classList.remove("modal-open");storeCache.delete(String(shop.id));
+  notify(cleanupWarning?"La tienda se actualizó, pero no se pudo borrar uno de los archivos de Storage.":"Los datos y la apariencia de tu tienda se actualizaron.");
+  await renderBusinessPage(screen);
  };
 }
 
