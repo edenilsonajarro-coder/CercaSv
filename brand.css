@@ -9699,3 +9699,162 @@ body:not(.profile-mode) .featured-store-visit:hover{
     line-height:1!important;
   }
 }
+
+
+/* CercaSV · Comprador · buscador y navegación de escritorio */
+@media (min-width: 761px){
+  body:has(.buyer-discovery-hero) header .search{
+    display:flex!important;
+    align-items:center!important;
+    width:min(820px,calc(100% - 40px))!important;
+    min-height:56px!important;
+    margin:0 auto 16px!important;
+    padding:0 19px!important;
+    border:1px solid #DDE6DF!important;
+    border-radius:17px!important;
+    background:linear-gradient(180deg,#fff 0%,#FFFEFC 100%)!important;
+    box-shadow:0 5px 18px rgba(20,45,59,.055),inset 0 1px 0 #fff!important;
+    gap:12px!important;
+    transition:border-color .18s ease,box-shadow .18s ease!important;
+  }
+  body:has(.buyer-discovery-hero) header .search:focus-within{
+    border-color:#9DBBA8!important;
+    box-shadow:0 0 0 4px rgba(63,117,91,.09),0 7px 20px rgba(20,45,59,.07)!important;
+  }
+  body:has(.buyer-discovery-hero) header .search>span{
+    position:relative!important;
+    display:block!important;
+    flex:0 0 20px!important;
+    width:20px!important;
+    height:20px!important;
+    overflow:hidden!important;
+    font-size:0!important;
+    line-height:0!important;
+    color:transparent!important;
+  }
+  body:has(.buyer-discovery-hero) header .search>span:before{
+    content:""!important;
+    position:absolute!important;
+    left:2px!important;
+    top:1px!important;
+    width:11px!important;
+    height:11px!important;
+    border:2px solid #39765A!important;
+    border-radius:50%!important;
+    box-sizing:border-box!important;
+  }
+  body:has(.buyer-discovery-hero) header .search>span:after{
+    content:""!important;
+    position:absolute!important;
+    left:13px!important;
+    top:13px!important;
+    width:7px!important;
+    height:2px!important;
+    border-radius:2px!important;
+    background:#39765A!important;
+    transform:rotate(45deg)!important;
+    transform-origin:left center!important;
+  }
+  body:has(.buyer-discovery-hero) header .search input{
+    min-width:0!important;
+    height:54px!important;
+    padding:0 4px!important;
+    font-size:14px!important;
+    font-weight:550!important;
+    color:#173A2B!important;
+  }
+  body:has(.buyer-discovery-hero) header .search input::placeholder{
+    color:#87938C!important;
+    opacity:1!important;
+    font-weight:500!important;
+  }
+  body:has(.buyer-discovery-hero) header .search .search-clear{
+    flex:0 0 30px!important;
+    width:30px!important;
+    height:30px!important;
+    border:1px solid #E4EAE5!important;
+    border-radius:50%!important;
+    background:#F7F9F6!important;
+    color:#526B5B!important;
+    font-size:19px!important;
+  }
+  body:has(.buyer-discovery-hero) #desktopWorkspaceNav[data-workspace="comprador"]:not([hidden]){
+    box-sizing:border-box!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    gap:8px!important;
+    width:min(1180px,calc(100% - 40px))!important;
+    min-height:66px!important;
+    margin:0 auto 18px!important;
+    padding:9px 13px!important;
+    border:1px solid #E2E9E2!important;
+    border-radius:17px!important;
+    background:linear-gradient(180deg,#FFFEFC 0%,#F8FAF7 100%)!important;
+    box-shadow:0 5px 16px rgba(20,45,59,.045)!important;
+  }
+  body:has(.buyer-discovery-hero) #desktopWorkspaceNav[data-workspace="comprador"] .bottom-tab{
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:8px!important;
+    min-width:108px!important;
+    min-height:44px!important;
+    padding:0 17px!important;
+    border:1px solid transparent!important;
+    border-radius:12px!important;
+    background:transparent!important;
+    color:#607168!important;
+    font-size:13px!important;
+    font-weight:700!important;
+    transition:background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,transform .16s ease!important;
+  }
+  body:has(.buyer-discovery-hero) #desktopWorkspaceNav[data-workspace="comprador"] .bottom-tab:hover{
+    background:#F0F5F0!important;
+    border-color:#E1E9E1!important;
+    color:#24583E!important;
+    transform:translateY(-1px)!important;
+  }
+  body:has(.buyer-discovery-hero) #desktopWorkspaceNav[data-workspace="comprador"] .bottom-tab.active{
+    background:#EAF3EC!important;
+    border-color:#D4E5D8!important;
+    color:#205A3E!important;
+    box-shadow:inset 0 -2px 0 #43845C,0 2px 6px rgba(35,88,61,.045)!important;
+  }
+  body:has(.buyer-discovery-hero) #desktopWorkspaceNav[data-workspace="comprador"] .bottom-tab-icon{
+    width:17px!important;
+    height:17px!important;
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    color:inherit!important;
+    font-size:15px!important;
+    line-height:1!important;
+  }
+  body:has(.buyer-discovery-hero) #desktopWorkspaceNav[data-workspace="comprador"] .bottom-tab>span:not(.bottom-tab-icon){
+    font-size:13px!important;
+    line-height:1.2!important;
+    color:inherit!important;
+  }
+  body:has(.buyer-discovery-hero) #desktopWorkspaceNav[data-workspace="comprador"] .bottom-tab[data-workspace-tab="cuenta"]{
+    display:none!important;
+  }
+  body:has(.buyer-discovery-hero) #desktopWorkspaceNav[data-workspace="comprador"] .desktop-workspace-switch{
+    min-height:44px!important;
+    margin-left:auto!important;
+    padding:0 17px!important;
+    border:1px solid #DCE6DD!important;
+    border-radius:12px!important;
+    background:#fff!important;
+    color:#315B43!important;
+    font-size:12px!important;
+    font-weight:750!important;
+    box-shadow:0 2px 7px rgba(20,45,59,.035)!important;
+    transition:background .16s ease,border-color .16s ease,box-shadow .16s ease!important;
+  }
+  body:has(.buyer-discovery-hero) #desktopWorkspaceNav[data-workspace="comprador"] .desktop-workspace-switch:hover{
+    background:#F2F7F2!important;
+    border-color:#C7D9CA!important;
+    box-shadow:0 5px 12px rgba(20,45,59,.07)!important;
+  }
+}
