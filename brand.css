@@ -9509,3 +9509,77 @@ body:not(.profile-mode) .featured-store-visit:hover{
 .seller-coverage-options label{display:flex;align-items:center;gap:7px;font-size:.9rem}
 .seller-coverage-actions{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:560px){.seller-coverage-row-head{align-items:flex-start;flex-direction:column}.seller-coverage-actions .btn{flex:1}}
+
+
+/* CercaSV · Comprador · encabezado de escritorio en una sola línea
+   Solo afecta pantallas de PC. La distribución móvil permanece intacta. */
+@media (min-width: 761px){
+  body:has(.buyer-discovery-hero) header .nav{
+    display:grid!important;
+    grid-template-columns:minmax(220px,1fr) repeat(4,max-content)!important;
+    align-items:center!important;
+    column-gap:10px!important;
+    row-gap:0!important;
+    padding:15px 0 13px!important;
+  }
+  body:has(.buyer-discovery-hero) header .brand-row,
+  body:has(.buyer-discovery-hero) header .nav-actions{
+    display:contents!important;
+  }
+  body:has(.buyer-discovery-hero) header .brand{
+    grid-column:1;
+    grid-row:1;
+    justify-self:start;
+    min-width:0;
+  }
+  body:has(.buyer-discovery-hero) header #loginBtn{
+    grid-column:2;
+    grid-row:1;
+  }
+  body:has(.buyer-discovery-hero) header .nav-actions>.location-action{
+    grid-column:3;
+    grid-row:1;
+  }
+  body:has(.buyer-discovery-hero) header .nav-actions>.notification-action{
+    grid-column:4;
+    grid-row:1;
+  }
+  body:has(.buyer-discovery-hero) header .nav-actions>.cart-action{
+    grid-column:5;
+    grid-row:1;
+  }
+  body:has(.buyer-discovery-hero) header .nav-actions>.btn,
+  body:has(.buyer-discovery-hero) header #loginBtn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:44px;
+    padding:10px 14px;
+    border:1px solid var(--cs-line);
+    border-radius:12px;
+    background:#fff;
+    color:var(--cs-ink);
+    font-size:13px;
+    font-weight:750;
+    white-space:nowrap;
+    box-shadow:0 2px 7px rgba(20,45,59,.035);
+    transition:background .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease;
+  }
+  body:has(.buyer-discovery-hero) header .nav-actions>.btn:hover,
+  body:has(.buyer-discovery-hero) header #loginBtn:hover{
+    background:#F4F8F4;
+    border-color:#C8DCCB;
+    box-shadow:0 5px 14px rgba(20,45,59,.075);
+    transform:translateY(-1px);
+  }
+  body:has(.buyer-discovery-hero) header .nav-actions .cs-icon{
+    width:18px;
+    height:18px;
+    flex:0 0 18px;
+  }
+  body:has(.buyer-discovery-hero) header .search{
+    width:min(760px,100%);
+    margin:0 auto 14px;
+  }
+}
