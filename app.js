@@ -841,7 +841,7 @@ function renderWorkspaceNav(){
  if(desktop){desktop.hidden=!user;$("#desktopWorkspaceSwitch")?.addEventListener("click",workspaceSelector)}
 }
 function updateNav(){
- const login=$("#loginBtn");if(login){login.hidden=false;login.textContent=user?"Mi perfil":"Ingresar";login.onclick=()=>user?accountMenu():authModal("login")}
+ const login=$("#loginBtn");if(login){login.hidden=false;login.textContent=user?"Mi perfil":"Ingresar";login.classList.toggle("is-profile-shortcut",Boolean(user));login.onclick=()=>user?accountMenu():authModal("login")}
  const seller=$("#sellerBtn");
  if(seller){
   const label=user?"Mis espacios":"Únete";
