@@ -11631,6 +11631,7 @@ body.profile-mode #pageScreen:has(> .profile-hero)>.profile-join-section{
 }
 body.profile-mode #pageScreen:has(> .profile-hero)>.profile-logout{
   grid-column:1/-1;
+  grid-row:5;
   justify-self:center;
   min-width:180px;
   min-height:44px;
